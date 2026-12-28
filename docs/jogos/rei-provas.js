@@ -152,19 +152,47 @@ const PROVAS = [
     },
   },
   {
-    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Cada um tem 3 vidas', last: true, lives: 3, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
-    init(J) { J.weak = new Map(); },
-    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '#' && !J.weak.has(k)) { J.weak.set(k, 1.15); if (Math.random() < .3) sfx('crack'); } },
+    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Pule para subir de andar', last: true, lives: 3, isopor: true, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
+    FRAGIL: 1.15, VOLTA: 7, FINAL: 26, // segundos: até quebrar, até nascer de novo, e quando para de nascer
+    init(J) {
+      J.weak = new Map(); J.novo = new Map(); J.avisou = false;
+      // Todo mundo larga no andar de baixo, na mesma altura e bem espalhado. Lá em cima é de quem subir.
+      const n = players.length, largura = n <= 3 ? 288 : 384;
+      players.slice().sort(() => Math.random() - .5).forEach((p, i) => { p.x = 192 + (i - (n - 1) / 2) * largura / n; p.y = 11 * 16 + 10; p.fx = p.x < 192 ? 1 : -1; });
+    },
+    // Quem volta também começa por baixo: no andar mais baixo que ainda tem piso.
+    home(J) {
+      for (const r of [11, 8, 5, 2]) { const s = J.spots.filter((q) => q.r === r && !J.weak.has((r + 1) * 24 + q.c)); if (s.length > 3) return J.freeSpotIn(s); }
+      return J.freeSpot();
+    },
+    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '=' && !J.weak.has(k)) { J.weak.set(k, this.FRAGIL); if (Math.random() < .3) sfx('crack'); } },
     step(J, dt) {
-      if (J.t > 20 && Math.random() < dt * (J.t - 18) * .45) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '#' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }
+      if (J.t > this.FINAL && Math.random() < dt * (J.t - this.FINAL + 2) * .45) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '=' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }
       for (const [k, t] of J.weak) {
         if (t - dt > 0) { J.weak.set(k, t - dt); continue; }
         J.weak.delete(k); const r = k / 24 | 0, c = k % 24; J.grid[r][c] = '.'; J.crumbs.push({ x: c * 16, y: r * 16, vy: 0 }); J.stale = true;
+        if (J.t < this.FINAL) J.novo.set(k, this.VOLTA);
+      }
+      if (J.t > this.FINAL && !J.avisou) { J.avisou = true; J.novo.clear(); say('O isopor acabou! Agora não nasce mais'); }
+      for (const [k, t] of J.novo) {
+        if (t - dt > 0) { J.novo.set(k, t - dt); continue; }
+        J.novo.delete(k); J.grid[k / 24 | 0][k % 24] = '='; J.stale = true;
       }
       if (J.stale) { J.stale = false; const s = J.standing(); if (s.length) J.spots = s; }
     },
+    // Contorno piscando onde o piso está para voltar.
+    under(J) { g.fillStyle = 'rgba(255,255,255,.55)'; for (const [k, t] of J.novo) if (t < 1.2 && Math.floor(clock * 8) % 2) { const x = k % 24 * 16, y = (k / 24 | 0) * 16; g.fillRect(x, y, 16, 1); g.fillRect(x, y + 5, 16, 1); } },
     shaking(J, c, r) { return J.weak.has(r * 24 + c); },
-    bot(J, p) { if (!p.goal || p.goalT < clock || Math.abs(p.goal.x - p.x) < 8) { const d = Math.random() < .8 ? p.fx : -p.fx; p.goal = perto({ x: (p.x + d * 70 + 384) % 384, y: p.y }, J.spots); p.goalT = clock + .8; } J.goTo(p, p.goal.x, p.goal.y); if (!p.ix) p.ix = p.fx; if (p.grounded && J.at(p.x + p.ix * 12, p.y + 8) === '.') J.press(p); J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .05); },
+    bot(J, p) {
+      if (!p.goal || p.goalT < clock || Math.abs(p.goal.x - p.x) < 8) {
+        const d = Math.random() < .8 ? p.fx : -p.fx, sobe = p.y > 60 && Math.random() < .55 ? 48 : 0;
+        p.goal = perto({ x: (p.x + d * 70 + 384) % 384, y: p.y - sobe }, J.spots.filter((s) => !J.weak.has((s.r + 1) * 24 + s.c))) || p.goal; p.goalT = clock + .8;
+      }
+      if (p.goal) J.goTo(p, p.goal.x, p.goal.y);
+      if (!p.ix) p.ix = p.fx;
+      if (p.grounded && J.at(p.x + p.ix * 12, p.y + 8) === '.') J.press(p);
+      J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .05);
+    },
   },
   {
     id: 'moedas', long: true, name: 'CAÇA AO TROCO', tip: 'Pegue mais moedas em 40 segundos!', respawn: .9, maps: arena, clock: true,

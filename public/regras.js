@@ -67,11 +67,13 @@ const REGRAS = {
     if (t < 1.3) D.coroa(r, CHAO); else if (tem) D.coroa(x, CHAO); else D.img(REI.gold, vai(t, 1.3, 1.9, 104, 100), CHAO - 5 - pulo(t, 1.3, 1.9, 34) - vai(t, 1.3, 1.9, 14, 0));
     D.bum(100, CHAO - 10, (t - 1.3) / .25); D.texto((t < 1.3 ? 3 : 4) + 's', r, 34); D.texto((tem ? Math.min(8, Math.floor((t - 2.5) * 3.4)) : 0) + 's', x, 34, '#ffd23f');
   } },
-  piso: { dura: 4.4, dicas: ['Não fique parado!', 'O piso treme antes de cair'], cena(t) {
-    const x = vai(t, .3, 3.3, 14, 146);
-    for (let c = 0; c < 10; c++) { const q = c === 7 ? 1.7 : .3 + (c * 16 - 14 + 8) / 44 + .6, k = t - q; if (k < 0) D.g.drawImage(REI.tile.top[c % 3], c * 16 + (k > -.4 && Math.floor(t * 24) % 2 ? 1 : 0), CHAO); else if (k < .6) D.g.drawImage(REI.tile.in[0], c * 16, CHAO + 220 * k * k); }
-    const cai = Math.max(0, t - 1.7); D.boneco('rival', 120, CHAO + 220 * cai * cai, { esq: true });
-    const h = pulo(t, 2.35, 3, 24); D.boneco('eu', x, CHAO - h + 220 * Math.max(0, t - 9), { corre: durante(t, .3, 3.3) }); D.aperta('setas', durante(t, .3, 3.3)); D.aperta('pulo', durante(t, 2.35, 2.7));
+  piso: { dura: 5, dicas: ['PULO duas vezes atravessa e sobe de andar', 'São 3 vidas. O piso treme antes de cair'], cena(t) {
+    const ALTO = CHAO - 40, bloco = (c, y, q) => { const k = t - q; if (k < 0) D.g.drawImage(REI.tile.I, c * 16 + (k > -.4 && Math.floor(t * 24) % 2 ? 1 : 0), y); else if (k < .6) D.g.drawImage(REI.tile.I, c * 16, y + 220 * k * k); };
+    for (let c = 0; c < 10; c++) bloco(c, CHAO, c < 4 ? 1 + c * .32 : c === 7 ? 2.6 : 99);
+    for (let c = 3; c < 10; c++) bloco(c, ALTO, c > 3 && c < 9 ? 3.1 + (c - 3) * .28 : 99);
+    const cai = Math.max(0, t - 2.6); D.boneco('rival', 120, CHAO + 220 * cai * cai, { esq: true }); D.texto(t < 3.2 ? 'x3' : 'x2', 120, cai > .5 ? 78 : ALTO + 14);
+    const x = vai(t, .3, 1.5, 12, 56) + vai(t, 1.5, 2.3, 0, 14) + vai(t, 2.5, 4.2, 0, 76), y = t < 1.5 ? CHAO : t < 1.9 ? vai(t, 1.5, 1.9, CHAO, CHAO - 28) : t < 2.1 ? vai(t, 1.9, 2.1, CHAO - 28, ALTO - 12) : vai(t, 2.1, 2.3, ALTO - 12, ALTO);
+    D.boneco('eu', x, y, { corre: durante(t, .3, 1.5) || durante(t, 2.5, 4.2) }); D.aperta('setas', durante(t, .3, 1.5) || durante(t, 2.5, 4.2)); D.aperta('pulo', durante(t, 1.5, 1.7) || durante(t, 1.9, 2.1));
   } },
   moedas: { dura: 4.8, dicas: ['Moeda grande vale 3', 'Um tranco rouba uma moeda do outro'], cena(t) {
     D.chao(); const x = vai(t, .3, 2.2, 14, 96) + vai(t, 2.8, 3.05, 0, 22), n = (x > 36) + (x > 62) * 3 + (x > 84) + (t > 3.05), y = CHAO - pulo(t, .95, 1.75, 28);

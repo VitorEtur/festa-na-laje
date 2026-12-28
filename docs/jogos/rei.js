@@ -61,6 +61,7 @@ const REI = {
     }
     return out;
   },
+  freeSpotIn(lista) { const todos = this.spots; this.spots = lista; const s = this.freeSpot(); this.spots = todos; return s; },
   freeSpot(used = players.filter((p) => p.alive)) {
     let best = null, score = -1;
     for (let i = 0; i < 14; i++) {
@@ -405,6 +406,7 @@ const REI = {
     });
     this.tile = { top: [0, 1, 2].map((k) => brick(true, k)), in: [0, 1, 2].map((k) => brick(false, k)) };
     this.tile['='] = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 6); s.fillStyle = '#e0a24a'; s.fillRect(0, 0, 16, 4); s.fillStyle = '#f2c273'; s.fillRect(0, 0, 16, 1); s.fillStyle = '#a8702e'; s.fillRect(7, 1, 1, 3); s.fillRect(15, 0, 1, 4); });
+    this.tile.I = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 7); s.fillStyle = '#e4ecf7'; s.fillRect(0, 0, 16, 6); s.fillStyle = '#ffffff'; s.fillRect(0, 0, 16, 2); s.fillStyle = '#b4c2d8'; s.fillRect(15, 0, 1, 6); for (const [x, y] of [[3, 3], [8, 4], [12, 3], [6, 2]]) s.fillRect(x, y, 1, 1); });
     this.tile['^'] = cvs(16, 16, (s) => { [[0, 9], [4, 5], [8, 8], [12, 4]].forEach(([x, y], i) => { for (let k = 0; k < 16 - y; k++) { const w = Math.min(4, 1 + (k >> 1)); s.fillStyle = i % 2 ? '#8ff0c8' : '#d8fff0'; s.fillRect(x + ((4 - w) >> 1), y + k, w, 1); } s.fillStyle = '#3aa884'; s.fillRect(x + 2, y + 4, 1, 12 - y + 4); }); });
     this.tile.B = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 16); s.fillStyle = '#7fd0f0'; s.fillRect(1, 1, 14, 6); s.fillStyle = '#fff'; for (let i = 2; i < 15; i += 4) s.fillRect(i, 1, 2, 6); s.fillStyle = '#c9cfdd'; for (let y = 8; y < 15; y += 2) s.fillRect(2 + (y % 4 ? 1 : 0), y, 11, 1); });
     this.shoe = pixels(['.kkkkkkk.', 'kwrwwwwwk', 'kwwrwwwwk', 'kwrwwwwwk', '.kkkkkkk.'], { k: '#1d1430', w: '#4fe3dc', r: '#ff5a4e' });
@@ -434,17 +436,17 @@ const REI = {
     for (let r = r0; r < r1; r++) for (let c = 0; c < 24; c++) {
       const ch = this.grid[r][c];
       if (ch === '.') continue;
-      const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch];
+      const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch === '=' && this.mode.isopor ? 'I' : ch];
       let x = c * 16; if (this.mode.shaking && this.mode.shaking(this, c, r)) x += Math.round(Math.sin(clock * 60 + c));
       const y = r * 16;
       if (ch === '#') { // contorno só nas bordas expostas
         g.fillStyle = '#1d1430';
         if (this.cell(c - 1, r) !== '#') g.fillRect(x - 1, y - 1, 1, 18); if (this.cell(c + 1, r) !== '#') g.fillRect(x + 16, y - 1, 1, 18);
         if (this.cell(c, r - 1) !== '#') g.fillRect(x, y - 1, 16, 1); if (this.cell(c, r + 1) !== '#') g.fillRect(x, y + 16, 16, 1);
-      } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, 7); }
+      } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, this.mode.isopor ? 8 : 7); }
       g.drawImage(im, x, y);
     }
-    for (const c of this.crumbs) g.drawImage(this.tile.in[0], c.x, c.y | 0);
+    for (const c of this.crumbs) g.drawImage(this.mode.isopor ? this.tile.I : this.tile.in[0], c.x, c.y | 0);
     for (const s of this.saws) {
       g.strokeStyle = 'rgba(29,20,48,.5)'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke();
       this.img(this.disc[Math.floor(clock * 20) % 2], s.x, s.y);
