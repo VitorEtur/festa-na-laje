@@ -38,6 +38,7 @@ const server = http.createServer((req, res) => {
   try { url = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400).end(); return; }
   if (url === '/') url = '/tv.html';
   if (url === '/j') url = '/controle.html';
+  if (url === '/pc' || url === '/pc/') url = '/pc.html';
   const file = path.normalize(path.join(PUBLIC, url));
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, data) => {

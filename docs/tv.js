@@ -24,13 +24,14 @@ let players = [], tiles = [], shake = 0, parts = [], result = null;
 let ws, room = null;
 try { room = JSON.parse(sessionStorage.getItem('sala')); } catch {}
 const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
-const toPhone = (p, m) => { if (!p.bot) tell({ t: 'to', id: p.id, m }); };
+// Quem joga no teclado (pc.js) está na mesma janela e não passa pela rede.
+const toPhone = (p, m) => { if (p.id === 'pc') { if (window.localPad) window.localPad(m); } else if (!p.bot) tell({ t: 'to', id: p.id, m }); };
 
 function connect() {
   ws = new (window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => {
     // Quem ainda estiver na sala é anunciado de novo pelo servidor.
-    for (const p of players) if (!p.bot) { p.online = false; p.ix = p.iy = 0; }
+    for (const p of players) if (!p.bot && p.id !== 'pc') { p.online = false; p.ix = p.iy = 0; }
     tell({ t: 'host', code: room && room.code, key: room && room.key });
   };
   ws.onmessage = (e) => onMessage(JSON.parse(e.data));
@@ -171,7 +172,7 @@ function refresh() {
       provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora] : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
-    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.name}: ${boss.name}, aperta COMEÇAR no celular`;
+    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.name}: ${boss.name}, aperta ${boss.id === 'pc' ? 'ENTER' : 'COMEÇAR no celular'}`;
 }
 
 function drawQr(text) {

@@ -19,6 +19,7 @@ const ACORDADA = {
     addEventListener('keydown', (e) => { tap(); if (e.key === 'Enter') this.full(); });
   },
   full() {
+    if (window.localPad) return; // no PC quem cuida da tela cheia é o pc.js (tecla F)
     const el = document.documentElement;
     if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   },

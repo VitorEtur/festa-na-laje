@@ -6,6 +6,10 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 let id = store.get('id');
 if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('id', id); }
 
+// Dentro da página do PC (pc.html), a conexão é direta com o jogo ao lado.
+let PC = null;
+try { if (parent !== window) PC = parent.PC || null; } catch {}
+
 let ws = null, wanted = null, state = null, tvOn = true, retry = 0;
 $('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0, 4).toUpperCase();
 $('name').value = store.get('nome') || '';
@@ -41,7 +45,7 @@ $('enter').onsubmit = (e) => {
 function connect() {
   clearTimeout(retry);
   if (ws) { ws.onclose = null; ws.close(); }
-  ws = new (window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws = new (PC ? PC.Socket : window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => tell({ t: 'join', id, ...wanted });
   ws.onmessage = (e) => onMessage(JSON.parse(e.data));
   ws.onclose = (e) => {
@@ -243,12 +247,12 @@ jump.onpointerup = jump.onpointercancel = () => leap(false);
 addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('touchmove', (e) => { if (!$('play').hidden && !$('pad').hidden) e.preventDefault(); }, { passive: false });
 
-// Teclado, para testar no PC: setas/WASD, espaço = pulo (ou tranco, nos jogos vistos de cima), X = ação.
+// Teclado, para testar no PC: setas/WASD, espaço = pulo (ou tranco, nos jogos vistos de cima), J ou X = ação.
 const keys = {}, K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 function key(e, on) {
   if ($('play').hidden || $('pad').hidden) return;
   if (e.code === 'Space' && state.side) { leap(on); e.preventDefault(); return; }
-  if (e.code === 'Space' || e.code === 'KeyX') { if (on && !e.repeat) hit(); e.preventDefault(); return; }
+  if (e.code === 'Space' || e.code === 'KeyX' || e.code === 'KeyJ') { if (on && !e.repeat) hit(); e.preventDefault(); return; }
   const k = K[e.code]; if (!k) return;
   keys[k] = on; e.preventDefault();
   const dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), l = Math.hypot(dx, dy) || 1;
@@ -261,3 +265,4 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release();
   else if (wanted && (!ws || ws.readyState > 1)) connect();
 });
+if (PC) { wanted = { code: 'PC', name: store.get('nome') || 'PC' }; $('enter').hidden = true; $('ios').hidden = true; connect(); }

@@ -4,7 +4,7 @@ Party game para TV com o celular de controle.
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
 As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só, tirar provas do sorteio e pular.
-Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão Varal Elétrico e Fuga na Viela (em 3D).
+Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico e Fuga na Viela (em 3D).
 
 **Vistos de cima** (também guardados na branch `visao-de-cima`)
 - **Treta na Laje**: empurre todo mundo; o piso vai caindo.
@@ -17,6 +17,10 @@ Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão 
 4. Aponte a câmera do celular para o QR code da tela.
 
 Para testar sozinho, use o `+` no celular para pôr robôs.
+
+## No PC, com teclado
+https://vitoretur.github.io/festa-na-laje/pc (ou `/pc` no servidor local): WASD anda, espaço pula, J é a ação, Enter começa e dá pronto.
+Não precisa de celular, mas quem quiser ainda pode entrar pelo QR code.
 
 ## Na TV
 Abra na Google TV o endereço `http://192.168...:3000` que aparece na janela do servidor (precisa de um
@@ -35,6 +39,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/regras.js`: a tela de regra de cada prova, com a animação e o PRONTO
 - `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
+- `public/pc.html` e `public/pc.js`: a TV e o controle na mesma janela, para jogar com teclado
 - `public/fotos/`: a foto de cada prova na seleção (tiradas por `site-online/fotos.js`)
 
 ## Versão de teste online

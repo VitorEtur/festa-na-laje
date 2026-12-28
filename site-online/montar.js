@@ -15,4 +15,8 @@ for (const [from, to] of [['tv.html', 'index.html'], ['controle.html', 'j.html']
   html = html.replace(/(src|href)="([^"]+\.(?:js|css))"/g, (_, a, f) => `${a}="${f}?v=${crypto.createHash('sha1').update(fs.readFileSync(path.join(out, f))).digest('hex').slice(0, 8)}"`);
   fs.writeFileSync(path.join(out, to), html);
 }
+// Página do PC: aponta para os nomes que as páginas têm no site.
+let pc = fs.readFileSync(path.join(out, 'pc.html'), 'utf8').replace('src="tv.html"', 'src="index.html"').replace('data-pad="controle.html"', 'data-pad="j.html"');
+pc = pc.replace('src="pc.js"', `src="pc.js?v=${crypto.createHash('sha1').update(fs.readFileSync(path.join(out, 'pc.js'))).digest('hex').slice(0, 8)}"`);
+fs.writeFileSync(path.join(out, 'pc.html'), pc);
 console.log('docs/ pronto');
