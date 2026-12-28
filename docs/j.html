@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Festa na Laje">
 <title>Controle · Festa na Laje</title>
-<link rel="stylesheet" href="controle.css?v=3f2e02da">
+<link rel="stylesheet" href="controle.css?v=c179d1de">
 </head>
 <body>
 <form id="enter">
@@ -19,16 +19,20 @@
   <button>ENTRAR</button>
   <p id="err" role="alert"></p>
 </form>
+<section id="vest" role="dialog" aria-label="Escolher personagem" hidden>
+  <div id="v-palco"><canvas id="v-boneco" width="34" height="27"></canvas>
+    <div id="v-ficha"><h2 id="v-nome"></h2><p id="v-txt"></p><div id="v-barra"><i></i></div><div id="cores"></div></div></div>
+  <div id="v-grade"></div>
+  <footer><span id="v-placar"></span><button id="v-ok">FECHAR</button></footer>
+</section>
+<div id="aviso-novo" role="status" hidden></div>
 <main id="pad" hidden>
   <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>sair</button></div></header>
   <section id="lobby">
     <p id="wait"></p>
     <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
     <div id="visual">
-      <button data-f="-1" aria-label="Fantasia anterior">&lt;</button>
-      <div><canvas id="boneco"></canvas><b id="fant"></b></div>
-      <button data-f="1" aria-label="Próxima fantasia">&gt;</button>
-      <div id="cores"></div>
+      <button id="abre" aria-haspopup="dialog"><canvas id="boneco"></canvas><b id="fant"></b><span id="quantos"></span></button>
     </div>
     <div id="boss">
       <div id="games"></div>
@@ -51,7 +55,8 @@
 </main>
 <script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
 <script src="rede.js?v=afaddc77"></script>
-<script src="sprites.js?v=8e029af0"></script>
-<script src="controle.js?v=a84e2358"></script>
+<script src="sprites.js?v=02f995a5"></script>
+<script src="progresso.js?v=762f600f"></script>
+<script src="controle.js?v=6f75e055"></script>
 </body>
 </html>

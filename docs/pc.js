@@ -55,6 +55,7 @@ function tecla(e, on) {
     return manda(on ? 'keydown' : 'keyup', e.code, e.repeat);
   }
   if (!on || e.repeat) return;
+  if (!pad.contentDocument.getElementById('vest').hidden && ['Enter', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Enter' && e.target.matches && e.target.matches('#v-grade button')) e.target.click(); else pad.contentDocument.getElementById('v-ok').click(); return; } // com o vestiário aberto, Enter escolhe ou fecha
   const campo = state.phase === 'lobby' && !!e.target.matches && e.target.matches('button, select, input');
   if (e.code === 'Enter' || e.code === 'NumpadEnter') {
     if (campo) return; // Enter em cima de um botão aperta aquele botão

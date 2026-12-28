@@ -19,16 +19,20 @@
   <button>ENTRAR</button>
   <p id="err" role="alert"></p>
 </form>
+<section id="vest" role="dialog" aria-label="Escolher personagem" hidden>
+  <div id="v-palco"><canvas id="v-boneco" width="34" height="27"></canvas>
+    <div id="v-ficha"><h2 id="v-nome"></h2><p id="v-txt"></p><div id="v-barra"><i></i></div><div id="cores"></div></div></div>
+  <div id="v-grade"></div>
+  <footer><span id="v-placar"></span><button id="v-ok">FECHAR</button></footer>
+</section>
+<div id="aviso-novo" role="status" hidden></div>
 <main id="pad" hidden>
   <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>sair</button></div></header>
   <section id="lobby">
     <p id="wait"></p>
     <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
     <div id="visual">
-      <button data-f="-1" aria-label="Fantasia anterior">&lt;</button>
-      <div><canvas id="boneco"></canvas><b id="fant"></b></div>
-      <button data-f="1" aria-label="Próxima fantasia">&gt;</button>
-      <div id="cores"></div>
+      <button id="abre" aria-haspopup="dialog"><canvas id="boneco"></canvas><b id="fant"></b><span id="quantos"></span></button>
     </div>
     <div id="boss">
       <div id="games"></div>
@@ -50,6 +54,7 @@
   </section>
 </main>
 <script src="sprites.js"></script>
+<script src="progresso.js"></script>
 <script src="controle.js"></script>
 </body>
 </html>

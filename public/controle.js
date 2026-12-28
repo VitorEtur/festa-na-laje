@@ -57,7 +57,7 @@ function connect() {
     retry = setTimeout(connect, 1000);
   };
 }
-function leave(msg) { wanted = null; $('pad').hidden = true; $('enter').hidden = false; $('err').textContent = msg; if (ws) ws.close(); }
+function leave(msg) { wanted = null; vestiario(false); $('pad').hidden = true; $('enter').hidden = false; $('err').textContent = msg; if (ws) ws.close(); }
 
 function onMessage(m) {
   if (m.t === 'err') leave(m.msg);
@@ -66,9 +66,10 @@ function onMessage(m) {
   else if (m.t === 'state') {
     state = m;
     // Ao entrar, veste o que a pessoa escolheu da última vez.
-    if (!lookSent) { lookSent = true; const [f, c] = (store.get('visual') || '').split(':').map(Number); if (FANTASIAS[f] && COLORS[c] && (f !== m.fant || c !== m.skin)) tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
+    if (!lookSent) { lookSent = true; const [f, c] = (store.get('visual') || '').split(':').map(Number); if (PROGRESSO.livre(f) && COLORS[c] && (f !== m.fant || c !== m.skin)) tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
     render();
   }
+  else if (m.t === 'feito') { for (const i of PROGRESSO.soma(m.e)) desbloqueou(i); if (state) render(); }
   else if (m.t === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); }
   else if (m.t === 'pong') $('ms').textContent = Math.round(performance.now() - m.ts) + ' ms';
 }
@@ -86,6 +87,8 @@ function render() {
   }
   if (lobby) document.querySelectorAll('#cores button').forEach((b, i) => { b.disabled = (state.cores || []).includes(i); b.setAttribute('aria-pressed', i === state.skin); });
   $('who').textContent = state.name;
+  if (lobby) { const n = PROGRESSO.s.novos.length; $('quantos').className = n ? 'novo' : ''; $('quantos').textContent = n ? `${n} NOVO${n > 1 ? 'S' : ''}! toque para ver` : `trocar (${PROGRESSO.total()} de ${FANTASIAS.length})`; }
+  if (!lobby) vestiario(false); else if (!$('vest').hidden) pintaVest();
   $('visual').hidden = false;
   const regra = state.phase === 'ready' && state.regra;
   $('lobby').hidden = !lobby; $('play').hidden = lobby || !!regra; $('ready').hidden = !regra;
@@ -152,7 +155,47 @@ document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ 
 $('skip').addEventListener('click', () => openMenu(false));
 // Vestiário: o aparelho guarda a escolha para a próxima festa.
 function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
-document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { if (state) dress((state.fant + Number(b.dataset.f) + FANTASIAS.length) % FANTASIAS.length, state.skin); }; });
+let vendo = 0, animado = 0;
+function vestiario(on) {
+  if (on === !$('vest').hidden) return;
+  $('vest').hidden = !on; clearInterval(animado);
+  if (!on) return;
+  PROGRESSO.ler(); vendo = state.fant; $('v-grade').textContent = '';
+  FANTASIAS.forEach((F, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+    b.onclick = () => { vendo = i; if (PROGRESSO.livre(i)) { PROGRESSO.viu(i); dress(i, state.skin); } pintaVest(); render(); };
+    $('v-grade').append(b);
+  });
+  pintaVest(); $('v-grade').querySelector('.vendo').scrollIntoView({ block: 'nearest' });
+  // Prévia andando no palco.
+  let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 27); g.drawImage(makeSprite(vendo, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
+}
+function pintaVest() {
+  const F = FANTASIAS[vendo], ok = PROGRESSO.livre(vendo), t = F.trava;
+  $('v-palco').classList.toggle('preso', !ok); $('v-nome').textContent = F.nome;
+  $('v-txt').textContent = ok ? (t ? `Conquistado: ${t.txt.toLowerCase()}` : 'Liberado') : `${t.txt} para desbloquear`;
+  $('v-barra').hidden = ok || t.meta < 2; $('v-barra').firstElementChild.style.width = t ? PROGRESSO.quanto(vendo) / t.meta * 100 + '%' : 0;
+  if (!ok && t.meta > 1) $('v-txt').textContent += ` (${PROGRESSO.quanto(vendo)} de ${t.meta})`;
+  $('cores').hidden = !ok;
+  for (const b of $('v-grade').children) {
+    const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}`;
+    if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i, state.skin)); }
+    b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant ? 'usando' : ''} ${livre && PROGRESSO.novo(i) ? 'novo' : ''}`;
+    b.setAttribute('aria-label', FANTASIAS[i].nome + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant);
+  }
+  const s = PROGRESSO.s; $('v-placar').textContent = `${PROGRESSO.total()} de ${FANTASIAS.length} | coroas: ${s.coroas} | vitórias: ${s.vitorias}`;
+}
+$('abre').onclick = () => { if (state) vestiario(true); };
+$('v-ok').onclick = () => vestiario(false);
+addEventListener('keydown', (e) => { if (e.code === 'Escape') vestiario(false); });
+// Desbloqueou: avisa aqui e na TV. O aviso não recebe toque, para não atrapalhar quem está jogando.
+const fila = [];
+function desbloqueou(i) { tell({ t: 'cmd', c: 'novo:' + FANTASIAS[i].id }); fila.push(i); if (fila.length === 1) avisa(); }
+function avisa() {
+  const box = $('aviso-novo'), i = fila[0], d = document.createElement('div'), b = document.createElement('b'); b.textContent = FANTASIAS[i].nome; d.append('Desbloqueou!', b);
+  box.textContent = ''; box.append(corpo(i, state ? state.skin : 0), d); box.hidden = false; if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 200]);
+  setTimeout(() => { box.hidden = true; fila.shift(); if (fila.length) avisa(); }, 4000);
+}
 COLORS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c.c; b.setAttribute('aria-label', c.name); b.onclick = () => { if (state) dress(state.fant, i); }; $('cores').append(b); });
 function abrirLista(on) { $('lista').hidden = !on; $('escolher').setAttribute('aria-expanded', on); }
 $('escolher').onclick = () => { abrirLista($('lista').hidden); render(); };
@@ -265,4 +308,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release();
   else if (wanted && (!ws || ws.readyState > 1)) connect();
 });
+try { PROGRESSO.tudo = !!PC && new URLSearchParams(parent.location.search).has('tudo'); } catch {}
 if (PC) { wanted = { code: 'PC', name: store.get('nome') || 'PC' }; $('enter').hidden = true; $('ios').hidden = true; connect(); }

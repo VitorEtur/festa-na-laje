@@ -20,6 +20,12 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Segura a Coroa | Em teste | |
 | Caça ao Troco | Em teste | |
 
+## Personagens de conquistar
+Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 13 provas).
+Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso).
+
+Para ver todos liberados, só no PC e sem gravar: https://vitoretur.github.io/festa-na-laje/pc/?tudo
+
 ## Decisões que valem para o jogo todo
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.

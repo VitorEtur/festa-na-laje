@@ -113,6 +113,7 @@ const REI = {
       p.wins = (p.wins || 0) + 1; toPhone(p, { t: 'buzz', ms: [80, 40, 160] });
       if (p.wins >= this.need || this.series.round >= this.maxRounds) { p.score++; this.piece = true; this.series = null; }
     }
+    for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: q === p, pedaco: q === p && this.piece, abates: q.abates || 0 }); q.abates = 0; }
     if (p && p.score >= this.pieces) { this.playing = false; return champion(p); }
     this.endTime = this.piece ? 4.2 : 2.6;
     result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
@@ -124,6 +125,7 @@ const REI = {
     puff(p.x, p.y, 16, COLORS[p.skin].c); shake = 3; sfx('fall');
     toPhone(p, { t: 'buzz', ms: [60, 40, 220] });
     by = by || (p.hitT > 0 ? p.hitBy : null);
+    if (by && by !== p) by.abates = (by.abates || 0) + 1;
     say(by && by !== p ? `${by.name} acabou com ${p.name}` : `${p.name} ${how}`);
     if (this.mode.died) this.mode.died(this, p, by);
     refresh();
@@ -489,7 +491,6 @@ const REI = {
     g.fillStyle = 'rgba(29,20,48,.7)'; g.fillRect(x - 10, y - 8, w + 20, h + 16);
     g.drawImage(this.crown(k < 1 ? n - 1 : n), x, y, w, h);
     if (k < 1) g.drawImage(this.crown(0, 0, 0, n - 1), x, y - Math.round((1 - k * k) * 90), w, h); // o pedaço novo desce e encaixa
-    if (k === 1 && phaseT < .75) { g.globalAlpha = (.75 - phaseT) * 3; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
   },
   showKing() {
     g.fillStyle = 'rgba(29,20,48,.72)'; g.fillRect(0, 0, this.W, this.H);

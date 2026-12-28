@@ -69,3 +69,9 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #r-turma b { display: block; font-weight: 400; }
 #r-turma .ok { opacity: 1; } #r-turma .ok b { color: #7dff8a; }
 #r-fim { position: absolute; bottom: calc(5 * var(--u)); width: 100%; text-align: center; font-size: calc(7 * var(--u)); color: #ffd23f; }
+
+/* Alguém desbloqueou um personagem. */
+#novo { position: absolute; left: 50%; top: calc(30 * var(--u)); transform: translateX(-50%); display: flex; align-items: center; padding: calc(3 * var(--u)) calc(12 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)); background: #ffd23f; color: #1d1430; border: calc(2 * var(--u)) solid #1d1430; white-space: nowrap; font-size: calc(6 * var(--u)); animation: chega .35s steps(6); }
+#novo canvas { width: calc(48 * var(--u)); margin-right: calc(6 * var(--u)); image-rendering: pixelated; }
+#novo b { display: block; font-weight: 400; font-size: calc(11 * var(--u)); text-transform: uppercase; }
+@keyframes chega { from { transform: translate(-50%, -60%); opacity: 0; } }

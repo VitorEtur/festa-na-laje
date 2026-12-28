@@ -73,6 +73,7 @@ function onMessage(m) {
   else if (m.t === 'btn') { if (phase === 'play' && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
+  else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('novo:')) novidade(p, m.c.slice(5));
   else if (m.t === 'cmd' && m.c === 'pronto') { if (phase === 'ready') { p.pronto = true; sfx('join'); refresh(); } }
   else if (m.t === 'cmd' && p === leader()) command(m.c);
 }
@@ -86,7 +87,7 @@ function freeSlot() {
 function newPlayer(id, name, bot) {
   const skin = freeSlot();
   if (skin < 0 || players.length >= MAX) return null;
-  const livres = FANTASIAS.map((_, i) => i).filter((i) => !players.some((q) => q.fant === i));
+  const livres = FANTASIAS.map((_, i) => i).filter((i) => !FANTASIAS[i].trava && !players.some((q) => q.fant === i));
   const p = { id, name, bot, skin, fant: livres[Math.random() * livres.length | 0], online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
     fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0, jn: 0 };
   players.push(p);
@@ -94,7 +95,7 @@ function newPlayer(id, name, bot) {
 }
 function playerJoin(m) {
   let p = players.find((q) => q.id === m.id);
-  if (p) { p.online = true; p.name = m.name; }
+  if (p) { p.online = true; p.name = m.name; for (const e of p.feitos || []) toPhone(p, { t: 'feito', e }); } // caiu e voltou: recebe o que perdeu
   else {
     if (players.length >= MAX) {
       const b = players.find((q) => q.bot && !(q.alive && phase !== 'lobby')) || players.find((q) => q.bot) || players.find((q) => !q.online);
@@ -112,6 +113,24 @@ function dressUp(p, c) {
   if (FANTASIAS[f]) p.fant = f;
   if (COLORS[k] && !players.some((q) => q !== p && q.skin === k)) p.skin = k;
   refresh();
+}
+// ---------- progresso: a TV conta o que cada um fez; quem guarda é o celular (progresso.js) ----------
+const SESSAO = Math.random().toString(36).slice(2, 10); let feitoN = 0;
+function feito(p, e) {
+  if (p.bot) return;
+  e.n = SESSAO + (++feitoN); (p.feitos = p.feitos || []).push(e); if (p.feitos.length > 60) p.feitos.shift();
+  toPhone(p, { t: 'feito', e });
+}
+const novidades = [];
+function novidade(p, id) {
+  const i = FANTASIAS.findIndex((F) => F.id === id && F.trava);
+  if (i < 0 || (p.anunciou = p.anunciou || new Set()).has(id)) return;
+  p.anunciou.add(id); novidades.push([p.name, i, p.skin]); if (novidades.length === 1) mostraNovidade();
+}
+function mostraNovidade() {
+  const box = $('novo'), [nome, i, cor] = novidades[0], b = document.createElement('b'), t = document.createElement('div');
+  b.textContent = FANTASIAS[i].nome; t.append(`${nome} desbloqueou`, b); box.textContent = ''; box.append(corpo(i, cor), t); box.hidden = false; sfx('win');
+  setTimeout(() => { box.hidden = true; novidades.shift(); if (novidades.length) setTimeout(mostraNovidade, 250); }, 3800);
 }
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
 
@@ -228,6 +247,7 @@ function setPhase(ph) {
 function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; if (game.side) game.playing = false; setCanvas(); setPhase('lobby'); }
 
 function champion(p) {
+  for (const q of players) feito(q, { k: 'fim', jogo: game.id, venceu: q === p });
   result = p; setPhase('champ'); sfx('champ');
   toPhone(p, { t: 'buzz', ms: [120, 60, 120, 60, 300] });
 }
