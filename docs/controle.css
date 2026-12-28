@@ -64,7 +64,7 @@ select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0;
 
 /* Celular deitado: os botões vão até a borda e o cabeçalho flutua por cima do direcional. */
 #menu { display: none; } #opts { display: flex; gap: 10px; }
-#ios { font-size: 9px; color: #b9aecb; max-width: 320px; }
+#ios { justify-self: center; font-size: 9px; color: #b9aecb; max-width: 320px; }
 .full #pad, .full.turn #pad { padding: 0; }
 .full header { position: absolute; z-index: 2; left: env(safe-area-inset-left); top: env(safe-area-inset-top); padding: 8px; background: none; pointer-events: none; }
 .turn.full header { left: env(safe-area-inset-top); top: env(safe-area-inset-right); }
@@ -73,3 +73,19 @@ select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0;
 .full #opts { display: none; position: absolute; left: 8px; top: 54px; padding: 8px; background: #2a1c42; pointer-events: auto; }
 .full.open #opts { display: flex; }
 .full #opts button { padding: 14px; }
+
+/* Vestiário: fantasia nas setas, cor nos quadradinhos. */
+#visual { display: grid; grid-template-columns: auto 170px auto; align-items: center; justify-items: center; gap: 12px 10px; }
+#boneco { display: block; width: 160px; image-rendering: pixelated; margin: 0 auto 4px; }
+#fant { font-weight: 400; font-size: 13px; color: #ffd23f; }
+#visual > button { padding: 18px 16px; }
+#cores { grid-column: 1 / -1; display: flex; gap: 6px; }
+#cores button { width: 34px; height: 34px; padding: 0; box-shadow: none; }
+#cores button[aria-pressed=true] { outline: 3px solid #fff3df; outline-offset: 2px; }
+#cores button:disabled { opacity: .25; }
+#start { position: sticky; bottom: 0; z-index: 1; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #lobby { display: grid; grid-template-columns: auto auto; justify-content: safe center; align-content: safe center; align-items: center; gap: 8px 32px; }
+  #wait, #ios { grid-column: 1 / -1; } #wait { font-size: 11px; } #boneco { width: 128px; }
+  #games button { padding: 10px; }
+}

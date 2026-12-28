@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Festa na Laje">
 <title>Controle · Festa na Laje</title>
-<link rel="stylesheet" href="controle.css?v=88e9701f">
+<link rel="stylesheet" href="controle.css?v=837c64bf">
 </head>
 <body>
 <form id="enter">
@@ -24,6 +24,12 @@
   <section id="lobby">
     <p id="wait"></p>
     <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
+    <div id="visual">
+      <button data-f="-1" aria-label="Fantasia anterior">&lt;</button>
+      <div><canvas id="boneco"></canvas><b id="fant"></b></div>
+      <button data-f="1" aria-label="Próxima fantasia">&gt;</button>
+      <div id="cores"></div>
+    </div>
     <div id="boss">
       <div id="games"></div>
       <div id="rei"><label>Prova <select id="prova"></select></label><button id="rounds" data-c="rounds"></button></div>
@@ -41,7 +47,7 @@
 </main>
 <script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
 <script src="rede.js?v=afaddc77"></script>
-<script src="sprites.js?v=400845fe"></script>
-<script src="controle.js?v=9c3c6b75"></script>
+<script src="sprites.js?v=16f18754"></script>
+<script src="controle.js?v=1597fc13"></script>
 </body>
 </html>

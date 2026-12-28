@@ -283,6 +283,6 @@ const COROA = {
       g.fillStyle = '#c9cfdd'; if (up) g.fillRect(x + w - 1, y - 3, 4, 6); else g.fillRect(x - 3, y - h - 3, 6, 4);
     }
     const p = this.crown.by;
-    if (p) g.drawImage(this.crownArt, Math.round(p.x) - 10, Math.round(p.y) - 26, 20, 14);
+    if (p) g.drawImage(this.crownArt, Math.round(p.x) - 10, Math.round(p.y) - 34, 20, 14);
   },
 };

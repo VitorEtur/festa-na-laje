@@ -71,19 +71,21 @@ function onMessage(m) {
   }
   else if (m.t === 'btn') { if (phase === 'play' && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
+  else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
   else if (m.t === 'cmd' && p === leader()) command(m.c);
 }
 
 const leader = () => players.find((p) => !p.bot && p.online);
 
 function freeSlot() {
-  for (let i = 0; i < MAX; i++) if (!players.some((p) => p.skin === i)) return i;
+  for (let i = 0; i < COLORS.length; i++) if (!players.some((p) => p.skin === i)) return i;
   return -1;
 }
 function newPlayer(id, name, bot) {
   const skin = freeSlot();
-  if (skin < 0) return null;
-  const p = { id, name, bot, skin, online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
+  if (skin < 0 || players.length >= MAX) return null;
+  const livres = FANTASIAS.map((_, i) => i).filter((i) => !players.some((q) => q.fant === i));
+  const p = { id, name, bot, skin, fant: livres[Math.random() * livres.length | 0], online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
     fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0, jn: 0 };
   players.push(p);
   return p;
@@ -100,6 +102,13 @@ function playerJoin(m) {
     if (!p) return;
     sfx('join');
   }
+  refresh();
+}
+// 'visual:<fantasia>:<cor>'. A fantasia pode repetir; a cor não, porque é ela que separa os jogadores.
+function dressUp(p, c) {
+  const [f, k] = c.split(':').slice(1).map(Number);
+  if (FANTASIAS[f]) p.fant = f;
+  if (COLORS[k] && !players.some((q) => q !== p && q.skin === k)) p.skin = k;
   refresh();
 }
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
@@ -139,14 +148,14 @@ function refresh() {
   const sc = $('score'); sc.textContent = '';
   for (const p of players) {
     const li = document.createElement('li');
-    li.append(cloneSprite(p.skin), p.name);
+    li.append(corpo(p.fant, p.skin), p.name);
     li.style.color = COLORS[p.skin].c;
     ul.append(li);
     const d = document.createElement('div');
-    d.append(cloneSprite(p.skin), game.hud ? game.hud(p) : String(p.score));
+    d.append(rosto(p.fant, p.skin), game.hud ? game.hud(p) : String(p.score));
     d.className = p.alive || phase !== 'play' || (!game.side && game.goal) ? '' : 'out';
     sc.append(d);
-    toPhone(p, { t: 'state', phase, skin: p.skin, name: p.name, alive: p.alive, score: p.score,
+    toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined,
       provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
@@ -318,8 +327,9 @@ function sfx(n) {
 // ---------- desenho ----------
 const cv = $('game'), g = cv.getContext('2d', { alpha: false });
 g.imageSmoothingEnabled = false;
-const sprites = COLORS.map((_, i) => [makeSprite(i, false), makeSprite(i, true)]);
-const cloneSprite = (i) => makeSprite(i, false);
+// Quadro certo do boneco: lado para onde olha e passo da corrida.
+const spriteOf = (p, passo = 0) => makeSprite(p.fant, p.skin, p.fx < 0, passo);
+const passoOf = (p) => 1 + Math.floor(clock * 9 + p.skin * .37) % 2;
 
 // Bairro visto de cima, no fim da tarde.
 const sky = document.createElement('canvas'); sky.width = 480; sky.height = 270;
@@ -390,26 +400,26 @@ function draw() {
 }
 
 function drawPlayer(p) {
-  const im = sprites[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
+  const moving = !p.fall && Math.hypot(p.vx, p.vy) > 15, im = spriteOf(p, moving ? passoOf(p) : 0), x = Math.round(p.x), y = Math.round(p.y);
   if (p.fall) {
-    const k = Math.max(.1, 1 - p.fall / .8), w = Math.round(28 * k), h = Math.round(26 * k);
-    g.drawImage(im, x - (w >> 1), y - (h >> 1) + Math.round(p.fall * 20), w, h);
+    const k = Math.max(.1, 1 - p.fall / .8), w = Math.round(68 * k), h = Math.round(54 * k);
+    g.drawImage(im, x - (w >> 1), y - Math.round(h * .7) + Math.round(p.fall * 20), w, h);
     return;
   }
   if (p.safe > 0 && Math.floor(clock * 12) % 2) return; // piscando: protegido
-  g.fillStyle = 'rgba(29,20,48,.35)'; g.fillRect(x - 10, y + 8, 20, 4);
-  const moving = Math.hypot(p.vx, p.vy) > 15, hop = moving ? Math.abs(Math.round(Math.sin(clock * 16 + p.skin) * 2)) : 0;
+  g.fillStyle = 'rgba(29,20,48,.35)'; g.fillRect(x - 13, y + 8, 26, 4);
+  const hop = moving ? Math.abs(Math.round(Math.sin(clock * 16 + p.skin) * 2)) : 0;
   // Setinha mostrando para onde o tranco vai.
-  if (p.cool <= 0 && (!game.canDash || game.canDash(p))) { g.fillStyle = COLORS[p.skin].c; g.fillRect(Math.round(x + p.fx * 19) - 2, Math.round(y + p.fy * 19) - 2, 4, 4); }
-  if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 14 - Math.round(p.fx * 11), y - 16 - Math.round(p.fy * 11), 28, 26); g.globalAlpha = 1; }
+  if (p.cool <= 0 && (!game.canDash || game.canDash(p))) { g.fillStyle = COLORS[p.skin].c; g.fillRect(Math.round(x + p.fx * 21) - 2, Math.round(y + p.fy * 21) - 2, 4, 4); }
+  if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 34 - Math.round(p.fx * 11), y - 40 - Math.round(p.fy * 11), 68, 54); g.globalAlpha = 1; }
   const sq = p.stun > 0 ? 2 : 0;
-  g.drawImage(im, x - 14 - sq, y - 16 - hop + sq, 28 + sq * 2, 26 - sq);
+  g.drawImage(im, x - 34 - sq, y - 40 - hop + sq, 68 + sq * 2, 54 - sq);
 }
 
 const tagEls = new Map();
 function drawTags() {
   for (const [p, el] of tagEls) if (!players.includes(p)) { el.remove(); tagEls.delete(p); }
-  const u = cv.clientWidth / cv.width, cam = game.side ? game.cam || 0 : 0, up = game.side ? 17 : 28;
+  const u = cv.clientWidth / cv.width, cam = game.side ? game.cam || 0 : 0, up = game.side ? 27 : 45;
   for (const p of players) {
     let el = tagEls.get(p);
     if (!el) { el = document.createElement('div'); el.append(document.createElement('span')); $('tags').append(el); tagEls.set(p, el); }
@@ -418,7 +428,7 @@ function drawTags() {
     if (!show) continue;
     const text = p.note ? `${p.name} ${p.note}` : p.name;
     if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
-    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 37 : up)) * u).toFixed(1)}px)`;
+    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up)) * u).toFixed(1)}px)`;
   }
 }
 

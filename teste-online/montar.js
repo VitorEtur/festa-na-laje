@@ -55,7 +55,7 @@ html, body { margin: 0; height: 100%; background: #1d1430; }
   window.salaCaiu = () => aviso('Não consegui conectar a TV com o celular. Entre na sua conta do Claude e recarregue a página.');
   window.salaPronta = window.claude && window.claude.use ? window.claude.use('room') : Promise.resolve(null);
   window.salaPronta.then((r) => { if (!r) window.salaCaiu(); }, window.salaCaiu);
-  COLORS.forEach((_, i) => el('turma').append(makeSprite(i, i > 3)));
+  for (let i = 0; i < 6; i++) el('turma').append(corpo(i, i));
   const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
   let aberto = false;
   const abrir = async (qual) => {

@@ -19,7 +19,7 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #score div { display: flex; align-items: center; margin: 0 calc(5 * var(--u)); font-size: calc(7 * var(--u)); }
 #score canvas + canvas { width: calc(26 * var(--u)); margin-right: 0; }
 #score .out { opacity: .4; }
-#score canvas { width: calc(14 * var(--u)); image-rendering: pixelated; margin-right: calc(3 * var(--u)); }
+#score canvas { width: calc(19 * var(--u)); image-rendering: pixelated; margin-right: calc(3 * var(--u)); }
 #clock { position: absolute; top: calc(10 * var(--u)); right: calc(12 * var(--u)); font-size: calc(7 * var(--u)); }
 #feed { position: absolute; bottom: calc(9 * var(--u)); width: 100%; text-align: center; font-size: calc(6 * var(--u)); text-shadow: calc(.8 * var(--u)) calc(.8 * var(--u)) 0 #1d1430; }
 #big {
@@ -35,9 +35,9 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #how { position: absolute; left: calc(25 * var(--u)); top: calc(120 * var(--u)); font-size: calc(7 * var(--u)); line-height: 2.2; }
 #how b { font-weight: 400; color: #ffd23f; }
 #code { font-size: calc(16 * var(--u)); }
-#players { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(186 * var(--u)); display: flex; list-style: none; }
+#players { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(180 * var(--u)); display: flex; list-style: none; }
 #players li { flex: 0 0 16.66%; text-align: center; font-size: calc(5 * var(--u)); white-space: nowrap; }
-#players canvas { display: block; width: calc(28 * var(--u)); margin: 0 auto calc(4 * var(--u)); image-rendering: pixelated; }
+#players canvas { display: block; width: calc(48 * var(--u)); margin: 0 auto calc(4 * var(--u)); image-rendering: pixelated; }
 #hint { position: absolute; bottom: calc(12 * var(--u)); width: 100%; text-align: center; font-size: calc(7 * var(--u)); }
 #offline { position: absolute; left: 0; bottom: 0; width: 100%; padding: calc(4 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); background: #b52b3a; }
 [hidden] { display: none !important; }

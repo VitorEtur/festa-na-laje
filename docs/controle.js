@@ -57,28 +57,36 @@ function leave(msg) { wanted = null; $('pad').hidden = true; $('enter').hidden =
 
 function onMessage(m) {
   if (m.t === 'err') leave(m.msg);
-  else if (m.t === 'joined') { tvOn = m.tv; $('enter').hidden = true; $('pad').hidden = false; $('err').textContent = ''; render(); }
-  else if (m.t === 'tv') { tvOn = m.on; render(); }
-  else if (m.t === 'state') { state = m; render(); }
+  else if (m.t === 'joined') { tvOn = m.tv; lookSent = false; $('enter').hidden = true; $('pad').hidden = false; $('err').textContent = ''; render(); }
+  else if (m.t === 'tv') { tvOn = m.on; lookSent = false; render(); }
+  else if (m.t === 'state') {
+    state = m;
+    // Ao entrar, veste o que a pessoa escolheu da última vez.
+    if (!lookSent) { lookSent = true; const [f, c] = (store.get('visual') || '').split(':').map(Number); if (FANTASIAS[f] && COLORS[c] && (f !== m.fant || c !== m.skin)) tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
+    render();
+  }
   else if (m.t === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); }
   else if (m.t === 'pong') $('ms').textContent = Math.round(performance.now() - m.ts) + ' ms';
 }
 
-let shownSkin = -1, wasPlaying = false;
+let shownLook = '', wasPlaying = false, lookSent = false;
 function render() {
-  if (!tvOn || !state) { $('info').textContent = tvOn ? '' : 'a TV desconectou'; if (!state) { $('lobby').hidden = false; $('play').hidden = true; $('boss').hidden = true; $('wait').textContent = 'Conectando com a TV...'; } return; }
+  if (!tvOn || !state) { $('info').textContent = tvOn ? '' : 'a TV desconectou'; $('visual').hidden = !state; if (!state) { $('lobby').hidden = false; $('play').hidden = true; $('boss').hidden = true; $('wait').textContent = 'Conectando com a TV...'; } return; }
   const lobby = state.phase === 'lobby', c = COLORS[state.skin];
-  if (shownSkin !== state.skin) {
-    shownSkin = state.skin;
-    const s = makeSprite(state.skin), me = $('me');
-    me.width = s.width; me.height = s.height; me.getContext('2d').drawImage(s, 0, 0);
+  const look = `${state.fant}:${state.skin}`;
+  if (shownLook !== look) {
+    shownLook = look;
+    for (const [el, im] of [['me', rosto(state.fant, state.skin)], ['boneco', corpo(state.fant, state.skin)]]) { $(el).width = im.width; $(el).height = im.height; $(el).getContext('2d').drawImage(im, 0, 0); }
+    $('fant').textContent = FANTASIAS[state.fant].nome;
     document.body.style.setProperty('--c', c.c); document.body.style.setProperty('--d', c.d);
   }
+  if (lobby) document.querySelectorAll('#cores button').forEach((b, i) => { b.disabled = (state.cores || []).includes(i); b.setAttribute('aria-pressed', i === state.skin); });
   $('who').textContent = state.name;
-  $('lobby').hidden = !lobby; $('play').hidden = lobby;
+  $('visual').hidden = false; $('lobby').hidden = !lobby; $('play').hidden = lobby;
   if (wasPlaying && lobby) release();
   wasPlaying = !lobby;
   $('boss').hidden = !state.leader;
+  $('visual').style.gridColumn = state.leader ? '' : '1 / -1';
   $('wait').textContent = state.leader ? 'Você manda na sala. Quando todo mundo entrar, começa!' : `Você está dentro! Esperando ${state.bossName} começar.`;
   $('bots').textContent = `robôs: ${state.bots}`;
   $('music').textContent = `música: ${state.music === false ? 'desligada' : 'ligada'}`;
@@ -116,6 +124,10 @@ function render() {
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
 
 $('skip').addEventListener('click', () => openMenu(false));
+// Vestiário: o aparelho guarda a escolha para a próxima festa.
+function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
+document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { if (state) dress((state.fant + Number(b.dataset.f) + FANTASIAS.length) % FANTASIAS.length, state.skin); }; });
+COLORS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c.c; b.setAttribute('aria-label', c.name); b.onclick = () => { if (state) dress(state.fant, i); }; $('cores').append(b); });
 $('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
 // Sair pede um segundo toque para ninguém encerrar a partida sem querer.

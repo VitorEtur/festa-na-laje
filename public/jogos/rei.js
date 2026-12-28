@@ -405,13 +405,6 @@ const REI = {
     this.tile['='] = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 6); s.fillStyle = '#e0a24a'; s.fillRect(0, 0, 16, 4); s.fillStyle = '#f2c273'; s.fillRect(0, 0, 16, 1); s.fillStyle = '#a8702e'; s.fillRect(7, 1, 1, 3); s.fillRect(15, 0, 1, 4); });
     this.tile['^'] = cvs(16, 16, (s) => { [[0, 9], [4, 5], [8, 8], [12, 4]].forEach(([x, y], i) => { for (let k = 0; k < 16 - y; k++) { const w = Math.min(4, 1 + (k >> 1)); s.fillStyle = i % 2 ? '#8ff0c8' : '#d8fff0'; s.fillRect(x + ((4 - w) >> 1), y + k, w, 1); } s.fillStyle = '#3aa884'; s.fillRect(x + 2, y + 4, 1, 12 - y + 4); }); });
     this.tile.B = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 16); s.fillStyle = '#7fd0f0'; s.fillRect(1, 1, 14, 6); s.fillStyle = '#fff'; for (let i = 2; i < 15; i += 4) s.fillRect(i, 1, 2, 6); s.fillStyle = '#c9cfdd'; for (let y = 8; y < 15; y += 2) s.fillRect(2 + (y % 4 ? 1 : 0), y, 11, 1); });
-    // Tábua, colchão e tijolo ganham borda escura; bonecos, contorno claro.
-    this.body2 = COLORS.map((_, i) => [0, 1].map((f) => cvs(16, 15, (s) => {
-      const im = sprites[i][f];
-      for (const [x, y] of [[0, 1], [2, 1], [1, 0], [1, 2]]) s.drawImage(im, x, y);
-      s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fffaf0'; s.fillRect(0, 0, 16, 15);
-      s.globalCompositeOperation = 'source-over'; s.drawImage(im, 1, 1);
-    })));
     this.shoe = pixels(['.kkkkkkk.', 'kwrwwwwwk', 'kwwrwwwwk', 'kwrwwwwwk', '.kkkkkkk.'], { k: '#1d1430', w: '#4fe3dc', r: '#ff5a4e' });
     this.gas = pixels(['...gggg...', '...g..g...', '.kkkkkkkk.', 'kbbbbbbbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kblwwwwbbk', 'kblwwwwbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kbbbbbbbbk', '.kkkkkkkk.'], { g: '#c9cfdd', k: '#1d1430', b: '#3f7fd6', l: '#9cc8ff', w: '#fff3df' });
     this.gold = pixels(['.k..kk..k.', 'kykkyykkyk', 'kyykyykyyk', 'kyyyyyyyyk', 'kyryyyyryk', 'kooooooook', '.kkkkkkkk.'], { k: '#1d1430', y: '#ffd23f', o: '#e08a1e', r: '#ff5a4e' });
@@ -468,13 +461,12 @@ const REI = {
   },
   drawBody(p) {
     if (p.safe > 0 && Math.floor(clock * 12) % 2) return;
-    const im = this.body2[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
-    const run = p.grounded && Math.abs(p.vx) > 20 ? Math.abs(Math.round(Math.sin(clock * 20 + p.skin))) : 0;
-    let w = 16, h = 15;
-    if (p.squash > 0) { w = 19; h = 12; } else if (!p.grounded && p.vy < -60) { w = 14; h = 17; }
-    if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 7 - Math.sign(p.vx) * 8, y - 7); g.globalAlpha = 1; }
-    for (const ox of this.wrap && (x < 8 || x > this.W - 8) ? [0, x < 8 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 7 - h - run, w, h);
-    if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 9 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
+    const running = p.grounded && Math.abs(p.vx) > 20, im = spriteOf(p, running ? passoOf(p) : p.grounded ? 0 : 1), x = Math.round(p.x), y = Math.round(p.y);
+    let w = BW, h = BH;
+    if (p.squash > 0) { w += 5; h -= 5; } else if (!p.grounded && p.vy < -60) { w -= 4; h += 2; }
+    if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - BW / 2 - Math.sign(p.vx) * 8, y + 8 - BH); g.globalAlpha = 1; }
+    for (const ox of this.wrap && (x < 17 || x > this.W - 17) ? [0, x < 17 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 8 - h, w, h);
+    if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 15 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
   },
   showPiece() {
     const c = this.crown(result.score), k = Math.min(1, phaseT / .5), z = 6, x = (this.W - c.width * z) / 2, y = 128;
@@ -486,7 +478,7 @@ const REI = {
   showKing() {
     g.fillStyle = 'rgba(29,20,48,.72)'; g.fillRect(0, 0, this.W, this.H);
     const b = Math.abs(Math.sin(clock * 4)) * 8 | 0, x = this.W / 2;
-    g.drawImage(sprites[result.skin][0], x - 35, 136 - b, 70, 65); g.drawImage(this.gold, x - 30, 112 - b, 60, 42);
+    g.drawImage(makeSprite(result.fant, result.skin), x - 68, 104 - b, 136, 108); g.drawImage(this.gold, x - 30, 102 - b, 60, 42);
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x * .8), Math.round(q.y * .8), 2, 2); }
   },
 };
