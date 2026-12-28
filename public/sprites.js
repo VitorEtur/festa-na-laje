@@ -152,6 +152,7 @@ const FANTASIAS = [
     nuca: ['#9be06a', 10], costas({ R, c, d }) { R(c, 10, 17, 14, 1); R('#8089a3', 13, 18, 8, 4); R(c, 15, 19, 4, 1); } },
 ];
 
+const CONTORNO = .38; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)
 const bonecos = new Map();
 // Boneco pronto, já com contorno. passo: 0 parado, 1 e 2 correndo.
 function makeSprite(fant, cor, flip = false, passo = 0, costas = false) {
@@ -174,14 +175,16 @@ function makeSprite(fant, cor, flip = false, passo = 0, costas = false) {
     O(q, 10, y, 14, 17 - y, y < 10 ? 2 : 0); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
     F.costas(kit);
   }
-  const borda = (im, q) => {
+  const borda = (im, q, forca = 1) => {
     const o = tela(), t = o.getContext('2d');
     for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) t.drawImage(im, x, y);
     t.globalCompositeOperation = 'source-in'; t.fillStyle = q; t.fillRect(0, 0, BW, BH);
+    t.globalCompositeOperation = 'destination-out'; t.drawImage(im, 0, 0); // só a borda
+    if (forca < 1) { t.globalCompositeOperation = 'destination-in'; t.globalAlpha = forca; t.fillRect(0, 0, BW, BH); t.globalAlpha = 1; }
     t.globalCompositeOperation = 'source-over'; t.drawImage(im, 0, 0);
     return o;
   };
-  const out = borda(borda(cv, INK), '#fffaf0');
+  const out = borda(borda(cv, INK), '#fffaf0', CONTORNO);
   bonecos.set(key, out);
   return out;
 }

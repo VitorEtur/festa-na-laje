@@ -20,13 +20,14 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
       enchente: (J) => (J.flood ? vivos().filter((p) => J.flood - p.y < 90).map((p) => ({ x: p.x, y: 190 })) : []),
       rojao: (J) => J.bombs.map((q) => q.by), segura: (J) => (J.prize && J.prize.by ? [J.prize.by] : []),
       piso: (J) => J.crumbs.filter((c) => c.vy < 160 && c.vy > 40), moedas: (J) => J.coins.filter((c) => J.coins.some((d) => d !== c && Math.hypot(c.x - d.x, c.y - d.y) < 80)),
+      pombo: (J) => J.voo.torres.filter((q) => q.x > 90 && q.x < 200).map((q) => ({ x: q.x + 12, y: q.y + q.alto / 2 - 18 })), jato: (J) => (J.teto > 40 ? vivos().filter((p) => p.jato).map((p) => ({ x: p.x, y: J.teto + 24 })) : []),
       pisao: () => vivos().filter((p) => p.squash > .05), varal: (J) => J.wires.filter((w) => w.wait <= 0).map((w) => ({ x: w.x, y: w.floor - 40 })),
     };
     const c = document.createElement('canvas'), g2 = c.getContext('2d');
     PROVAS.forEach((m, n) => {
       let k = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
       Math.random = () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-      const w = m.pinta ? 288 : LW, h = m.pinta ? 162 : LH; c.width = w; c.height = h;
+      const w = m.id === 'fuga' ? 288 : LW, h = m.id === 'fuga' ? 162 : LH; c.width = w; c.height = h;
       for (let r = 0; r < 24; r++) {
         REI.only = m.id; REI.series = null; players = []; parts = []; leu = m.id;
         while (players.length < 5) newPlayer('b' + Math.random(), 'B', true);
@@ -36,7 +37,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
           step(1 / 60);
           if (phase !== 'play' || i % 3 || REI.t < 1) continue;
           let x, y, nota;
-          if (m.pinta) {
+          if (m.id === 'fuga') {
             const perto = REI.fuga.objs.some((o) => o.z > 7 && o.z < 9 && o.t !== 'buraco') && REI.fuga.objs.some((o) => o.z > 18);
             x = 48; y = 54; nota = perto && vivos().every((p) => p.x > 80 && p.x < 304) ? vivos().filter((p) => p.fy3 > .3).length + vivos().length : -1;
           } else {

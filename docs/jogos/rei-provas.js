@@ -245,9 +245,11 @@ const PROVAS = [
     },
     over(J) {
       for (const w of J.wires) {
-        if (w.wait > 0) { if (Math.floor(clock * 12) % 2) { g.fillStyle = '#ffd23f'; const x = w.d > 0 ? 3 : 375; for (let i = 0; i < 6; i++) g.fillRect(w.d > 0 ? x + i : x + 5 - i, w.floor - w.h / 2 - 5 + i | 0, 1, 11 - i * 2); } continue; }
-        const x = w.x | 0; g.fillStyle = '#1d1430'; g.fillRect(x - 3, w.floor - w.h - 3, 6, 4); g.fillRect(x - 3, w.floor - 3, 6, 3);
-        for (let y = 0; y < w.h; y += 3) { g.fillStyle = (y + Math.floor(clock * 30)) % 2 ? '#fff' : '#6ff0ff'; g.fillRect(x - 1 + Math.round(Math.sin(clock * 40 + y) * 2), w.floor - w.h + y, 2, 3); }
+        if (w.wait > 0) { if (Math.floor(clock * 12) % 2) { const x = w.d > 0 ? 3 : 375; if (J.theme === 2) { g.fillStyle = '#1d1430'; g.fillRect(x - 3, w.floor - w.h / 2 - 8 | 0, 12, 17); } g.fillStyle = '#ffd23f'; for (let i = 0; i < 6; i++) g.fillRect(w.d > 0 ? x + i : x + 5 - i, w.floor - w.h / 2 - 5 + i | 0, 1, 11 - i * 2); } continue; }
+        const x = w.x | 0, dia = J.theme === 2; // no mapa de dia, o fio ganha fundo escuro e amarelo
+        if (dia) { g.fillStyle = '#1d1430'; g.fillRect(x - 5, w.floor - w.h - 2, 10, w.h + 1); }
+        g.fillStyle = '#1d1430'; g.fillRect(x - 3, w.floor - w.h - 3, 6, 4); g.fillRect(x - 3, w.floor - 3, 6, 3);
+        for (let y = 0; y < w.h; y += 3) { g.fillStyle = (y + Math.floor(clock * 30)) % 2 ? '#fff' : dia ? '#ffe14a' : '#6ff0ff'; g.fillRect(x - 1 - (dia ? 1 : 0) + Math.round(Math.sin(clock * 40 + y) * 2), w.floor - w.h + y, dia ? 4 : 2, 3); }
       }
     },
     bot(J, p) {

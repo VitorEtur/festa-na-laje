@@ -159,6 +159,7 @@ const REI = {
     if (p.dash <= 0) {
       const top = this.run * (this.mode.speed ? this.mode.speed(this, p) : 1);
       p.vx += (dir * top - p.vx) * Math.min(1, (p.stun > 0 ? 1.5 : p.grounded ? this.ground : this.air) * dt);
+      if (this.mode.voa) this.mode.voa(this, p, dt);
       p.vy = Math.min(this.fallMax, p.vy + this.gravity * dt);
       if (p.jBuf > 0 && p.stun <= 0) {
         const below = this.at(p.x, p.y + 8);
@@ -344,18 +345,22 @@ const REI = {
     return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO' };
   },
   hud(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
-  crown(n, wins = 0, need = 0) {
-    const slice = ['.ky.k', 'kyyyk', 'kyryk', 'kyyyk', 'koook'], cv = document.createElement('canvas');
-    cv.width = 22; cv.height = need > 1 ? 12 : 8; const s = cv.getContext('2d');
-    for (let i = 0; i < 5; i++) {
-      const on = i < n, x = 1 + i * 4, tall = i % 2 ? 1 : 0;
-      s.fillStyle = '#1d1430'; s.fillRect(x - 1, tall, 6, 8 - tall);
-      s.fillStyle = on ? '#ffd23f' : '#5d5170'; s.fillRect(x, 3, 4, 3); s.fillRect(x + 1, 1 + tall, 2, 3);
-      s.fillStyle = on ? '#e08a1e' : '#43395a'; s.fillRect(x, 6, 4, 1);
-      if (on) { s.fillStyle = '#ff5a4e'; s.fillRect(x + 1, 4, 2, 1); }
+  // Coroa de verdade, partida em 5 pedaços que se encaixam. n: quantos já tem; so: desenha só aquele pedaço.
+  crown(n, wins = 0, need = 0, so = -1) {
+    const cv = document.createElement('canvas'); cv.width = 27; cv.height = need > 1 ? 20 : 16; const s = cv.getContext('2d');
+    const pontas = [[2, 5], [7, 3], [13, 1], [19, 3], [24, 5]], de = (x) => (x < 5 ? 0 : x < 10 ? 1 : x < 17 ? 2 : x < 22 ? 3 : 4), cheio = new Map();
+    for (let y = 1; y < 15; y++) for (let x = 1; x < 26; x++) {
+      const i = de(x), [px, py] = pontas[i], lado = y > 11 ? 2 : y > 8 ? 1 : 0, bola = Math.abs(x - px) < 2 && y >= py && y < py + 2;
+      const dente = y >= py + 2 && Math.abs(x - px) <= (y - py - 1) * .5, corpo = y >= 10;
+      if ((bola || dente || corpo) && x > lado && x < 26 - lado) cheio.set(y * 27 + x, bola ? 'b' : y === 11 || y === 14 ? 'e' : y > 11 && Math.abs(x - [4, 8, 13, 18, 22][i]) < 1 ? 'j' : x < px ? 'l' : 'o');
+    }
+    for (const [k, t] of cheio) {
+      const x = k % 27, y = k / 27 | 0, i = de(x), on = so >= 0 || i < n; if (so >= 0 && i !== so) continue;
+      s.globalCompositeOperation = 'destination-over'; s.fillStyle = '#1d1430'; s.fillRect(x - 1, y, 3, 1); s.fillRect(x, y - 1, 1, 3);
+      s.globalCompositeOperation = 'source-over'; s.fillStyle = on ? { b: '#fff3b0', e: '#c97716', j: i % 2 ? '#4fe3dc' : '#ff5a4e', l: '#ffe27a', o: '#ffc02e' }[t] : t === 'e' ? '#43395a' : t === 'b' ? '#7a6d90' : '#5d5170'; s.fillRect(x, y, 1, 1);
     }
     // Bolinhas: rodadas vencidas nesta prova.
-    if (need > 1) for (let i = 0; i < need; i++) { s.fillStyle = '#1d1430'; s.fillRect(i * 6, 8, 5, 4); s.fillStyle = i < wins ? '#7dff8a' : '#5d5170'; s.fillRect(i * 6 + 1, 9, 3, 2); }
+    if (need > 1) for (let i = 0; i < need; i++) { const x = 14 - need * 3 + i * 6; s.fillStyle = '#1d1430'; s.fillRect(x, 16, 5, 4); s.fillStyle = i < wins ? '#7dff8a' : '#5d5170'; s.fillRect(x + 1, 17, 3, 2); }
     return cv;
   },
   big() {
@@ -480,16 +485,16 @@ const REI = {
     if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 15 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
   },
   showPiece() {
-    const c = this.crown(result.score), k = Math.min(1, phaseT / .5), z = 6, x = (this.W - c.width * z) / 2, y = 128;
-    g.fillStyle = 'rgba(29,20,48,.7)'; g.fillRect(x - 10, y - 10, c.width * z + 20, c.height * z + 20);
-    const old = this.crown(result.score - 1); g.drawImage(old, x, y, c.width * z, c.height * z);
-    const i = result.score - 1, sx = i * 4; // o pedaço novo desce e encaixa
-    g.drawImage(c, sx, 0, 6, 8, x + sx * z, y - (1 - k) * 90, 6 * z, 8 * z);
+    const n = result.score, k = Math.min(1, phaseT / .5), z = 5, w = 27 * z, h = 16 * z, x = (this.W - w) / 2 | 0, y = 126;
+    g.fillStyle = 'rgba(29,20,48,.7)'; g.fillRect(x - 10, y - 8, w + 20, h + 16);
+    g.drawImage(this.crown(k < 1 ? n - 1 : n), x, y, w, h);
+    if (k < 1) g.drawImage(this.crown(0, 0, 0, n - 1), x, y - Math.round((1 - k * k) * 90), w, h); // o pedaço novo desce e encaixa
+    if (k === 1 && phaseT < .75) { g.globalAlpha = (.75 - phaseT) * 3; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
   },
   showKing() {
     g.fillStyle = 'rgba(29,20,48,.72)'; g.fillRect(0, 0, this.W, this.H);
     const b = Math.abs(Math.sin(clock * 4)) * 8 | 0, x = this.W / 2;
-    g.drawImage(makeSprite(result.fant, result.skin), x - 68, 104 - b, 136, 108); g.drawImage(this.gold, x - 30, 102 - b, 60, 42);
+    g.drawImage(makeSprite(result.fant, result.skin), x - 59, 122 - b, 118, 94); g.drawImage(this.crown(5), x - 34, 111 - b, 68, 40);
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x * .8), Math.round(q.y * .8), 2, 2); }
   },
 };

@@ -1,0 +1,28 @@
+# Caderno de provas
+
+O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
+
+**Aprovada**: o conceito vingou, só mexer em detalhe. **Em teste**: falta jogar e dar o veredito.
+
+| Prova | Situação | Anotações |
+|---|---|---|
+| **Varal Elétrico** | ✅ **Aprovada** | "É massa e vai vingar." Primeira a passar no conceito. Ajuste feito: mais contraste no mapa de dia. Não mudar as regras. |
+| Piso de Isopor | Em teste | Era injusta para quem nascia embaixo. Refeita: todos largam embaixo e sobem atravessando as placas. Falta testar de novo. |
+| Guerra de Pisão | Em teste | Gerou a versão 2.0. Falta comparar as duas e decidir se ficam ambas. |
+| Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
+| Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
+| Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
+| Chuva de Botijão | Em teste | |
+| Guerra de Chinelo | Em teste | |
+| Corrida na Laje | Em teste | |
+| Enchente | Em teste | |
+| Rojão Aceso | Em teste | |
+| Segura a Coroa | Em teste | |
+| Caça ao Troco | Em teste | |
+
+## Decisões que valem para o jogo todo
+- De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
+- A prova só começa quando todos leem a regra e dão PRONTO.
+- Ninguém pode nascer em vantagem.
+- Personagem: a bolota de sempre, sem parecer infantil. Contorno claro bem leve (`CONTORNO` em `public/sprites.js`).
+- Os 5 pedaços se encaixam e formam uma coroa de verdade.

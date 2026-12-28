@@ -86,6 +86,18 @@ const REGRAS = {
     D.boneco('rival', 100, CHAO, { esq: true, some: entre(t, 1.5, 1.7) }); D.boneco('eu', x, y, { corre: durante(t, .3, .7) }); D.aperta('setas', durante(t, .3, 2.1)); D.aperta('pulo', durante(t, .7, 1.1));
     D.bum(100, CHAO - 10, (t - 1.4) / .4); if (c) D.texto('x2', 100, CHAO - 26 - (t - 1.4) * 6);
   } },
+  jato: { dura: 5.2, pula: 'segure: voa', dicas: ['O tanque enche quando você pisa no chão', 'Depois de um tempo o teto tem espinho e desce'], cena(t) {
+    D.chao(); const sobe = durante(t, .5, 1.7), x = vai(t, .8, 2.1, 30, 112), y = t < 1.7 ? CHAO - 46 * Math.sin(entre(t, .5, 1.7) * Math.PI / 2) : t < 2.1 ? vai(t, 1.7, 2.1, CHAO - 46, CHAO - 18) : CHAO - 18 * (1 - entre(t, 2.1, 2.7)) - pulo(t, 2.1, 2.7, 20), px = x + vai(t, 2.1, 2.7, 0, -34);
+    D.boneco('rival', 112, CHAO, { esq: true, some: entre(t, 2.15, 2.35) }); AR.mochila(D.g, px, y - 8, 1, sobe); D.boneco('eu', px, y);
+    D.bum(112, CHAO - 10, (t - 2.1) / .4); if (durante(t, 2.1, 3.1)) D.texto('x2', 112, CHAO - 26);
+    if (t > 3.2) AR.espinhos(D.g, 160, vai(t, 3.2, 4.8, 8, 34)); D.aperta('pulo', sobe); D.aperta('setas', durante(t, .8, 2.1));
+  } },
+  pombo: { dura: 4.6, pula: 'bate asa', dicas: ['Toque várias vezes, no ritmo', 'São 3 vidas. O vão vai ficando apertado'], cena(t) {
+    const T = [.5, .95, 1.4, 2.1, 2.55, 3.2, 3.65], G = D.g; let y = 44, v = -40, u = 0; for (let k = 0; k < t; k += 1 / 60) { while (u < T.length && T[u] <= k) { v = -66; u++; } v += 190 / 60; y += v / 60; }
+    G.save(); for (const [a, c] of [[190, 40], [300, 50]]) AR.torre(G, a - t * 62, c, 46, 22, CHAO + 8); G.restore();
+    G.fillStyle = '#5d5170'; G.fillRect(0, CHAO + 8, 160, 10); const bate = T.some((q) => durante(t, q, q + .16));
+    AR.asas(G, 52, y, bate ? 1 : 0); D.boneco('eu', 52, y + 8); D.aperta('pulo', bate);
+  } },
   varal: { dura: 4, dicas: ['O aviso amarelo mostra o lado', 'Fio alto pede pulo duplo'], cena(t) {
     D.chao(); const w = 168 - Math.max(0, t - .7) * 80, y = CHAO - pulo(t, 1.75, 2.45, 34);
     if (t < .7 && Math.floor(t * 10) % 2) { D.g.fillStyle = '#ffd23f'; for (let i = 0; i < 6; i++) D.g.fillRect(156 - i, CHAO - 14 + i, 1, 11 - i * 2 > 0 ? 11 - i * 2 : 1); }
@@ -133,7 +145,7 @@ const REGRA = {
     if (this.key !== r.id) {
       this.key = r.id; $('r-nome').textContent = r.nome; $('r-tip').textContent = r.tip; $('r-dicas').textContent = '';
       for (const d of r.dicas) { const li = document.createElement('li'); li.textContent = d; $('r-dicas').append(li); }
-      $('k-acao').lastElementChild.textContent = r.acao || 'empurra'; $('k-acao').firstElementChild.textContent = r.acao ? 'CHINELO' : 'TRANCO'; $('k-pulo').hidden = !!r.topo; $('k-setas').lastElementChild.textContent = r.seta || 'anda'; $('k-pulo').lastElementChild.textContent = r.seta ? 'pula' : '2x no ar';
+      $('k-acao').lastElementChild.textContent = r.acao || 'empurra'; $('k-acao').firstElementChild.textContent = r.acao ? 'CHINELO' : 'TRANCO'; $('k-pulo').hidden = !!r.topo; $('k-setas').lastElementChild.textContent = r.seta || 'anda'; $('k-pulo').lastElementChild.textContent = r.pula || (r.seta ? 'pula' : '2x no ar');
     }
     D.teclas.clear(); g.imageSmoothingEnabled = false; g.fillStyle = r.topo ? '#3a2350' : '#2b2350'; g.fillRect(0, 0, 160, 88);
     r.cena((clock - this.t0) % r.dura);
