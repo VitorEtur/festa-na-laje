@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d1430">
 <title>Controle · Festa na Laje</title>
-<link rel="stylesheet" href="controle.css">
+<link rel="stylesheet" href="controle.css?v=1aad4f91">
 </head>
 <body>
 <form id="enter">
@@ -16,10 +16,11 @@
   <p id="err" role="alert"></p>
 </form>
 <main id="pad" hidden>
-  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span></header>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="quit" hidden>sair</button></header>
   <section id="lobby">
     <p id="wait"></p>
     <div id="boss">
+      <div id="games"></div>
       <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
       <button id="start" data-c="start">COMEÇAR</button>
     </div>
@@ -29,9 +30,9 @@
     <div id="dash"><span>TRANCO</span></div>
   </section>
 </main>
-<script src="vendor/peerjs.min.js"></script>
-<script src="rede.js"></script>
-<script src="sprites.js"></script>
-<script src="controle.js"></script>
+<script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
+<script src="rede.js?v=c8588ae0"></script>
+<script src="sprites.js?v=400845fe"></script>
+<script src="controle.js?v=e514bb6e"></script>
 </body>
 </html>

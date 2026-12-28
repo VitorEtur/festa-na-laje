@@ -16,10 +16,11 @@
   <p id="err" role="alert"></p>
 </form>
 <main id="pad" hidden>
-  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span></header>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="quit" hidden>sair</button></header>
   <section id="lobby">
     <p id="wait"></p>
     <div id="boss">
+      <div id="games"></div>
       <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
       <button id="start" data-c="start">COMEÇAR</button>
     </div>

@@ -12,7 +12,7 @@ const COLORS = [
   { name: 'ciano', c: '#4fe3dc', d: '#1f8d95', t: '#ff5a4e' },
 ];
 const TOPS = [
-  ['....t..t..t...', '....tttttt....', '....tttttt....'], // coroa
+  ['......ww......', '....tttttt....', '...tttttttt...'], // gorro
   ['.....tttt.....', '....cccccc....', '...ccccccccccc'], // boné
   ['..tt......tt..', '..ttt....ttt..', '...tt....tt...'], // laços
   ['....tttttt....', '...tttttttt...', '..tt......tt..'], // cabelo
@@ -26,18 +26,14 @@ const BODY = [
   '.kccwkccwkcck.', '.kcccccccccck.', '.kccckkkkccck.', '.kdccccccccdk.',
   '..kddddddddk..', '...kkk..kkk...',
 ];
-const SPRITE_W = 14, SPRITE_H = 13;
 
-function makeSprite(i, flip) {
+function pixels(rows, pal, flip) {
   const cv = document.createElement('canvas');
-  cv.width = SPRITE_W; cv.height = SPRITE_H;
-  const g = cv.getContext('2d'), pal = { ...COLORS[i], k: '#1d1430', w: '#ffffff' };
-  TOPS[i].concat(BODY).forEach((row, y) => {
-    for (let x = 0; x < SPRITE_W; x++) {
-      if (row[x] === '.') continue;
-      g.fillStyle = pal[row[x]];
-      g.fillRect(flip ? SPRITE_W - 1 - x : x, y, 1, 1);
-    }
+  cv.width = rows[0].length; cv.height = rows.length;
+  const g = cv.getContext('2d');
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (row[x] !== '.') { g.fillStyle = pal[row[x]]; g.fillRect(flip ? row.length - 1 - x : x, y, 1, 1); }
   });
   return cv;
 }
+const makeSprite = (i, flip) => pixels(TOPS[i].concat(BODY), { ...COLORS[i], k: '#1d1430', w: '#ffffff' }, flip);

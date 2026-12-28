@@ -1,5 +1,6 @@
 'use strict';
-// Página da TV: sala de espera + jogo "Treta na Laje".
+// Página da TV: sala de espera e tudo que os minigames têm em comum.
+// Cada minigame fica em jogos/ e define: start, before, after, bot (e, se quiser, drawUnder, drawOver, onHit, canDash, speed).
 const $ = (id) => document.getElementById(id);
 
 // ---------- ajustes do jogo (mexa aqui para mudar a sensação) ----------
@@ -7,15 +8,16 @@ const TUNE = {
   speed: 74, grip: 9,            // velocidade andando / quão rápido obedece
   dashSpeed: 235, dashTime: 0.15, dashCooldown: 0.75,
   push: 225, stunTime: 0.34, stunGrip: 1.9,
-  radius: 10, winsNeeded: 3,
-  crumbleStart: 5, crumbleSlow: 0.36, crumbleFast: 0.16, warnTime: 1.1,
+  radius: 10,
 };
-const MAX = 8, T = 24, COLS = 14, ROWS = 8, OX = 72, OY = 42;
+const GAMES = [TRETA, COROA];
+const MAX = 8, T = 24;
+let game = TRETA, COLS = 14, ROWS = 8, OX = 72, OY = 42;
 const BOT_NAMES = ['Robson', 'Bitoca', 'Pixela', 'Chipão', 'Megão', 'Lagada', 'Bugado', 'Turbina'];
 
 // ---------- estado ----------
 let phase = 'lobby', phaseT = 0, clock = 0; // lobby | count | play | end | champ
-let players = [], tiles = [], fallOrder = [], nextFall = 0, shake = 0, parts = [], result = null;
+let players = [], tiles = [], shake = 0, parts = [], result = null;
 
 // ---------- rede ----------
 let ws, room = null;
@@ -78,7 +80,7 @@ function newPlayer(id, name, bot) {
   const skin = freeSlot();
   if (skin < 0) return null;
   const p = { id, name, bot, skin, online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
-    fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0 };
+    fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0 };
   players.push(p);
   return p;
 }
@@ -99,12 +101,15 @@ function playerJoin(m) {
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
 
 function command(c) {
+  if (c === 'stop' && phase !== 'lobby') return toLobby();
   if (phase !== 'lobby') return;
   if (c === 'bot+' && players.length < MAX) {
     newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((p) => p.name === n)), true);
   } else if (c === 'bot-') {
     const i = players.map((p) => p.bot).lastIndexOf(true);
     if (i >= 0) players.splice(i, 1);
+  } else if (GAMES.some((q) => c === 'game:' + q.id)) {
+    game = GAMES.find((q) => c === 'game:' + q.id);
   } else if (c === 'start' && players.length >= 2) {
     for (const p of players) p.score = 0;
     startRound();
@@ -118,6 +123,7 @@ function refresh() {
   const boss = leader();
   $('lobby').hidden = phase !== 'lobby';
   $('score').hidden = phase === 'lobby';
+  $('clock').hidden = phase === 'lobby' || !game.timeLimit;
   const ul = $('players'); ul.textContent = '';
   const sc = $('score'); sc.textContent = '';
   for (const p of players) {
@@ -127,13 +133,14 @@ function refresh() {
     ul.append(li);
     const d = document.createElement('div');
     d.append(cloneSprite(p.skin), String(p.score));
-    d.className = p.alive || phase === 'champ' ? '' : 'out';
+    d.className = p.alive || phase === 'champ' || game.goal ? '' : 'out';
     sc.append(d);
     toPhone(p, { t: 'state', phase, skin: p.skin, name: p.name, alive: p.alive, score: p.score,
-      leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length });
+      leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
+      game: game.id, ammo: p.ammo, crown: !!game.crown && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
-    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${boss.name}, aperta COMEÇAR no celular`;
+    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.name}: ${boss.name}, aperta COMEÇAR no celular`;
 }
 
 function drawQr(text) {
@@ -147,14 +154,9 @@ function drawQr(text) {
 }
 
 // ---------- rodada ----------
-function buildArena() {
-  tiles = []; fallOrder = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const t = { c, r, s: 0, t: 0, y: 0 }; // s: 0 firme, 1 avisando, 2 caindo, 3 já era
-    t.key = Math.max(Math.abs(c - 6.5) / 6.5, Math.abs(r - 3.5) / 3.5) * 10 + Math.random() * 2;
-    tiles.push(t); fallOrder.push(t);
-  }
-  fallOrder.sort((a, b) => a.key - b.key); // pop() tira de fora para dentro
+function buildArena(cols, rows, ox, oy) {
+  COLS = cols; ROWS = rows; OX = ox; OY = oy; tiles = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) tiles.push({ c, r, s: 0, t: 0, y: 0 }); // s: 0 firme, 1 avisando, 2 caindo, 3 já era
 }
 const tileAt = (x, y) => {
   const c = Math.floor((x - OX) / T), r = Math.floor((y - OY) / T);
@@ -165,26 +167,22 @@ const solid = (x, y) => { const t = tileAt(x, y); return !!t && t.s < 2; };
 function startRound() {
   players = players.filter((p) => p.bot || p.online);
   if (players.length < 2 || !leader()) return toLobby();
-  buildArena(); parts = []; result = null; nextFall = TUNE.crumbleStart;
-  const spin = Math.random() * 6.28;
-  players.forEach((p, i) => {
-    const a = spin + (i / players.length) * 6.28;
-    Object.assign(p, { alive: true, x: OX + COLS * T / 2 + Math.cos(a) * 105, y: OY + ROWS * T / 2 + Math.sin(a) * 62,
-      vx: 0, vy: 0, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, fx: -Math.cos(a), fy: -Math.sin(a) });
-  });
+  parts = []; result = null;
+  for (const p of players) { resetBody(p); p.base = undefined; }
+  game.start();
   $('feed').textContent = '';
   setPhase('count');
 }
+function resetBody(p) { Object.assign(p, { alive: true, vx: 0, vy: 0, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, safe: 0, ammo: 0 }); }
+const say = (t) => { $('feed').textContent = t; };
+const nearest = (p) => players.filter((q) => q !== p && q.alive).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+function dropPlayer(p) { p.alive = false; p.fall = 0.001; sfx('fall'); toPhone(p, { t: 'buzz', ms: [60, 40, 220] }); }
 function setPhase(ph) { phase = ph; phaseT = 0; lastBig = null; refresh(); }
 function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; setPhase('lobby'); }
 
-function endRound(winner) {
-  if (winner) winner.score++;
-  const champ = winner && winner.score >= TUNE.winsNeeded;
-  result = winner;
-  setPhase(champ ? 'champ' : 'end');
-  sfx(champ ? 'champ' : 'win');
-  if (winner) toPhone(winner, { t: 'buzz', ms: champ ? [120, 60, 120, 60, 300] : [80, 40, 160] });
+function champion(p) {
+  result = p; setPhase('champ'); sfx('champ');
+  toPhone(p, { t: 'buzz', ms: [120, 60, 120, 60, 300] });
 }
 
 function step(dt) {
@@ -197,49 +195,42 @@ function step(dt) {
     if (Math.random() < 0.4) confetti();
     if (phaseT > 7) return toLobby();
   }
-  if (phase === 'play') crumble(dt);
+  if (phase === 'play') game.before(dt);
   for (const t of tiles) {
     if (t.s === 1 && (t.t -= dt) <= 0) { t.s = 2; t.t = 0; }
     else if (t.s === 2) { t.t += dt; t.y = 260 * t.t * t.t; if (t.t > 0.75) t.s = 3; }
   }
   for (const p of players) movePlayer(p, dt);
   if (phase !== 'count') collide();
-  if (phase === 'play') checkFalls();
+  if (phase === 'play') game.after(dt);
   for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * dt; q.life -= dt; }
   parts = parts.filter((q) => q.life > 0);
-}
-
-function crumble() {
-  if (phaseT < nextFall || !fallOrder.length) return;
-  const t = fallOrder.pop();
-  t.s = 1; t.t = TUNE.warnTime;
-  const left = fallOrder.length / (COLS * ROWS);
-  nextFall = phaseT + (fallOrder.length < 6 ? 0.9 : TUNE.crumbleFast + (TUNE.crumbleSlow - TUNE.crumbleFast) * left);
-  sfx('crack');
 }
 
 function movePlayer(p, dt) {
   if (p.fall) { p.fall += dt; p.x += p.vx * dt * 0.5; p.y += p.vy * dt * 0.5; return; }
   if (!p.alive) return;
-  if (p.bot) botThink(p, dt);
-  p.cool -= dt; p.stun -= dt; p.dash -= dt; p.hitT -= dt; p.wantDash -= dt;
+  if (p.bot && (p.think -= dt) <= 0) { p.think = 0.09 + Math.random() * 0.12; game.bot(p); }
+  p.cool -= dt; p.stun -= dt; p.dash -= dt; p.hitT -= dt; p.wantDash -= dt; p.safe -= dt;
   const l = Math.hypot(p.ix, p.iy);
   if (l > 0.2) { p.fx = p.ix / l; p.fy = p.iy / l; }
   if (phase === 'count') return;
-  if (p.wantDash > 0 && p.cool <= 0 && p.stun <= 0) {
-    p.dash = TUNE.dashTime; p.cool = TUNE.dashCooldown; p.wantDash = 0;
+  if (p.wantDash > 0 && p.stun <= 0 && game.action && game.action(p)) p.wantDash = 0; // arma no lugar do tranco
+  if (p.wantDash > 0 && p.cool <= 0 && p.stun <= 0 && (!game.canDash || game.canDash(p))) {
+    p.safe = 0; p.dash = TUNE.dashTime; p.cool = TUNE.dashCooldown; p.wantDash = 0;
     p.vx = p.fx * TUNE.dashSpeed; p.vy = p.fy * TUNE.dashSpeed;
     puff(p.x, p.y + 4, 5, '#fff3df'); sfx('dash');
   }
   if (p.dash <= 0) {
     const k = Math.min(1, (p.stun > 0 ? TUNE.stunGrip : TUNE.grip) * dt);
-    p.vx += (p.ix * TUNE.speed - p.vx) * k; p.vy += (p.iy * TUNE.speed - p.vy) * k;
+    const v = TUNE.speed * (game.speed ? game.speed(p) : 1);
+    p.vx += (p.ix * v - p.vx) * k; p.vy += (p.iy * v - p.vy) * k;
   }
   p.x += p.vx * dt; p.y += p.vy * dt;
 }
 
 function collide() {
-  const live = players.filter((p) => p.alive && !p.fall), R = TUNE.radius * 2;
+  const live = players.filter((p) => p.alive && !p.fall && p.safe <= 0), R = TUNE.radius * 2;
   for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
     const a = live[i], b = live[j];
     let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
@@ -251,43 +242,12 @@ function collide() {
     if (ad || bd) { if (ad) shove(a, b, nx, ny); if (bd) shove(b, a, -nx, -ny); if (!ad) b.vx *= .2, b.vy *= .2; if (!bd) a.vx *= .2, a.vy *= .2; a.dash = b.dash = 0; }
   }
 }
-function shove(by, to, nx, ny) {
-  to.vx = nx * TUNE.push; to.vy = ny * TUNE.push;
+function shove(by, to, nx, ny, force = 1) {
+  to.vx = nx * TUNE.push * force; to.vy = ny * TUNE.push * force;
   to.stun = TUNE.stunTime; to.hitBy = by; to.hitT = 2.2;
   shake = 3; puff(to.x - nx * 6, to.y - ny * 6, 9, '#ffd23f'); sfx('hit');
   toPhone(to, { t: 'buzz', ms: 90 }); toPhone(by, { t: 'buzz', ms: 30 });
-}
-
-function checkFalls() {
-  let fell = false;
-  for (const p of players) {
-    if (!p.alive || solid(p.x, p.y + 3)) continue;
-    p.alive = false; p.fall = 0.001; fell = true; sfx('fall');
-    toPhone(p, { t: 'buzz', ms: [60, 40, 220] });
-    const by = p.hitT > 0 ? p.hitBy : null;
-    $('feed').textContent = by ? `${by.name} derrubou ${p.name}` : `${p.name} caiu da laje`;
-  }
-  const live = players.filter((p) => p.alive);
-  if (live.length <= 1) endRound(live[0] || null);
-  else if (fell) refresh();
-}
-
-function botThink(p, dt) {
-  if ((p.think -= dt) > 0) return;
-  p.think = 0.09 + Math.random() * 0.12;
-  // Alvo de segurança: centro dos blocos que ainda estão firmes.
-  let sx = 0, sy = 0, n = 0;
-  for (const t of tiles) if (t.s === 0) { sx += OX + (t.c + .5) * T; sy += OY + (t.r + .5) * T; n++; }
-  if (n) { sx /= n; sy /= n; } else { sx = p.x; sy = p.y; }
-  let foe = null, best = 1e9;
-  for (const q of players) if (q !== p && q.alive) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < best) { best = d; foe = q; } }
-  const ax = p.x + p.vx * .25 + p.ix * 12, ay = p.y + p.vy * .25 + p.iy * 12;
-  const here = tileAt(p.x, p.y + 3), risky = !solid(ax, ay) || !here || here.s > 0;
-  let gx = risky || !foe ? sx : foe.x, gy = risky || !foe ? sy : foe.y;
-  const d = Math.hypot(gx - p.x, gy - p.y) || 1, wob = (Math.random() - .5) * .7;
-  const nx = (gx - p.x) / d, ny = (gy - p.y) / d, sp = risky ? 1 : .8;
-  p.ix = (nx - ny * wob) * sp; p.iy = (ny + nx * wob) * sp;
-  if (!risky && foe && best < 46 && Math.random() < .35 && solid(p.x + nx * 40, p.y + ny * 40)) p.wantDash = .1;
+  if (game.onHit && phase === 'play') game.onHit(by, to);
 }
 
 // ---------- efeitos ----------
@@ -316,6 +276,8 @@ function sfx(n) {
   if (n === 'hit') { tone(220, 60, .16, 'square', .13); tone(900, 200, .06, 'sawtooth', .06); }
   if (n === 'crack') tone(130, 70, .06, 'square', .035);
   if (n === 'fall') tone(700, 90, .55, 'square', .06);
+  if (n === 'crown') { tone(660, 990, .1, 'square', .07); tone(990, 1320, .16, 'square', .07, .1); }
+  if (n === 'throw') tone(900, 380, .12, 'triangle', .1);
   if (n === 'win') [523, 659, 784].forEach((f, i) => tone(f, f, .13, 'square', .07, i * .11));
   if (n === 'champ') [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, .16, 'square', .07, i * .13));
 }
@@ -384,7 +346,9 @@ function draw() {
       g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x, y);
       if (t.s === 1 && Math.floor(t.t * 9) % 2) { g.fillStyle = 'rgba(255,243,223,.6)'; g.fillRect(x, y, T, T); }
     }
+    if (game.drawUnder) game.drawUnder();
     players.filter((p) => p.alive).sort((a, b) => a.y - b.y).forEach(drawPlayer);
+    if (game.drawOver) game.drawOver();
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
     g.restore();
   }
@@ -398,10 +362,11 @@ function drawPlayer(p) {
     g.drawImage(im, x - (w >> 1), y - (h >> 1) + Math.round(p.fall * 20), w, h);
     return;
   }
+  if (p.safe > 0 && Math.floor(clock * 12) % 2) return; // piscando: protegido
   g.fillStyle = 'rgba(29,20,48,.35)'; g.fillRect(x - 10, y + 8, 20, 4);
   const moving = Math.hypot(p.vx, p.vy) > 15, hop = moving ? Math.abs(Math.round(Math.sin(clock * 16 + p.skin) * 2)) : 0;
   // Setinha mostrando para onde o tranco vai.
-  if (p.cool <= 0) { g.fillStyle = COLORS[p.skin].c; g.fillRect(Math.round(x + p.fx * 19) - 2, Math.round(y + p.fy * 19) - 2, 4, 4); }
+  if (p.cool <= 0 && (!game.canDash || game.canDash(p))) { g.fillStyle = COLORS[p.skin].c; g.fillRect(Math.round(x + p.fx * 19) - 2, Math.round(y + p.fy * 19) - 2, 4, 4); }
   if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 14 - Math.round(p.fx * 11), y - 16 - Math.round(p.fy * 11), 28, 26); g.globalAlpha = 1; }
   const sq = p.stun > 0 ? 2 : 0;
   g.drawImage(im, x - 14 - sq, y - 16 - hop + sq, 28 + sq * 2, 26 - sq);
@@ -418,14 +383,14 @@ function drawTags() {
     if (el.hidden === show) el.hidden = !show;
     if (!show) continue;
     if (el.firstChild.textContent !== p.name) el.firstChild.textContent = p.name;
-    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - 28) * u).toFixed(1)}px)`;
+    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - (game.crown && game.crown.by === p ? 37 : 28)) * u).toFixed(1)}px)`;
   }
 }
 
 let lastBig = null;
 function drawBig() {
   let a = '', b = '';
-  if (phase === 'count') { a = String(Math.max(1, 3 - Math.floor(phaseT / .9))); b = 'Empurre todo mundo da laje!'; }
+  if (phase === 'count') { a = String(Math.max(1, 3 - Math.floor(phaseT / .9))); b = game.tip; }
   else if (phase === 'play' && phaseT < .7) a = 'VALENDO!';
   else if (phase === 'end') { a = result ? result.name : 'EMPATE'; b = result ? 'levou a rodada' : 'todo mundo caiu junto'; }
   else if (phase === 'champ') { a = result.name; b = 'MANDA NA LAJE!'; }

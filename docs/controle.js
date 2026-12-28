@@ -68,9 +68,31 @@ function render() {
   $('bots').textContent = `robôs: ${state.bots}`;
   $('start').disabled = state.count < 2;
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
-  $('info').textContent = lobby ? '' : state.phase === 'play' && !state.alive ? 'fora! espera a próxima' : `vitórias: ${state.score}`;
+const coroa = state.game === 'coroa', dead = state.phase === 'play' && !state.alive;
+  $('info').textContent = lobby ? '' : dead ? (coroa ? 'já volta!' : 'fora! espera a próxima') : `${coroa ? 'coroas' : 'vitórias'}: ${state.score}`;
+  document.body.classList.toggle('king', !!state.crown);
+  $('dash').firstElementChild.textContent = state.crown ? 'CORRE PRA BASE!' : state.ammo ? `CHINELO x${state.ammo}` : 'TRANCO';
+  $('quit').hidden = lobby || !state.leader;
+  if (state.games) {
+    const box = $('games'); box.textContent = '';
+    for (const [gid, gname] of state.games) {
+      const b = document.createElement('button');
+      b.textContent = gname; b.setAttribute('aria-pressed', gid === state.game);
+      b.onclick = () => tell({ t: 'cmd', c: 'game:' + gid });
+      box.append(b);
+    }
+  }
 }
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
+
+// Sair pede um segundo toque para ninguém encerrar a partida sem querer.
+let sure = 0;
+$('quit').onclick = () => {
+  const b = $('quit');
+  if (sure) { clearTimeout(sure); sure = 0; tell({ t: 'cmd', c: 'stop' }); }
+  else sure = setTimeout(() => { sure = 0; b.textContent = 'sair'; b.className = ''; }, 2500);
+  b.textContent = sure ? 'certeza?' : 'sair'; b.className = sure ? 'sure' : '';
+};
 
 // ---------- direcional: o centro nasce onde o dedo encosta ----------
 const stick = $('stick'), base = $('base'), knob = $('knob'), REACH = 48;

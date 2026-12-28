@@ -16,9 +16,10 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 }
 #tags span { display: block; transform: translateX(-50%); }
 #score { position: absolute; top: calc(9 * var(--u)); left: 0; width: 100%; display: flex; justify-content: center; }
-#score div { display: flex; align-items: center; margin: 0 calc(6 * var(--u)); font-size: calc(7 * var(--u)); }
+#score div { display: flex; align-items: center; margin: 0 calc(5 * var(--u)); font-size: calc(7 * var(--u)); }
 #score .out { opacity: .4; }
 #score canvas { width: calc(14 * var(--u)); image-rendering: pixelated; margin-right: calc(3 * var(--u)); }
+#clock { position: absolute; top: calc(10 * var(--u)); right: calc(12 * var(--u)); font-size: calc(7 * var(--u)); }
 #feed { position: absolute; bottom: calc(9 * var(--u)); width: 100%; text-align: center; font-size: calc(6 * var(--u)); text-shadow: calc(.8 * var(--u)) calc(.8 * var(--u)) 0 #1d1430; }
 #big {
   position: absolute; top: 38%; width: 100%; text-align: center; font-size: calc(22 * var(--u)); line-height: 1.4;

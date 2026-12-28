@@ -1,6 +1,10 @@
-# Festa na Laje (nome provisório)
+# Festa na Laje
 
-Party game para TV com o celular de controle. Primeiro minigame: **Treta na Laje**.
+Party game para TV com o celular de controle. 
+
+**Minigames**
+- **Treta na Laje**: empurre todo mundo; o piso vai caindo.
+- **Pega a Coroa**: leve a coroa 3 vezes até a sua base, desviando das armadilhas e das chineladas.
 
 ## Rodar
 1. Instale o Node.js (versão LTS) em https://nodejs.org
@@ -16,7 +20,8 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 
 ## Arquivos
 - `server.js`: salas e troca de mensagens
-- `public/tv.js`: o jogo. Os ajustes de velocidade, força etc. ficam no `TUNE`, no começo
+- `public/tv.js`: o que os minigames têm em comum. Velocidade, força etc. ficam no `TUNE`, no começo
+- `public/jogos/`: um arquivo por minigame, com os ajustes de cada um no começo
 - `public/controle.js`: o controle do celular
 - `public/sprites.js`: os bonecos
 
