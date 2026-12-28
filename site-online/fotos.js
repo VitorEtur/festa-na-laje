@@ -1,0 +1,63 @@
+'use strict';
+// Tira a foto de cada prova que aparece na seleção do celular (public/fotos/).
+// Rode quando criar uma prova nova. Precisa do Playwright e do jogo aberto:
+//   node server.js   e, em outro terminal,   node site-online/fotos.js http://localhost:3000
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const out = path.join(__dirname, '..', 'public', 'fotos');
+
+(async () => {
+  const b = await chromium.launch(), tv = await b.newPage({ viewport: { width: 960, height: 540 } });
+  await tv.goto(process.argv[2] || 'http://localhost:3000');
+  await tv.waitForFunction(() => { try { return !!room; } catch { return false; } });
+  const fotos = await tv.evaluate(() => {
+    window.requestAnimationFrame = () => 0; game = REI;
+    const LW = 176, LH = 99, saida = {};
+    // O que tem de aparecer em cada foto, em coordenadas da tela.
+    const foco = {
+      chuva: (J) => J.booms.filter((q) => q.t > .04 && q.t < .14), chinelo: (J) => J.shoes.filter((q) => !q.stuck && q.t > .12 && vivos().every((p) => Math.hypot(p.x - q.x, p.y - q.y) > 22)),
+      corrida: (J) => J.saws.filter((q) => Math.hypot(q.x - J.goal.x, q.y - J.goal.y) < 130).map((q) => ({ x: (q.x + J.goal.x) / 2, y: (q.y + J.goal.y) / 2 })),
+      enchente: (J) => (J.flood ? vivos().filter((p) => J.flood - p.y < 90).map((p) => ({ x: p.x, y: 190 })) : []),
+      rojao: (J) => J.bombs.map((q) => q.by), segura: (J) => (J.prize && J.prize.by ? [J.prize.by] : []),
+      piso: (J) => J.crumbs.filter((c) => c.vy < 160 && c.vy > 40), moedas: (J) => J.coins.filter((c) => J.coins.some((d) => d !== c && Math.hypot(c.x - d.x, c.y - d.y) < 80)),
+      pisao: () => vivos().filter((p) => p.squash > .05), varal: (J) => J.wires.filter((w) => w.wait <= 0).map((w) => ({ x: w.x, y: w.floor - 40 })),
+    };
+    const c = document.createElement('canvas'), g2 = c.getContext('2d');
+    PROVAS.forEach((m, n) => {
+      let k = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
+      Math.random = () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const w = m.pinta ? 288 : LW, h = m.pinta ? 162 : LH; c.width = w; c.height = h;
+      for (let r = 0; r < 24; r++) {
+        REI.only = m.id; REI.series = null; players = []; parts = []; leu = m.id;
+        while (players.length < 5) newPlayer('b' + Math.random(), 'B', true);
+        players.forEach((p, i) => { p.fant = [1, 0, 5, 7, 14][i]; p.skin = [1, 0, 2, 3, 6][i]; p.score = 0; p.bot = true; });
+        players[0].bot = false; startRound(); players[0].bot = true;
+        for (let i = 0; i < 1500 && phase !== 'end' && phase !== 'champ'; i++) {
+          step(1 / 60);
+          if (phase !== 'play' || i % 3 || REI.t < 1) continue;
+          let x, y, nota;
+          if (m.pinta) {
+            const perto = REI.fuga.objs.some((o) => o.z > 7 && o.z < 9 && o.t !== 'buraco') && REI.fuga.objs.some((o) => o.z > 18);
+            x = 48; y = 54; nota = perto && vivos().every((p) => p.x > 80 && p.x < 304) ? vivos().filter((p) => p.fy3 > .3).length + vivos().length : -1;
+          } else {
+            const f = (foco[m.id] ? foco[m.id](REI) : vivos())[0]; if (!f) continue;
+            const cam = f.y > 216 ? REI.cam : 0;
+            x = Math.max(0, Math.min(384 - w, Math.round(f.x - w / 2))); y = Math.max(0, Math.min(216 - h, Math.round(f.y - cam - h * .55)));
+            const dentro = vivos().filter((p) => p.x > x + 14 && p.x < x + w - 14 && p.y - REI.cam > y + 20 && p.y - REI.cam < y + h - 8);
+            const juntos = dentro.filter((p) => dentro.some((q) => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < 22)).length;
+            nota = dentro.length * 2 - juntos + (m.id === 'piso' ? REI.crumbs.filter((q) => q.x > x && q.x < x + w - 16 && q.y > y && q.y < y + h - 16).length * 1.5 : 0);
+          }
+          if (nota <= melhor) continue;
+          melhor = nota; shake = 0; players.forEach((p) => { p.safe = 0; }); REI.theme = n % 4;
+          const sobe = m.climb ? 30 : 0; REI.cam += sobe; draw(); REI.cam -= sobe; // mostra mais água
+          g2.drawImage(cv, x, y, w, h, 0, 0, w, h); saida[m.id] = c.toDataURL('image/png');
+        }
+      }
+    });
+    return saida;
+  });
+  fs.mkdirSync(out, { recursive: true });
+  for (const [id, url] of Object.entries(fotos)) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
+  console.log(Object.keys(fotos).length + ' fotos');
+  await b.close();
+})().catch((e) => { console.error(e); process.exit(1); });

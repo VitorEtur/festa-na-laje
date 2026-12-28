@@ -7,7 +7,7 @@ const relogio = (s) => { const t = String(Math.max(0, Math.ceil(s))); if ($('clo
 
 const PROVAS = [
   {
-    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O último em pé ganha', last: true, floodAt: 45, maps: ARENAS,
+    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O último em pé ganha', last: true, floodAt: 45, maps: arena,
     init(J) { J.rain = []; this.next = .6; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {
@@ -33,7 +33,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 2 vidas', last: true, lives: 2, floodAt: 42, maps: ARENAS,
+    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 2 vidas', last: true, lives: 2, floodAt: 42, maps: arena,
     init() { for (const p of players) p.ammo = 3; },
     act(J, p) { if (!p.ammo || p.cool > .5) return false; p.cool = .75; J.throwShoe(p); return true; },
     bot(J, p) {
@@ -70,11 +70,13 @@ const PROVAS = [
     bot(J, p) { const f = this.target(J, p); J.goTo(p, f.x, f.y); J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .03); if (Math.random() < .04) p.ix = 0; },
   },
   {
-    id: 'enchente', name: 'ENCHENTE', tip: 'A água está subindo. Suba mais rápido!', last: true, climb: true, maps: () => mapaSubida(420),
+    id: 'enchente', name: 'ENCHENTE', tip: 'A água está subindo, suba! São 2 vidas', last: true, lives: 2, climb: true, maps: () => mapaSubida(420),
     step(J, dt) {
-      if (J.t < 1.2) return;
+      // Quem volta aparece numa tábua acima da água.
+      const r = Math.floor(J.cam / 16), acima = J.standing(r + 3, r + 9); if (acima.length) J.spots = acima;
+      if (J.t < 2.5) return;
       const v = vivos(), top = Math.min(...v.map((p) => p.y));
-      J.cam -= Math.min(70, 13 + J.t * .9) * dt;
+      J.cam -= Math.min(62, 11 + J.t * .7) * dt;
       if (top - J.cam < 60) J.cam += (top - 60 - J.cam) * Math.min(1, 3 * dt);
       J.flood = J.cam + 212;
     },
@@ -89,7 +91,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'rojao', name: 'ROJÃO ACESO', tip: 'Encoste em alguém para passar o rojão!', last: true, maps: ARENAS,
+    id: 'rojao', name: 'ROJÃO ACESO', tip: 'Encoste em alguém para passar o rojão!', last: true, maps: arena,
     init(J) { J.bombs = []; this.round = 0; },
     fuse() { return Math.max(5.5, 10 - this.round++ * .5); },
     step(J, dt) {
@@ -121,7 +123,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 8 segundos com ela. Tranco e pisão derrubam!', respawn: 1, maps: ARENAS, clock: true,
+    id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 8 segundos com ela. Tranco e pisão derrubam!', respawn: 1, maps: arena, clock: true,
     init(J) { J.prize = { x: 192, y: 40, vx: 0, vy: 0, by: null, lock: 0 }; },
     loose(J, vx) { const c = J.prize; Object.assign(c, { by: null, vx, vy: -170, lock: .35 }); },
     step(J, dt) {
@@ -150,11 +152,11 @@ const PROVAS = [
     },
   },
   {
-    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra. Não caia!', last: true, maps: [ARENA_ANDARES],
+    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Cada um tem 3 vidas', last: true, lives: 3, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
     init(J) { J.weak = new Map(); },
-    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '#' && !J.weak.has(k)) { J.weak.set(k, .9); if (Math.random() < .3) sfx('crack'); } },
+    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '#' && !J.weak.has(k)) { J.weak.set(k, 1.15); if (Math.random() < .3) sfx('crack'); } },
     step(J, dt) {
-      if (J.t > 14 && Math.random() < dt * (J.t - 12) * .5) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '#' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }
+      if (J.t > 20 && Math.random() < dt * (J.t - 18) * .45) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '#' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }
       for (const [k, t] of J.weak) {
         if (t - dt > 0) { J.weak.set(k, t - dt); continue; }
         J.weak.delete(k); const r = k / 24 | 0, c = k % 24; J.grid[r][c] = '.'; J.crumbs.push({ x: c * 16, y: r * 16, vy: 0 }); J.stale = true;
@@ -165,7 +167,7 @@ const PROVAS = [
     bot(J, p) { if (!p.goal || p.goalT < clock || Math.abs(p.goal.x - p.x) < 8) { const d = Math.random() < .8 ? p.fx : -p.fx; p.goal = perto({ x: (p.x + d * 70 + 384) % 384, y: p.y }, J.spots); p.goalT = clock + .8; } J.goTo(p, p.goal.x, p.goal.y); if (!p.ix) p.ix = p.fx; if (p.grounded && J.at(p.x + p.ix * 12, p.y + 8) === '.') J.press(p); J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .05); },
   },
   {
-    id: 'moedas', long: true, name: 'CAÇA AO TROCO', tip: 'Pegue mais moedas em 40 segundos!', respawn: .9, maps: ARENAS, clock: true,
+    id: 'moedas', long: true, name: 'CAÇA AO TROCO', tip: 'Pegue mais moedas em 40 segundos!', respawn: .9, maps: arena, clock: true,
     init(J) { J.coins = []; for (let i = 0; i < 5; i++) this.add(J); },
     add(J) { let s, n = 0; do s = J.spots[Math.random() * J.spots.length | 0]; while (n++ < 20 && J.coins.some((c) => Math.hypot(c.x - s.x, c.y - s.y) < 40)); J.coins.push({ x: s.x, y: s.y - (Math.random() < .4 ? 26 : 2), v: Math.random() < .15 ? 3 : 1 }); },
     step(J) {
@@ -186,7 +188,7 @@ const PROVAS = [
     speed(J, p) { return p.bot ? .88 : 1; },
   },
   {
-    id: 'pisao', name: 'GUERRA DE PISÃO', tip: 'Pule na cabeça dos outros! Cada um tem 3 vidas', last: true, lives: 3, floodAt: 42, maps: ARENAS,
+    id: 'pisao', name: 'GUERRA DE PISÃO', tip: 'Pule na cabeça dos outros! Cada um tem 3 vidas', last: true, lives: 3, floodAt: 42, maps: arena,
     stomped(J, up, down) { J.kill(down, 'foi pisoteado', up); },
     bot(J, p) {
       const foe = perto(p, vivos().filter((q) => q !== p)); if (!foe) return;
@@ -198,7 +200,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'varal', name: 'VARAL ELÉTRICO', tip: 'Pule os fios que vêm dos lados!', last: true, walls: true, maps: [ARENA_RETA],
+    id: 'varal', name: 'VARAL ELÉTRICO', tip: 'Pule os fios que vêm dos lados! São 3 vidas', last: true, lives: 3, walls: true, maps: [ARENA_RETA],
     init(J) { J.wires = []; this.next = .8; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {

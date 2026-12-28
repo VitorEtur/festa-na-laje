@@ -127,6 +127,12 @@ function command(c) {
     if (i >= 0) players.splice(i, 1);
   } else if (GAMES.some((q) => c === 'game:' + q.id)) {
     game = GAMES.find((q) => c === 'game:' + q.id);
+  } else if (typeof c === 'string' && c.startsWith('fora:')) {
+    const k = c.slice(5), f = REI.fora;
+    if (f.has(k)) f.delete(k); else if (PROVAS.some((q) => q.id === k) && f.size < PROVAS.length - 1) f.add(k); // sobra sempre uma
+    try { localStorage.setItem('fora', JSON.stringify([...f])); } catch {}
+  } else if (c === 'todas') {
+    REI.fora.clear(); try { localStorage.removeItem('fora'); } catch {}
   } else if (c === 'rounds') {
     REI.rounds = REI.rounds % 3 + 1;
   } else if (typeof c === 'string' && c.startsWith('prova:')) {
@@ -162,7 +168,7 @@ function refresh() {
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined,
-      provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
+      provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora] : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
     : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.name}: ${boss.name}, aperta COMEÇAR no celular`;
@@ -438,7 +444,7 @@ function drawTags() {
     if (!show) continue;
     const text = p.note ? `${p.name} ${p.note}` : p.name;
     if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
-    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up)) * u).toFixed(1)}px)`;
+    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up + (game.mode && game.mode.pinta ? p.sobe : 0))) * u).toFixed(1)}px)`;
   }
 }
 
@@ -468,4 +474,5 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
+try { for (const k of JSON.parse(localStorage.getItem('fora')) || []) if (PROVAS.some((q) => q.id === k) && REI.fora.size < PROVAS.length - 1) REI.fora.add(k); } catch {}
 MUSICA.play('lobby'); refresh(); connect(); requestAnimationFrame(frame);

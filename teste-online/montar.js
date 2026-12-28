@@ -9,6 +9,7 @@ const body = (f) => fs.readFileSync(path.join(pub, f), 'utf8').match(/<body>([\s
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
 fs.mkdirSync(path.join(out, 'jogos'), { recursive: true });
 for (const f of [...jogos, 'regras.js', 'musica.js', 'acordada.js', 'vendor/acordada.mp4', 'vendor/acordada.webm', 'tv.js', 'tv.css', 'controle.js', 'controle.css', 'sprites.js', 'vendor/qrcode.js', 'vendor/pixel.woff2']) fs.copyFileSync(path.join(pub, f), path.join(out, f));
+fs.cpSync(path.join(pub, 'fotos'), path.join(out, 'fotos'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, 'sala.js'), path.join(out, 'sala.js'));
 fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html>
 <html lang="pt-BR">

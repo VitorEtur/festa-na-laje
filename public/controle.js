@@ -118,6 +118,19 @@ function render() {
       for (const [v, n] of [['', 'SORTEIO: todas'], ...state.provas]) sel.append(new Option(n, v));
     }
     sel.value = state.only;
+    const fora = state.fora || [], total = state.provas.length;
+    $('escolher').hidden = !!state.only; if (state.only) abrirLista(false);
+    $('escolher').textContent = `${$('lista').hidden ? 'escolher provas' : 'fechar'}: ${total - fora.length} de ${total}`;
+    if (!$('lista').children.length) { // monta uma vez só, para o cartão não sumir debaixo do dedo
+      for (const [v, n] of state.provas) {
+        const b = document.createElement('button'), im = document.createElement('img');
+        im.src = `fotos/${v}.png`; im.alt = ''; im.onerror = () => im.remove();
+        b.dataset.id = v; b.append(im, n); b.onclick = () => tell({ t: 'cmd', c: 'fora:' + v }); $('lista').append(b);
+      }
+      const t = document.createElement('button'); t.id = 'todas'; t.textContent = 'marcar todas'; t.onclick = () => tell({ t: 'cmd', c: 'todas' }); $('lista').append(t);
+    }
+    for (const b of $('lista').querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', !fora.includes(b.dataset.id));
+    $('foto').hidden = !state.only; if (state.only) $('foto').src = `fotos/${state.only}.png`;
     $('rounds').textContent = `vitórias por prova: ${state.rounds}`;
   }
   if (state.games) {
@@ -137,6 +150,8 @@ $('skip').addEventListener('click', () => openMenu(false));
 function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
 document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { if (state) dress((state.fant + Number(b.dataset.f) + FANTASIAS.length) % FANTASIAS.length, state.skin); }; });
 COLORS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c.c; b.setAttribute('aria-label', c.name); b.onclick = () => { if (state) dress(state.fant, i); }; $('cores').append(b); });
+function abrirLista(on) { $('lista').hidden = !on; $('escolher').setAttribute('aria-expanded', on); }
+$('escolher').onclick = () => { abrirLista($('lista').hidden); render(); };
 $('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
 // Sair pede um segundo toque para ninguém encerrar a partida sem querer.

@@ -10,6 +10,7 @@ const REI = {
   run: 100, ground: 14, air: 8, gravity: 900, fallMax: 320,
   jump: 285, jump2: 250, bounce: 430, coyote: .09, buffer: .13,
   dashSpeed: 265, dashTime: .13, dashCool: .8, shove: 230, stunTime: .3,
+  fora: new Set(), // provas que ficaram de fora do sorteio
   bag: [], last: null, only: null, series: null, // only: id da prova escolhida no celular (vazio = sorteio)
 
   // ---------- começo da rodada ----------
@@ -18,7 +19,7 @@ const REI = {
     if (this.series && this.only && this.series.mode.id !== this.only) this.series = null;
     const fresh = !this.series;
     if (fresh && !this.only && !this.bag.length) {
-      this.bag = PROVAS.slice().sort(() => Math.random() - .5);
+      this.bag = PROVAS.filter((q) => !this.fora.has(q.id)).sort(() => Math.random() - .5);
       if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
     }
     if (fresh) {
@@ -75,6 +76,7 @@ const REI = {
   // ---------- cada passo ----------
   step(dt) {
     const play = phase === 'play', m = this.mode;
+    if (m.passo) { if (play) this.t += dt; return m.passo(this, dt); } // prova com motor próprio (a fuga em 3D)
     this.moveSaws(dt);
     if (play) {
       this.t += dt;
@@ -148,7 +150,7 @@ const REI = {
       if (this.mode.act && this.mode.act(this, p)) p.wantDash = 0;
       else if (p.cool <= 0) {
         p.wantDash = 0; p.safe = 0; p.dash = this.dashTime; p.cool = this.dashCool;
-        const up = p.iy < -.5 ? -1 : p.iy > .5 && !p.grounded ? 1 : 0, side = up && !dir ? 0 : p.fx, l = Math.hypot(up, side);
+        const up = p.iy < -.5 ? -1 : p.iy > .5 && !p.grounded ? 1 : 0, side = up && !dir ? 0 : p.fx, l = Math.hypot(up, side) || 1;
         p.vx = side / l * this.dashSpeed; p.vy = up / l * this.dashSpeed * .85;
         puff(p.x, p.y + 3, 4, '#fff3df'); sfx('dash');
       }
@@ -332,7 +334,7 @@ const REI = {
     for (const s of this.saws) if (p.grounded && Math.abs(s.x - p.x) < 30 && Math.abs(s.y - p.y) < 18 && Math.random() < .5) this.press(p);
   },
   botPush(p, foe, chance) {
-    if (foe && p.cool <= 0 && Math.abs(foe.y - p.y) < 9 && Math.abs(foe.x - p.x) < 34 && Math.random() < chance) { p.ix = Math.sign(foe.x - p.x); p.fx = p.ix; p.wantDash = .1; }
+    if (foe && p.cool <= 0 && Math.abs(foe.y - p.y) < 9 && Math.abs(foe.x - p.x) < 34 && Math.random() < chance) { p.ix = Math.sign(foe.x - p.x) || p.fx; p.fx = p.ix; p.wantDash = .1; }
   },
 
   // ---------- celular e placar ----------
@@ -416,6 +418,13 @@ const REI = {
   spin(im, x, y, a) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.drawImage(im, -im.width / 2 | 0, -im.height / 2 | 0); g.restore(); },
   draw() {
     this.art();
+    if (this.mode.pinta) {
+      this.mode.pinta(this);
+      for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+      if (phase === 'end' && result && this.piece) this.showPiece();
+      if (phase === 'champ') this.showKing();
+      return;
+    }
     g.drawImage(this.sky[this.theme], 0, 0);
     if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % 216 | 0, 1, 6); }
     g.save();

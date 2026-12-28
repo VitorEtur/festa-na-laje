@@ -3,8 +3,8 @@
 Party game para TV com o celular de controle. 
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
-As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só e pular.
-Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão e Varal Elétrico.
+As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só, tirar provas do sorteio e pular.
+Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão Varal Elétrico e Fuga na Viela (em 3D).
 
 **Vistos de cima** (também guardados na branch `visao-de-cima`)
 - **Treta na Laje**: empurre todo mundo; o piso vai caindo.
@@ -28,12 +28,14 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/jogos/`: um arquivo por minigame, com os ajustes de cada um no começo
   - `rei-mapas.js`: mapas desenhados com letras, fáceis de mudar
   - `rei-provas.js`: as regras de cada prova
+  - `rei-fuga.js`: a prova em 3D, com motor e câmera próprios
   - `rei.js`: pulo, tranco, colisão, robôs e desenho
 - `public/acordada.js`: impede a tela de descanso da TV (libera depois de 30 min sem nenhum celular)
 - `public/sprites.js`: as fantasias e as cores dos bonecos
 - `public/regras.js`: a tela de regra de cada prova, com a animação e o PRONTO
 - `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
+- `public/fotos/`: a foto de cada prova na seleção (tiradas por `site-online/fotos.js`)
 
 ## Versão de teste online
 `teste-online/` monta o mesmo jogo em uma página só, que roda no claude.ai sem servidor:
