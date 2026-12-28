@@ -19,3 +19,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/tv.js`: o jogo. Os ajustes de velocidade, força etc. ficam no `TUNE`, no começo
 - `public/controle.js`: o controle do celular
 - `public/sprites.js`: os bonecos
+
+## Versão de teste online
+`teste-online/` monta o mesmo jogo em uma página só, que roda no claude.ai sem servidor:
+`node teste-online/montar.js <pasta-de-saida> <link-da-pagina>`. O `sala.js` faz o papel do `server.js`.

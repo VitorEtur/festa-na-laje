@@ -24,7 +24,7 @@ const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m));
 const toPhone = (p, m) => { if (!p.bot) tell({ t: 'to', id: p.id, m }); };
 
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws = new (window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => {
     // Quem ainda estiver na sala é anunciado de novo pelo servidor.
     for (const p of players) if (!p.bot) { p.online = false; p.ix = p.iy = 0; }
@@ -45,6 +45,7 @@ function onMessage(m) {
     $('offline').hidden = true;
     const local = /^(localhost|127\.|\[::1\])/.test(location.host);
     const base = local && m.lan ? `http://${m.lan}:${m.port}` : location.origin;
+    if (m.link) { $('how').textContent = 'Entre com a mesma conta do Claude'; drawQr(m.link); return; }
     $('url').textContent = base.replace(/^https?:\/\//, '') + '/j';
     $('code').textContent = m.code;
     drawQr(`${base}/j?s=${m.code}`);

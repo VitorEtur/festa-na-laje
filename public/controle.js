@@ -26,7 +26,7 @@ $('enter').onsubmit = (e) => {
 function connect() {
   clearTimeout(retry);
   if (ws) { ws.onclose = null; ws.close(); }
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws = new (window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => tell({ t: 'join', id, ...wanted });
   ws.onmessage = (e) => onMessage(JSON.parse(e.data));
   ws.onclose = (e) => {
