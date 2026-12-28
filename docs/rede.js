@@ -54,7 +54,7 @@ window.GameSocket = class {
       if (id) { if (this.conns.get(id) === c && ['in', 'btn', 'cmd', 'ping'].includes(m.t)) this.give({ ...m, id }); return; }
       if (m.t !== 'join' || !/^[0-9a-f]{32}$/.test(m.id)) return;
       const old = this.conns.get(m.id);
-      if (!old && this.conns.size >= 8) { c.send({ t: 'err', msg: 'A sala já está cheia (8 jogadores).' }); return; }
+      if (!old && this.conns.size >= 6) { c.send({ t: 'err', msg: 'A sala já está cheia (6 jogadores).' }); return; }
       id = m.id; this.conns.set(id, c);
       if (old) old.close();
       c.send({ t: 'joined', tv: true });

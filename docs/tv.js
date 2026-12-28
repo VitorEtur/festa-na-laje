@@ -12,7 +12,7 @@ const TUNE = {
   radius: 10,
 };
 const GAMES = [REI, TRETA, COROA];
-const MAX = 8, T = 24;
+const MAX = 6, T = 24;
 let game = REI, COLS = 14, ROWS = 8, OX = 72, OY = 42;
 const BOT_NAMES = ['Robson', 'Bitoca', 'Pixela', 'Chipão', 'Megão', 'Lagada', 'Bugado', 'Turbina'];
 

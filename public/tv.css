@@ -36,7 +36,7 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #how b { font-weight: 400; color: #ffd23f; }
 #code { font-size: calc(16 * var(--u)); }
 #players { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(186 * var(--u)); display: flex; list-style: none; }
-#players li { flex: 0 0 12.5%; text-align: center; font-size: calc(5 * var(--u)); white-space: nowrap; }
+#players li { flex: 0 0 16.66%; text-align: center; font-size: calc(5 * var(--u)); white-space: nowrap; }
 #players canvas { display: block; width: calc(28 * var(--u)); margin: 0 auto calc(4 * var(--u)); image-rendering: pixelated; }
 #hint { position: absolute; bottom: calc(12 * var(--u)); width: 100%; text-align: center; font-size: calc(7 * var(--u)); }
 #offline { position: absolute; left: 0; bottom: 0; width: 100%; padding: calc(4 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); background: #b52b3a; }

@@ -47,7 +47,7 @@ window.GameSocket = class {
     for (const [id, q] of now) {
       const p = q.presence, old = this.seen.get(id);
       this.seen.set(id, q);
-      if (!old && now.size > 8 && this.seen.size > 8) { this.seen.delete(id); continue; }
+      if (!old && now.size > 6 && this.seen.size > 6) { this.seen.delete(id); continue; }
       if (!old || old.presence.name !== p.name) this.give({ t: 'join', id, name: String(p.name || 'Jogador').slice(0, 10) });
       if (!old || old.peer !== q.peer) continue; // primeira leitura desse aparelho: só guarda os contadores
       const o = old.presence;

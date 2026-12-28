@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 6;
 const ROOM_TTL = 10 * 60 * 1000; // sala sem TV por 10 min é apagada
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
@@ -112,7 +112,7 @@ function joinRoom(ws, m) {
   if (!room) return send(ws, { t: 'err', msg: 'Sala não encontrada. Confere o código na TV.' });
   if (!/^[\w-]{8,64}$/.test(id)) return send(ws, { t: 'err', msg: 'Não consegui te identificar. Recarrega a página.' });
   const before = room.phones.get(id);
-  if (!before && room.phones.size >= MAX_PLAYERS) return send(ws, { t: 'err', msg: 'A sala já está cheia (8 jogadores).' });
+  if (!before && room.phones.size >= MAX_PLAYERS) return send(ws, { t: 'err', msg: 'A sala já está cheia (6 jogadores).' });
   const name = cleanName(m.name);
   ws.role = 'phone'; ws.room = room; ws.id = id;
   room.phones.set(id, { ws, name });
