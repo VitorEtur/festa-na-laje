@@ -3,7 +3,8 @@
 Party game para TV com o celular de controle. 
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
-Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Só no Pisão e Varal Elétrico.
+As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só e pular.
+Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão e Varal Elétrico.
 
 **Vistos de cima** (também guardados na branch `visao-de-cima`)
 - **Treta na Laje**: empurre todo mundo; o piso vai caindo.

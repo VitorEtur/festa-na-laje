@@ -2,22 +2,32 @@
 // Rei da Laje: plataforma vista de lado. Cada rodada sorteia uma prova (rei-provas.js) e um mapa (rei-mapas.js).
 // Quem vence a prova ganha um pedaço da coroa; com 5 pedaços, é o rei.
 const REI = {
-  id: 'rei', name: 'Rei da Laje', side: true, tip: '', pieces: 5, countTime: 3.6,
+  id: 'rei', name: 'Rei da Laje', side: true, tip: '', pieces: 5, countTime: 5, endTime: 3,
+  maxRounds: 4, // da 4ª rodada em diante, quem vencer leva o pedaço
+  rounds: 2, // vitórias na mesma prova para ganhar o pedaço (as provas longas valem 1)
   W: 384, H: 216, S: 16,
   // ---------- ajustes ----------
-  run: 108, ground: 14, air: 8, gravity: 900, fallMax: 320,
+  run: 100, ground: 14, air: 8, gravity: 900, fallMax: 320,
   jump: 285, jump2: 250, bounce: 430, coyote: .09, buffer: .13,
   dashSpeed: 265, dashTime: .13, dashCool: .8, shove: 230, stunTime: .3,
-  bag: [], last: null, only: null, // only: deixe o id de uma prova para jogar só ela
+  bag: [], last: null, only: null, series: null, // only: id da prova escolhida no celular (vazio = sorteio)
 
   // ---------- começo da rodada ----------
   start() {
-    if (players.every((p) => !p.score)) { if (!this.playing) this.bag = []; this.playing = true; }
-    if (!this.bag.length) {
+    if (players.every((p) => !p.score)) { if (!this.playing) { this.bag = []; this.series = null; } this.playing = true; }
+    if (this.series && this.only && this.series.mode.id !== this.only) this.series = null;
+    const fresh = !this.series;
+    if (fresh && !this.only && !this.bag.length) {
       this.bag = PROVAS.slice().sort(() => Math.random() - .5);
       if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
     }
-    const m = this.mode = this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop();
+    if (fresh) {
+      this.series = { mode: this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop(), round: 0 };
+      for (const p of players) p.wins = 0;
+    }
+    const m = this.mode = this.series.mode;
+    this.series.round++; this.need = m.long ? 1 : this.rounds;
+    this.countTime = fresh ? 5 : 2.7; // na primeira rodada dá tempo de ler a regra
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? list() : list[Math.floor(Math.random() * list.length)];
     const flip = Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
@@ -95,8 +105,13 @@ const REI = {
     }
   },
   finish(p) {
-    if (p) { p.score++; toPhone(p, { t: 'buzz', ms: [80, 40, 160] }); }
+    this.piece = false;
+    if (p) {
+      p.wins = (p.wins || 0) + 1; toPhone(p, { t: 'buzz', ms: [80, 40, 160] });
+      if (p.wins >= this.need || this.series.round >= this.maxRounds) { p.score++; this.piece = true; this.series = null; }
+    }
     if (p && p.score >= this.pieces) { this.playing = false; return champion(p); }
+    this.endTime = this.piece ? 4.2 : 2.6;
     result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
   },
   kill(p, how, by) {
@@ -325,10 +340,10 @@ const REI = {
     const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : `coroa: ${p.score} de ${this.pieces}`;
     return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO' };
   },
-  hud(p) { return this.crown(p.score, 1); },
-  crown(n) {
+  hud(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
+  crown(n, wins = 0, need = 0) {
     const slice = ['.ky.k', 'kyyyk', 'kyryk', 'kyyyk', 'koook'], cv = document.createElement('canvas');
-    cv.width = 22; cv.height = 8; const s = cv.getContext('2d');
+    cv.width = 22; cv.height = need > 1 ? 12 : 8; const s = cv.getContext('2d');
     for (let i = 0; i < 5; i++) {
       const on = i < n, x = 1 + i * 4, tall = i % 2 ? 1 : 0;
       s.fillStyle = '#1d1430'; s.fillRect(x - 1, tall, 6, 8 - tall);
@@ -336,13 +351,15 @@ const REI = {
       s.fillStyle = on ? '#e08a1e' : '#43395a'; s.fillRect(x, 6, 4, 1);
       if (on) { s.fillStyle = '#ff5a4e'; s.fillRect(x + 1, 4, 2, 1); }
     }
+    // Bolinhas: rodadas vencidas nesta prova.
+    if (need > 1) for (let i = 0; i < need; i++) { s.fillStyle = '#1d1430'; s.fillRect(i * 6, 8, 5, 4); s.fillStyle = i < wins ? '#7dff8a' : '#5d5170'; s.fillRect(i * 6 + 1, 9, 3, 2); }
     return cv;
   },
   big() {
     const m = this.mode;
-    if (phase === 'count') return [m.name, `${m.tip}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
-    if (phase === 'end') return result ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : ['NINGUÉM!', 'A coroa continua incompleta'];
-    if (phase === 'champ') return [result.name, 'É O REI DA LAJE!'];
+    if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.maxRounds ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'end') return !result ? ['NINGUÉM!', 'Essa rodada não valeu'] : this.piece ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : [result.name, `venceu a rodada: ${result.wins} de ${this.need}`];
+    if (phase === 'champ') return [result.name, 'VIROU O REI DA LAJE!'];
     return ['', ''];
   },
 
@@ -353,10 +370,10 @@ const REI = {
     const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // Entardecer, noite, manhã e chuva: morro com casas ao fundo.
     const themes = [
-      { sky: ['#40245c', '#7c3468', '#c9505c', '#f08a4b'], hill: '#4a2350', far: ['#5d2c5c', '#6b3263', '#55295a'], near: ['#3a1d47', '#43214d', '#331a42'], win: '#ffc65c', sun: '#ffd98a' },
-      { sky: ['#0f1030', '#171a45', '#222861', '#2f3a7a'], hill: '#141736', far: ['#1e2350', '#242a5c', '#1a1f47'], near: ['#11132e', '#151837', '#0e1028'], win: '#ffd23f', sun: '#e8ecff' },
-      { sky: ['#4aa8e0', '#78c4ea', '#a8dcef', '#d8f0ee'], hill: '#4f9a78', far: ['#e0a07a', '#d98a6c', '#e8bd8a'], near: ['#b8685a', '#c67a5c', '#a85a56'], win: '#6b4458', sun: '#fff6c8' },
-      { sky: ['#3a4258', '#4a546c', '#5d6980', '#74808f'], hill: '#38414f', far: ['#4f5668', '#575f70', '#474e60'], near: ['#343a4b', '#3c4354', '#2e3443'], win: '#ffcf73', sun: null },
+      { sky: ['#40245c', '#7c3468', '#c9505c', '#f08a4b'], hill: '#4a2350', far: ['#5d2c5c', '#6b3263', '#55295a'], near: ['#3a1d47', '#43214d', '#331a42'], win: '#ffc65c', sun: '#ffd98a', haze: 'rgba(52,28,72,.72)' },
+      { sky: ['#0f1030', '#171a45', '#222861', '#2f3a7a'], hill: '#141736', far: ['#1e2350', '#242a5c', '#1a1f47'], near: ['#11132e', '#151837', '#0e1028'], win: '#ffd23f', sun: '#e8ecff', haze: 'rgba(16,18,46,.62)' },
+      { sky: ['#4aa8e0', '#78c4ea', '#a8dcef', '#d8f0ee'], hill: '#4f9a78', far: ['#e0a07a', '#d98a6c', '#e8bd8a'], near: ['#b8685a', '#c67a5c', '#a85a56'], win: '#6b4458', sun: '#fff6c8', haze: 'rgba(188,224,238,.74)' },
+      { sky: ['#3a4258', '#4a546c', '#5d6980', '#74808f'], hill: '#38414f', far: ['#4f5668', '#575f70', '#474e60'], near: ['#343a4b', '#3c4354', '#2e3443'], win: '#ffcf73', sun: null, haze: 'rgba(44,52,70,.7)' },
     ];
     this.sky = themes.map((t, k) => cvs(this.W, this.H, (s) => {
       const rnd = rng(31 + k * 97);
@@ -375,6 +392,8 @@ const REI = {
         x += w + rnd() * 5;
       } };
       houses(t.far, 100, 22, 13); houses(t.near, 160, 26, 20);
+      // Névoa: apaga o fundo para os bonecos e as plataformas saltarem.
+      s.fillStyle = t.haze; s.fillRect(0, 0, this.W, this.H);
     }));
     const brick = (top, k) => cvs(16, 16, (s) => {
       const rnd = rng(7 + k * 13), reds = ['#c4583f', '#b84e3a', '#cf6647', '#ad4636'];
@@ -386,6 +405,13 @@ const REI = {
     this.tile['='] = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 6); s.fillStyle = '#e0a24a'; s.fillRect(0, 0, 16, 4); s.fillStyle = '#f2c273'; s.fillRect(0, 0, 16, 1); s.fillStyle = '#a8702e'; s.fillRect(7, 1, 1, 3); s.fillRect(15, 0, 1, 4); });
     this.tile['^'] = cvs(16, 16, (s) => { [[0, 9], [4, 5], [8, 8], [12, 4]].forEach(([x, y], i) => { for (let k = 0; k < 16 - y; k++) { const w = Math.min(4, 1 + (k >> 1)); s.fillStyle = i % 2 ? '#8ff0c8' : '#d8fff0'; s.fillRect(x + ((4 - w) >> 1), y + k, w, 1); } s.fillStyle = '#3aa884'; s.fillRect(x + 2, y + 4, 1, 12 - y + 4); }); });
     this.tile.B = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 16); s.fillStyle = '#7fd0f0'; s.fillRect(1, 1, 14, 6); s.fillStyle = '#fff'; for (let i = 2; i < 15; i += 4) s.fillRect(i, 1, 2, 6); s.fillStyle = '#c9cfdd'; for (let y = 8; y < 15; y += 2) s.fillRect(2 + (y % 4 ? 1 : 0), y, 11, 1); });
+    // Tábua, colchão e tijolo ganham borda escura; bonecos, contorno claro.
+    this.body2 = COLORS.map((_, i) => [0, 1].map((f) => cvs(16, 15, (s) => {
+      const im = sprites[i][f];
+      for (const [x, y] of [[0, 1], [2, 1], [1, 0], [1, 2]]) s.drawImage(im, x, y);
+      s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fffaf0'; s.fillRect(0, 0, 16, 15);
+      s.globalCompositeOperation = 'source-over'; s.drawImage(im, 1, 1);
+    })));
     this.shoe = pixels(['.kkkkkkk.', 'kwrwwwwwk', 'kwwrwwwwk', 'kwrwwwwwk', '.kkkkkkk.'], { k: '#1d1430', w: '#4fe3dc', r: '#ff5a4e' });
     this.gas = pixels(['...gggg...', '...g..g...', '.kkkkkkkk.', 'kbbbbbbbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kblwwwwbbk', 'kblwwwwbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kbbbbbbbbk', '.kkkkkkkk.'], { g: '#c9cfdd', k: '#1d1430', b: '#3f7fd6', l: '#9cc8ff', w: '#fff3df' });
     this.gold = pixels(['.k..kk..k.', 'kykkyykkyk', 'kyykyykyyk', 'kyyyyyyyyk', 'kyryyyyryk', 'kooooooook', '.kkkkkkkk.'], { k: '#1d1430', y: '#ffd23f', o: '#e08a1e', r: '#ff5a4e' });
@@ -408,7 +434,13 @@ const REI = {
       if (ch === '.') continue;
       const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch];
       let x = c * 16; if (this.mode.shaking && this.mode.shaking(this, c, r)) x += Math.round(Math.sin(clock * 60 + c));
-      g.drawImage(im, x, r * 16);
+      const y = r * 16;
+      if (ch === '#') { // contorno só nas bordas expostas
+        g.fillStyle = '#1d1430';
+        if (this.cell(c - 1, r) !== '#') g.fillRect(x - 1, y - 1, 1, 18); if (this.cell(c + 1, r) !== '#') g.fillRect(x + 16, y - 1, 1, 18);
+        if (this.cell(c, r - 1) !== '#') g.fillRect(x, y - 1, 16, 1); if (this.cell(c, r + 1) !== '#') g.fillRect(x, y + 16, 16, 1);
+      } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, 7); }
+      g.drawImage(im, x, y);
     }
     for (const c of this.crumbs) g.drawImage(this.tile.in[0], c.x, c.y | 0);
     for (const s of this.saws) {
@@ -431,17 +463,17 @@ const REI = {
       g.fillStyle = '#d8f0ff'; for (let x = 0; x < this.W; x += 8) g.fillRect(x, y + Math.round(Math.sin(clock * 5 + x / 14) * 2), 8, 2);
     }
     g.restore();
-    if (phase === 'end' && result) this.showPiece();
+    if (phase === 'end' && result && this.piece) this.showPiece();
     if (phase === 'champ') this.showKing();
   },
   drawBody(p) {
     if (p.safe > 0 && Math.floor(clock * 12) % 2) return;
-    const im = sprites[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
+    const im = this.body2[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
     const run = p.grounded && Math.abs(p.vx) > 20 ? Math.abs(Math.round(Math.sin(clock * 20 + p.skin))) : 0;
-    let w = 14, h = 13;
-    if (p.squash > 0) { w = 17; h = 10; } else if (!p.grounded && p.vy < -60) { w = 12; h = 15; }
+    let w = 16, h = 15;
+    if (p.squash > 0) { w = 19; h = 12; } else if (!p.grounded && p.vy < -60) { w = 14; h = 17; }
     if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 7 - Math.sign(p.vx) * 8, y - 7); g.globalAlpha = 1; }
-    for (const ox of this.wrap && (x < 8 || x > this.W - 8) ? [0, x < 8 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 6 - h - run, w, h);
+    for (const ox of this.wrap && (x < 8 || x > this.W - 8) ? [0, x < 8 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 7 - h - run, w, h);
     if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 9 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
   },
   showPiece() {

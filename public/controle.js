@@ -76,7 +76,18 @@ function render() {
   $('dash').firstElementChild.textContent = state.crown ? 'CORRE PRA BASE!' : state.ammo ? `CHINELO x${state.ammo}` : 'TRANCO';
   if (state.act && !lobby) $('dash').firstElementChild.textContent = state.act;
   layout();
+  $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
   $('quit').hidden = lobby || !state.leader;
+  $('rei').hidden = !state.provas;
+  if (state.provas) {
+    const sel = $('prova');
+    if (sel.options.length !== state.provas.length + 1) {
+      sel.textContent = '';
+      for (const [v, n] of [['', 'SORTEIO: todas'], ...state.provas]) sel.append(new Option(n, v));
+    }
+    sel.value = state.only;
+    $('rounds').textContent = `vitórias por prova: ${state.rounds}`;
+  }
   if (state.games) {
     const box = $('games'); box.textContent = '';
     for (const [gid, gname] of state.games) {
@@ -88,6 +99,8 @@ function render() {
   }
 }
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
+
+$('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
 // Sair pede um segundo toque para ninguém encerrar a partida sem querer.
 let sure = 0;
@@ -168,7 +181,7 @@ const leap = (on) => { if (on === held) return; held = on; if (on) taps++; jump.
 jump.onpointerdown = (e) => { jump.setPointerCapture(e.pointerId); leap(true); };
 jump.onpointerup = jump.onpointercancel = () => leap(false);
 addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('touchmove', (e) => { if (!$('pad').hidden) e.preventDefault(); }, { passive: false });
+addEventListener('touchmove', (e) => { if (!$('play').hidden && !$('pad').hidden) e.preventDefault(); }, { passive: false });
 
 // Teclado, para testar no PC: setas/WASD, espaço = pulo (ou tranco, nos jogos vistos de cima), X = ação.
 const keys = {}, K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };

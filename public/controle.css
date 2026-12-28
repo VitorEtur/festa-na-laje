@@ -17,9 +17,9 @@ input { font: 18px Pixel, monospace; width: 100%; padding: 14px; border: 0; back
 header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 11px; background: #2a1c42; }
 header canvas { width: 28px; image-rendering: pixelated; }
 header b { font-weight: 400; }
-#info { flex: 1; } #ms { font-size: 9px; color: #b9aecb; }
+#info { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #ms { font-size: 9px; color: #b9aecb; }
 #lobby { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 16px; text-align: center; }
-#quit, #mode { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
+#quit, #mode, #skip { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
 #quit.sure { background: #b52b3a; }
 #games { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 #games button { font-size: 12px; padding: 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
@@ -56,4 +56,8 @@ header b { font-weight: 400; }
 .side #stick { flex: 1.5; } .side #dash { flex: .8; } .side #jump { flex: 1.1; }
 /* Segurando em pé (ou com o giro travado), a tela vira sozinha: é só deitar o aparelho. */
 .turn #pad { position: absolute; left: 100vw; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; padding: env(safe-area-inset-left) env(safe-area-inset-bottom) env(safe-area-inset-right) env(safe-area-inset-top); }
-#music { font-size: 11px; padding: 10px 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
+#rei { display: grid; gap: 14px; justify-items: center; }
+#rei label { justify-items: center; }
+select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0; border-radius: 0; background: #fff3df; color: #1d1430; }
+#lobby { overflow: auto; justify-content: safe center; touch-action: pan-y; }
+#music, #rounds { font-size: 11px; padding: 10px 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }

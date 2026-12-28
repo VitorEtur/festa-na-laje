@@ -7,11 +7,11 @@ const relogio = (s) => { const t = String(Math.max(0, Math.ceil(s))); if ($('clo
 
 const PROVAS = [
   {
-    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O último em pé ganha', last: true, floodAt: 36, maps: ARENAS,
+    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O último em pé ganha', last: true, floodAt: 45, maps: ARENAS,
     init(J) { J.rain = []; this.next = .6; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {
-        this.next = Math.max(.13, 1 - J.t * .03) * (.7 + Math.random() * .6);
+        this.next = Math.max(.15, 1.15 - J.t * .024) * (.7 + Math.random() * .6);
         const v = vivos(), aim = Math.random() < .4 && v.length ? v[Math.random() * v.length | 0].x : 10 + Math.random() * 364;
         J.rain.push({ x: Math.max(8, Math.min(376, aim)), y: -12, vy: 0, wait: .75 });
       }
@@ -33,7 +33,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Um acerto tira uma vida. São duas! Pegue os chinelos do chão', last: true, lives: 2, floodAt: 32, maps: ARENAS,
+    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Um acerto tira uma vida. São duas! Pegue os chinelos do chão', last: true, lives: 2, floodAt: 42, maps: ARENAS,
     init() { for (const p of players) p.ammo = 3; },
     act(J, p) { if (!p.ammo || p.cool > .5) return false; p.cool = .75; J.throwShoe(p); return true; },
     bot(J, p) {
@@ -50,7 +50,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'corrida', name: 'CORRIDA NA LAJE', tip: 'Vá até a bandeira, volte e vá de novo!', walls: true, ghost: true, respawn: .7, maps: CORRIDAS, clock: true,
+    id: 'corrida', long: true, name: 'CORRIDA NA LAJE', tip: 'Vá até a bandeira, volte e vá de novo!', walls: true, ghost: true, respawn: .7, maps: CORRIDAS, clock: true,
     // São 3 trechos: ida, volta e ida.
     target(J, p) { return p.pts % 2 ? J.from : J.goal; },
     home(J, p) { return p.pts % 2 ? { x: J.goal.x, y: J.goal.y + 2 } : J.from; },
@@ -74,7 +74,7 @@ const PROVAS = [
     step(J, dt) {
       if (J.t < 1.2) return;
       const v = vivos(), top = Math.min(...v.map((p) => p.y));
-      J.cam -= Math.min(78, 15 + J.t * 1.1) * dt;
+      J.cam -= Math.min(70, 13 + J.t * .9) * dt;
       if (top - J.cam < 60) J.cam += (top - 60 - J.cam) * Math.min(1, 3 * dt);
       J.flood = J.cam + 212;
     },
@@ -91,7 +91,7 @@ const PROVAS = [
   {
     id: 'rojao', name: 'ROJÃO ACESO', tip: 'Encoste em alguém para passar o rojão!', last: true, maps: ARENAS,
     init(J) { J.bombs = []; this.round = 0; },
-    fuse() { return Math.max(4.5, 8.5 - this.round++ * .5); },
+    fuse() { return Math.max(5.5, 10 - this.round++ * .5); },
     step(J, dt) {
       const v = vivos(), want = Math.max(1, Math.round(v.length / 4));
       while (J.bombs.length < want && v.length > 1) {
@@ -121,7 +121,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'segura', name: 'SEGURA A COROA', tip: 'Fique 8 segundos com ela. Tranco e pisão derrubam!', respawn: 1, maps: ARENAS, clock: true,
+    id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 8 segundos com ela. Tranco e pisão derrubam!', respawn: 1, maps: ARENAS, clock: true,
     init(J) { J.prize = { x: 192, y: 40, vx: 0, vy: 0, by: null, lock: 0 }; },
     loose(J, vx) { const c = J.prize; Object.assign(c, { by: null, vx, vy: -170, lock: .35 }); },
     step(J, dt) {
@@ -152,7 +152,7 @@ const PROVAS = [
   {
     id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra. Não caia!', last: true, maps: [ARENA_ANDARES],
     init(J) { J.weak = new Map(); },
-    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '#' && !J.weak.has(k)) { J.weak.set(k, .75); if (Math.random() < .3) sfx('crack'); } },
+    landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '#' && !J.weak.has(k)) { J.weak.set(k, .9); if (Math.random() < .3) sfx('crack'); } },
     step(J, dt) {
       if (J.t > 14 && Math.random() < dt * (J.t - 12) * .5) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '#' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }
       for (const [k, t] of J.weak) {
@@ -165,20 +165,20 @@ const PROVAS = [
     bot(J, p) { if (!p.goal || p.goalT < clock || Math.abs(p.goal.x - p.x) < 8) { const d = Math.random() < .8 ? p.fx : -p.fx; p.goal = perto({ x: (p.x + d * 70 + 384) % 384, y: p.y }, J.spots); p.goalT = clock + .8; } J.goTo(p, p.goal.x, p.goal.y); if (!p.ix) p.ix = p.fx; if (p.grounded && J.at(p.x + p.ix * 12, p.y + 8) === '.') J.press(p); J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .05); },
   },
   {
-    id: 'moedas', name: 'CAÇA AO TROCO', tip: 'Pegue mais moedas em 30 segundos!', respawn: .9, maps: ARENAS, clock: true,
+    id: 'moedas', long: true, name: 'CAÇA AO TROCO', tip: 'Pegue mais moedas em 40 segundos!', respawn: .9, maps: ARENAS, clock: true,
     init(J) { J.coins = []; for (let i = 0; i < 5; i++) this.add(J); },
     add(J) { let s, n = 0; do s = J.spots[Math.random() * J.spots.length | 0]; while (n++ < 20 && J.coins.some((c) => Math.hypot(c.x - s.x, c.y - s.y) < 40)); J.coins.push({ x: s.x, y: s.y - (Math.random() < .4 ? 26 : 2), v: Math.random() < .15 ? 3 : 1 }); },
     step(J) {
-      relogio(30 - J.t);
+      relogio(40 - J.t);
       J.coins = J.coins.filter((c) => {
         const p = vivos().find((q) => Math.abs(q.x - c.x) < 11 && Math.abs(q.y - c.y) < 12);
         if (!p) return true;
         p.pts += c.v; p.note = String(p.pts); sfx('coin'); puff(c.x, c.y, 5, '#ffd23f'); return false;
       });
       while (J.coins.length < 6) this.add(J);
-      if (J.t < 30) return;
+      if (J.t < 40) return;
       const s = players.slice().sort((a, b) => b.pts - a.pts);
-      if (s[0].pts > s[1].pts || J.t > 50) J.finish(s[0]); else say('Empate! A próxima moeda decide');
+      if (s[0].pts > s[1].pts || J.t > 60) J.finish(s[0]); else say('Empate! A próxima moeda decide');
     },
     pushed(J, by, to) { if (to.pts > 0) { to.pts--; by.pts++; to.note = String(to.pts); by.note = String(by.pts); sfx('coin'); say(`${by.name} roubou uma moeda de ${to.name}!`); } },
     over(J) { for (const c of J.coins) { const y = c.y + Math.round(Math.sin(clock * 5 + c.x)); if (c.v > 1) { g.drawImage(J.coin, c.x - 6, y - 6, 12, 12); } else J.img(J.coin, c.x, y); } },
@@ -186,7 +186,7 @@ const PROVAS = [
     speed(J, p) { return p.bot ? .88 : 1; },
   },
   {
-    id: 'pisao', name: 'SÓ NO PISÃO', tip: 'Pule na cabeça dos outros! Cada um tem 3 vidas', last: true, lives: 3, floodAt: 32, maps: ARENAS,
+    id: 'pisao', name: 'GUERRA DE PISÃO', tip: 'Pule na cabeça dos outros! Cada um tem 3 vidas', last: true, lives: 3, floodAt: 42, maps: ARENAS,
     stomped(J, up, down) { J.kill(down, 'foi pisoteado', up); },
     bot(J, p) {
       const foe = perto(p, vivos().filter((q) => q !== p)); if (!foe) return;
@@ -202,9 +202,9 @@ const PROVAS = [
     init(J) { J.wires = []; this.next = .8; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {
-        this.next = Math.max(.42, 1.5 - J.t * .03) * (.8 + Math.random() * .4);
+        this.next = Math.max(.5, 1.8 - J.t * .028) * (.8 + Math.random() * .4);
         const d = Math.random() < .5 ? 1 : -1, floor = Math.random() < .68 ? 192 : [96, 144][Math.random() * 2 | 0], h = Math.random() < Math.min(.4, J.t * .012) ? 34 : 18;
-        J.wires.push({ x: d > 0 ? -4 : 388, d, floor, h, v: 85 + Math.min(110, J.t * 3.2), wait: .7 });
+        J.wires.push({ x: d > 0 ? -4 : 388, d, floor, h, v: 75 + Math.min(100, J.t * 2.4), wait: .7 });
       }
       J.wires = J.wires.filter((w) => {
         if ((w.wait -= dt) > 0) return true;
