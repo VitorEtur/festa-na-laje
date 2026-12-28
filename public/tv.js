@@ -44,9 +44,10 @@ function onMessage(m) {
     try { sessionStorage.setItem('sala', JSON.stringify(room)); } catch {}
     $('offline').hidden = true;
     const local = /^(localhost|127\.|\[::1\])/.test(location.host);
-    const base = local && m.lan ? `http://${m.lan}:${m.port}` : location.origin;
+    const base = m.base || (local && m.lan ? `http://${m.lan}:${m.port}` : location.origin);
     if (m.link) { $('how').textContent = 'Entre com a mesma conta do Claude'; drawQr(m.link); return; }
     $('url').textContent = base.replace(/^https?:\/\//, '') + '/j';
+    if ($('url').textContent.length > 28) $('how').firstElementChild.style.fontSize = 'calc(6 * var(--u))';
     $('code').textContent = m.code;
     drawQr(`${base}/j?s=${m.code}`);
     setTimeout(() => { if (phase === 'lobby') dropOffline(); }, 500);

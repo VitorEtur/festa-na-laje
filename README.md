@@ -23,3 +23,8 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 ## Versão de teste online
 `teste-online/` monta o mesmo jogo em uma página só, que roda no claude.ai sem servidor:
 `node teste-online/montar.js <pasta-de-saida> <link-da-pagina>`. O `sala.js` faz o papel do `server.js`.
+
+## Site (sem PC ligado)
+`docs/` é o que o GitHub Pages publica: https://vitoretur.github.io/festa-na-laje
+TV e celulares se conectam direto por WebRTC; o serviço gratuito do PeerJS só apresenta um ao outro.
+Depois de mexer em `public/`, rode `npm run site` e envie o `docs/` atualizado.

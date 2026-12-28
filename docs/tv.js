@@ -1,0 +1,450 @@
+'use strict';
+// Página da TV: sala de espera + jogo "Treta na Laje".
+const $ = (id) => document.getElementById(id);
+
+// ---------- ajustes do jogo (mexa aqui para mudar a sensação) ----------
+const TUNE = {
+  speed: 74, grip: 9,            // velocidade andando / quão rápido obedece
+  dashSpeed: 235, dashTime: 0.15, dashCooldown: 0.75,
+  push: 225, stunTime: 0.34, stunGrip: 1.9,
+  radius: 10, winsNeeded: 3,
+  crumbleStart: 5, crumbleSlow: 0.36, crumbleFast: 0.16, warnTime: 1.1,
+};
+const MAX = 8, T = 24, COLS = 14, ROWS = 8, OX = 72, OY = 42;
+const BOT_NAMES = ['Robson', 'Bitoca', 'Pixela', 'Chipão', 'Megão', 'Lagada', 'Bugado', 'Turbina'];
+
+// ---------- estado ----------
+let phase = 'lobby', phaseT = 0, clock = 0; // lobby | count | play | end | champ
+let players = [], tiles = [], fallOrder = [], nextFall = 0, shake = 0, parts = [], result = null;
+
+// ---------- rede ----------
+let ws, room = null;
+try { room = JSON.parse(sessionStorage.getItem('sala')); } catch {}
+const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const toPhone = (p, m) => { if (!p.bot) tell({ t: 'to', id: p.id, m }); };
+
+function connect() {
+  ws = new (window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onopen = () => {
+    // Quem ainda estiver na sala é anunciado de novo pelo servidor.
+    for (const p of players) if (!p.bot) { p.online = false; p.ix = p.iy = 0; }
+    tell({ t: 'host', code: room && room.code, key: room && room.key });
+  };
+  ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+  ws.onclose = (e) => {
+    $('offline').hidden = false;
+    if (e.code === 4000) { $('offline').textContent = 'Essa sala foi aberta em outra tela.'; return; }
+    setTimeout(connect, 1500);
+  };
+}
+
+function onMessage(m) {
+  if (m.t === 'room') {
+    room = { code: m.code, key: m.key };
+    try { sessionStorage.setItem('sala', JSON.stringify(room)); } catch {}
+    $('offline').hidden = true;
+    const local = /^(localhost|127\.|\[::1\])/.test(location.host);
+    const base = m.base || (local && m.lan ? `http://${m.lan}:${m.port}` : location.origin);
+    if (m.link) { $('how').textContent = 'Entre com a mesma conta do Claude'; drawQr(m.link); return; }
+    $('url').textContent = base.replace(/^https?:\/\//, '') + '/j';
+    if ($('url').textContent.length > 28) $('how').firstElementChild.style.fontSize = 'calc(6 * var(--u))';
+    $('code').textContent = m.code;
+    drawQr(`${base}/j?s=${m.code}`);
+    setTimeout(() => { if (phase === 'lobby') dropOffline(); }, 500);
+    return;
+  }
+  if (m.t === 'join') return playerJoin(m);
+  const p = players.find((q) => q.id === m.id);
+  if (!p) return;
+  if (m.t === 'leave') { p.online = false; p.ix = p.iy = 0; if (phase === 'lobby') dropOffline(); }
+  else if (m.t === 'in') {
+    let x = Number(m.x) || 0, y = Number(m.y) || 0;
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    p.ix = x; p.iy = y;
+  }
+  else if (m.t === 'btn') { if (phase === 'play' && p.alive) p.wantDash = 0.12; }
+  else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
+  else if (m.t === 'cmd' && p === leader()) command(m.c);
+}
+
+const leader = () => players.find((p) => !p.bot && p.online);
+
+function freeSlot() {
+  for (let i = 0; i < MAX; i++) if (!players.some((p) => p.skin === i)) return i;
+  return -1;
+}
+function newPlayer(id, name, bot) {
+  const skin = freeSlot();
+  if (skin < 0) return null;
+  const p = { id, name, bot, skin, online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
+    fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0 };
+  players.push(p);
+  return p;
+}
+function playerJoin(m) {
+  let p = players.find((q) => q.id === m.id);
+  if (p) { p.online = true; p.name = m.name; }
+  else {
+    if (players.length >= MAX) {
+      const b = players.find((q) => q.bot && !(q.alive && phase !== 'lobby')) || players.find((q) => q.bot) || players.find((q) => !q.online);
+      if (b) players.splice(players.indexOf(b), 1);
+    }
+    p = newPlayer(m.id, m.name, false);
+    if (!p) return;
+    sfx('join');
+  }
+  refresh();
+}
+function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
+
+function command(c) {
+  if (phase !== 'lobby') return;
+  if (c === 'bot+' && players.length < MAX) {
+    newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((p) => p.name === n)), true);
+  } else if (c === 'bot-') {
+    const i = players.map((p) => p.bot).lastIndexOf(true);
+    if (i >= 0) players.splice(i, 1);
+  } else if (c === 'start' && players.length >= 2) {
+    for (const p of players) p.score = 0;
+    startRound();
+    return;
+  }
+  refresh();
+}
+
+// Atualiza placar, sala de espera e tela de cada celular.
+function refresh() {
+  const boss = leader();
+  $('lobby').hidden = phase !== 'lobby';
+  $('score').hidden = phase === 'lobby';
+  const ul = $('players'); ul.textContent = '';
+  const sc = $('score'); sc.textContent = '';
+  for (const p of players) {
+    const li = document.createElement('li');
+    li.append(cloneSprite(p.skin), p.name);
+    li.style.color = COLORS[p.skin].c;
+    ul.append(li);
+    const d = document.createElement('div');
+    d.append(cloneSprite(p.skin), String(p.score));
+    d.className = p.alive || phase === 'champ' ? '' : 'out';
+    sc.append(d);
+    toPhone(p, { t: 'state', phase, skin: p.skin, name: p.name, alive: p.alive, score: p.score,
+      leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length });
+  }
+  $('hint').textContent = !boss ? 'Esperando a galera entrar...'
+    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${boss.name}, aperta COMEÇAR no celular`;
+}
+
+function drawQr(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), cv = $('qr'), s = 6, pad = 3;
+  cv.width = cv.height = (n + pad * 2) * s;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#1d1430';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + pad) * s, (y + pad) * s, s, s);
+}
+
+// ---------- rodada ----------
+function buildArena() {
+  tiles = []; fallOrder = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = { c, r, s: 0, t: 0, y: 0 }; // s: 0 firme, 1 avisando, 2 caindo, 3 já era
+    t.key = Math.max(Math.abs(c - 6.5) / 6.5, Math.abs(r - 3.5) / 3.5) * 10 + Math.random() * 2;
+    tiles.push(t); fallOrder.push(t);
+  }
+  fallOrder.sort((a, b) => a.key - b.key); // pop() tira de fora para dentro
+}
+const tileAt = (x, y) => {
+  const c = Math.floor((x - OX) / T), r = Math.floor((y - OY) / T);
+  return c < 0 || r < 0 || c >= COLS || r >= ROWS ? null : tiles[r * COLS + c];
+};
+const solid = (x, y) => { const t = tileAt(x, y); return !!t && t.s < 2; };
+
+function startRound() {
+  players = players.filter((p) => p.bot || p.online);
+  if (players.length < 2 || !leader()) return toLobby();
+  buildArena(); parts = []; result = null; nextFall = TUNE.crumbleStart;
+  const spin = Math.random() * 6.28;
+  players.forEach((p, i) => {
+    const a = spin + (i / players.length) * 6.28;
+    Object.assign(p, { alive: true, x: OX + COLS * T / 2 + Math.cos(a) * 105, y: OY + ROWS * T / 2 + Math.sin(a) * 62,
+      vx: 0, vy: 0, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, fx: -Math.cos(a), fy: -Math.sin(a) });
+  });
+  $('feed').textContent = '';
+  setPhase('count');
+}
+function setPhase(ph) { phase = ph; phaseT = 0; lastBig = null; refresh(); }
+function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; setPhase('lobby'); }
+
+function endRound(winner) {
+  if (winner) winner.score++;
+  const champ = winner && winner.score >= TUNE.winsNeeded;
+  result = winner;
+  setPhase(champ ? 'champ' : 'end');
+  sfx(champ ? 'champ' : 'win');
+  if (winner) toPhone(winner, { t: 'buzz', ms: champ ? [120, 60, 120, 60, 300] : [80, 40, 160] });
+}
+
+function step(dt) {
+  clock += dt; phaseT += dt;
+  shake = Math.max(0, shake - dt * 14);
+  if (phase === 'lobby') return;
+  if (phase === 'count' && phaseT > 2.7) { setPhase('play'); sfx('go'); }
+  if (phase === 'end' && phaseT > 2.8) return startRound();
+  if (phase === 'champ') {
+    if (Math.random() < 0.4) confetti();
+    if (phaseT > 7) return toLobby();
+  }
+  if (phase === 'play') crumble(dt);
+  for (const t of tiles) {
+    if (t.s === 1 && (t.t -= dt) <= 0) { t.s = 2; t.t = 0; }
+    else if (t.s === 2) { t.t += dt; t.y = 260 * t.t * t.t; if (t.t > 0.75) t.s = 3; }
+  }
+  for (const p of players) movePlayer(p, dt);
+  if (phase !== 'count') collide();
+  if (phase === 'play') checkFalls();
+  for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * dt; q.life -= dt; }
+  parts = parts.filter((q) => q.life > 0);
+}
+
+function crumble() {
+  if (phaseT < nextFall || !fallOrder.length) return;
+  const t = fallOrder.pop();
+  t.s = 1; t.t = TUNE.warnTime;
+  const left = fallOrder.length / (COLS * ROWS);
+  nextFall = phaseT + (fallOrder.length < 6 ? 0.9 : TUNE.crumbleFast + (TUNE.crumbleSlow - TUNE.crumbleFast) * left);
+  sfx('crack');
+}
+
+function movePlayer(p, dt) {
+  if (p.fall) { p.fall += dt; p.x += p.vx * dt * 0.5; p.y += p.vy * dt * 0.5; return; }
+  if (!p.alive) return;
+  if (p.bot) botThink(p, dt);
+  p.cool -= dt; p.stun -= dt; p.dash -= dt; p.hitT -= dt; p.wantDash -= dt;
+  const l = Math.hypot(p.ix, p.iy);
+  if (l > 0.2) { p.fx = p.ix / l; p.fy = p.iy / l; }
+  if (phase === 'count') return;
+  if (p.wantDash > 0 && p.cool <= 0 && p.stun <= 0) {
+    p.dash = TUNE.dashTime; p.cool = TUNE.dashCooldown; p.wantDash = 0;
+    p.vx = p.fx * TUNE.dashSpeed; p.vy = p.fy * TUNE.dashSpeed;
+    puff(p.x, p.y + 4, 5, '#fff3df'); sfx('dash');
+  }
+  if (p.dash <= 0) {
+    const k = Math.min(1, (p.stun > 0 ? TUNE.stunGrip : TUNE.grip) * dt);
+    p.vx += (p.ix * TUNE.speed - p.vx) * k; p.vy += (p.iy * TUNE.speed - p.vy) * k;
+  }
+  p.x += p.vx * dt; p.y += p.vy * dt;
+}
+
+function collide() {
+  const live = players.filter((p) => p.alive && !p.fall), R = TUNE.radius * 2;
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const a = live[i], b = live[j];
+    let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d >= R) continue;
+    if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+    const nx = dx / d, ny = dy / d, o = Math.max(0, R - d) / 2;
+    a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+    const ad = a.dash > 0, bd = b.dash > 0;
+    if (ad || bd) { if (ad) shove(a, b, nx, ny); if (bd) shove(b, a, -nx, -ny); if (!ad) b.vx *= .2, b.vy *= .2; if (!bd) a.vx *= .2, a.vy *= .2; a.dash = b.dash = 0; }
+  }
+}
+function shove(by, to, nx, ny) {
+  to.vx = nx * TUNE.push; to.vy = ny * TUNE.push;
+  to.stun = TUNE.stunTime; to.hitBy = by; to.hitT = 2.2;
+  shake = 3; puff(to.x - nx * 6, to.y - ny * 6, 9, '#ffd23f'); sfx('hit');
+  toPhone(to, { t: 'buzz', ms: 90 }); toPhone(by, { t: 'buzz', ms: 30 });
+}
+
+function checkFalls() {
+  let fell = false;
+  for (const p of players) {
+    if (!p.alive || solid(p.x, p.y + 3)) continue;
+    p.alive = false; p.fall = 0.001; fell = true; sfx('fall');
+    toPhone(p, { t: 'buzz', ms: [60, 40, 220] });
+    const by = p.hitT > 0 ? p.hitBy : null;
+    $('feed').textContent = by ? `${by.name} derrubou ${p.name}` : `${p.name} caiu da laje`;
+  }
+  const live = players.filter((p) => p.alive);
+  if (live.length <= 1) endRound(live[0] || null);
+  else if (fell) refresh();
+}
+
+function botThink(p, dt) {
+  if ((p.think -= dt) > 0) return;
+  p.think = 0.09 + Math.random() * 0.12;
+  // Alvo de segurança: centro dos blocos que ainda estão firmes.
+  let sx = 0, sy = 0, n = 0;
+  for (const t of tiles) if (t.s === 0) { sx += OX + (t.c + .5) * T; sy += OY + (t.r + .5) * T; n++; }
+  if (n) { sx /= n; sy /= n; } else { sx = p.x; sy = p.y; }
+  let foe = null, best = 1e9;
+  for (const q of players) if (q !== p && q.alive) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < best) { best = d; foe = q; } }
+  const ax = p.x + p.vx * .25 + p.ix * 12, ay = p.y + p.vy * .25 + p.iy * 12;
+  const here = tileAt(p.x, p.y + 3), risky = !solid(ax, ay) || !here || here.s > 0;
+  let gx = risky || !foe ? sx : foe.x, gy = risky || !foe ? sy : foe.y;
+  const d = Math.hypot(gx - p.x, gy - p.y) || 1, wob = (Math.random() - .5) * .7;
+  const nx = (gx - p.x) / d, ny = (gy - p.y) / d, sp = risky ? 1 : .8;
+  p.ix = (nx - ny * wob) * sp; p.iy = (ny + nx * wob) * sp;
+  if (!risky && foe && best < 46 && Math.random() < .35 && solid(p.x + nx * 40, p.y + ny * 40)) p.wantDash = .1;
+}
+
+// ---------- efeitos ----------
+function puff(x, y, n, color) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 20 + Math.random() * 60; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 0, life: .2 + Math.random() * .25, color }); }
+}
+function confetti() {
+  parts.push({ x: Math.random() * 480, y: -4, vx: (Math.random() - .5) * 30, vy: 50 + Math.random() * 40, g: 20, life: 3, color: COLORS[Math.floor(Math.random() * 8)].c });
+}
+
+let audio = null;
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} };
+addEventListener('keydown', wake); addEventListener('pointerdown', wake); wake();
+function tone(f0, f1, len, type, vol, at) {
+  const t = audio.currentTime + (at || 0), o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+function sfx(n) {
+  if (!audio || audio.state !== 'running') return;
+  if (n === 'join') { tone(520, 520, .07, 'square', .06); tone(780, 780, .1, 'square', .06, .07); }
+  if (n === 'tick') tone(440, 440, .09, 'square', .07);
+  if (n === 'go') tone(880, 880, .3, 'square', .07);
+  if (n === 'dash') tone(300, 720, .1, 'triangle', .1);
+  if (n === 'hit') { tone(220, 60, .16, 'square', .13); tone(900, 200, .06, 'sawtooth', .06); }
+  if (n === 'crack') tone(130, 70, .06, 'square', .035);
+  if (n === 'fall') tone(700, 90, .55, 'square', .06);
+  if (n === 'win') [523, 659, 784].forEach((f, i) => tone(f, f, .13, 'square', .07, i * .11));
+  if (n === 'champ') [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, .16, 'square', .07, i * .13));
+}
+
+// ---------- desenho ----------
+const cv = $('game'), g = cv.getContext('2d', { alpha: false });
+g.imageSmoothingEnabled = false;
+const sprites = COLORS.map((_, i) => [makeSprite(i, false), makeSprite(i, true)]);
+const cloneSprite = (i) => makeSprite(i, false);
+
+// Bairro visto de cima, no fim da tarde.
+const sky = document.createElement('canvas'); sky.width = 480; sky.height = 270;
+(() => {
+  const s = sky.getContext('2d'), roofs = ['#4a2f5e', '#553565', '#3f2a57', '#5f3a62', '#47305a'];
+  s.fillStyle = '#2a1c42'; s.fillRect(0, 0, 480, 270);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = -6; y < 270; y += 34) for (let x = -10 - rnd() * 20; x < 480;) {
+    const w = 26 + Math.floor(rnd() * 26), h = 24 + Math.floor(rnd() * 6);
+    x = Math.floor(x);
+    s.fillStyle = '#22163a'; s.fillRect(x + 2, y + 3, w, h);
+    s.fillStyle = roofs[Math.floor(rnd() * 5)]; s.fillRect(x, y, w, h);
+    s.fillStyle = 'rgba(255,255,255,.05)'; s.fillRect(x, y, w, 2);
+    const k = rnd();
+    if (k < .3) { s.fillStyle = '#35568c'; s.fillRect(x + 6, y + 7, 9, 9); s.fillStyle = '#4b74ad'; s.fillRect(x + 7, y + 8, 5, 4); }
+    else if (k < .55) { s.fillStyle = '#d99a4e'; s.fillRect(x + w - 10, y + h - 9, 4, 4); }
+    else if (k < .75) { s.fillStyle = 'rgba(0,0,0,.14)'; for (let i = 4; i < h; i += 4) s.fillRect(x, y + i, w, 1); }
+    x += w + 4 + rnd() * 5;
+  }
+})();
+
+// Blocos: piso de caquinho.
+const tileArt = [0, 1, 2, 3].map((v) => {
+  const c = document.createElement('canvas'); c.width = T; c.height = T;
+  const s = c.getContext('2d'), reds = ['#b9533f', '#b04c3a', '#c05a44', '#a94737', '#c98a4c', '#8a3a35'];
+  s.fillStyle = '#cf7f5f'; s.fillRect(0, 0, T, T);
+  let seed = 91 + v * 577; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < T; y += 6) for (let x = 0; x < T; x += 6) {
+    const k = rnd(); s.fillStyle = reds[k > .93 ? 5 : k > .84 ? 4 : Math.floor(rnd() * 4)];
+    const cut = Math.floor(rnd() * 3);
+    s.fillRect(x, y + (cut === 1 ? 1 : 0), 5, cut === 1 ? 4 : 5);
+    if (cut === 2) { s.fillStyle = '#cf7f5f'; s.fillRect(x + 4, y, 1, 2); }
+  }
+  return c;
+});
+
+function draw() {
+  g.drawImage(sky, 0, 0);
+  if (phase !== 'lobby') {
+    g.save();
+    if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake));
+    const falling = players.filter((p) => p.fall && p.fall < .8);
+    falling.forEach(drawPlayer);
+    for (const t of tiles) {
+      if (t.s === 3) continue;
+      const x = OX + t.c * T, y = OY + t.r * T;
+      if (t.s === 2) {
+        const k = 1 - t.t / .75, w = Math.max(1, Math.round(T * k)), o = (T - w) >> 1;
+        g.globalAlpha = k; g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x + o, y + o + Math.round(t.y * .15), w, w); g.globalAlpha = 1;
+        continue;
+      }
+      g.fillStyle = '#6b2b2f'; g.fillRect(x, y + T, T, 6); // espessura; o bloco de baixo cobre
+    }
+    for (const t of tiles) {
+      if (t.s > 1) continue;
+      const j = t.s === 1 ? Math.round(Math.sin(clock * 50 + t.c)) : 0, x = OX + t.c * T + j, y = OY + t.r * T;
+      g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x, y);
+      if (t.s === 1 && Math.floor(t.t * 9) % 2) { g.fillStyle = 'rgba(255,243,223,.6)'; g.fillRect(x, y, T, T); }
+    }
+    players.filter((p) => p.alive).sort((a, b) => a.y - b.y).forEach(drawPlayer);
+    for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+    g.restore();
+  }
+  drawTags(); drawBig();
+}
+
+function drawPlayer(p) {
+  const im = sprites[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
+  if (p.fall) {
+    const k = Math.max(.1, 1 - p.fall / .8), w = Math.round(28 * k), h = Math.round(26 * k);
+    g.drawImage(im, x - (w >> 1), y - (h >> 1) + Math.round(p.fall * 20), w, h);
+    return;
+  }
+  g.fillStyle = 'rgba(29,20,48,.35)'; g.fillRect(x - 10, y + 8, 20, 4);
+  const moving = Math.hypot(p.vx, p.vy) > 15, hop = moving ? Math.abs(Math.round(Math.sin(clock * 16 + p.skin) * 2)) : 0;
+  // Setinha mostrando para onde o tranco vai.
+  if (p.cool <= 0) { g.fillStyle = COLORS[p.skin].c; g.fillRect(Math.round(x + p.fx * 19) - 2, Math.round(y + p.fy * 19) - 2, 4, 4); }
+  if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 14 - Math.round(p.fx * 11), y - 16 - Math.round(p.fy * 11), 28, 26); g.globalAlpha = 1; }
+  const sq = p.stun > 0 ? 2 : 0;
+  g.drawImage(im, x - 14 - sq, y - 16 - hop + sq, 28 + sq * 2, 26 - sq);
+}
+
+const tagEls = new Map();
+function drawTags() {
+  for (const [p, el] of tagEls) if (!players.includes(p)) { el.remove(); tagEls.delete(p); }
+  const u = cv.clientWidth / 480;
+  for (const p of players) {
+    let el = tagEls.get(p);
+    if (!el) { el = document.createElement('div'); el.append(document.createElement('span')); $('tags').append(el); tagEls.set(p, el); }
+    const show = p.alive && phase !== 'lobby';
+    if (el.hidden === show) el.hidden = !show;
+    if (!show) continue;
+    if (el.firstChild.textContent !== p.name) el.firstChild.textContent = p.name;
+    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - 28) * u).toFixed(1)}px)`;
+  }
+}
+
+let lastBig = null;
+function drawBig() {
+  let a = '', b = '';
+  if (phase === 'count') { a = String(Math.max(1, 3 - Math.floor(phaseT / .9))); b = 'Empurre todo mundo da laje!'; }
+  else if (phase === 'play' && phaseT < .7) a = 'VALENDO!';
+  else if (phase === 'end') { a = result ? result.name : 'EMPATE'; b = result ? 'levou a rodada' : 'todo mundo caiu junto'; }
+  else if (phase === 'champ') { a = result.name; b = 'MANDA NA LAJE!'; }
+  const key = a + '|' + b;
+  if (key === lastBig) return;
+  if (phase === 'count') sfx('tick');
+  lastBig = key;
+  const el = $('big'); el.textContent = a;
+  el.style.color = result && (phase === 'end' || phase === 'champ') ? COLORS[result.skin].c : '';
+  if (b) { const s = document.createElement('small'); s.textContent = b; s.style.color = '#fff3df'; el.append(s); }
+}
+
+// ---------- loop ----------
+const STEP = 1 / 60;
+let last = performance.now(), acc = 0;
+function frame(now) {
+  acc = Math.min(.1, acc + (now - last) / 1000); last = now;
+  while (acc >= STEP) { step(STEP); acc -= STEP; }
+  draw();
+  requestAnimationFrame(frame);
+}
+refresh(); connect(); requestAnimationFrame(frame);
