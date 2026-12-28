@@ -33,7 +33,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/sprites.js`: as fantasias e as cores dos bonecos
 - `public/regras.js`: a tela de regra de cada prova, com a animação e o PRONTO
 - `public/musica.js`: o funk em 8 bits, tocado na hora
-- `public/sprites.js`: os bonecos
+- `public/controle.js`: o controle do celular
 
 ## Versão de teste online
 `teste-online/` monta o mesmo jogo em uma página só, que roda no claude.ai sem servidor:
