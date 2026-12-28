@@ -29,6 +29,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
   - `rei-mapas.js`: mapas desenhados com letras, fáceis de mudar
   - `rei-provas.js`: as regras de cada prova
   - `rei.js`: pulo, tranco, colisão, robôs e desenho
+- `public/acordada.js`: impede a tela de descanso da TV (libera depois de 30 min sem nenhum celular)
 - `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
 - `public/sprites.js`: os bonecos
