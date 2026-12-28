@@ -61,3 +61,15 @@ header b { font-weight: 400; }
 select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0; border-radius: 0; background: #fff3df; color: #1d1430; }
 #lobby { overflow: auto; justify-content: safe center; touch-action: pan-y; }
 #music, #rounds { font-size: 11px; padding: 10px 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
+
+/* Celular deitado: os botões vão até a borda e o cabeçalho flutua por cima do direcional. */
+#menu { display: none; } #opts { display: flex; gap: 10px; }
+#ios { font-size: 9px; color: #b9aecb; max-width: 320px; }
+.full #pad, .full.turn #pad { padding: 0; }
+.full header { position: absolute; z-index: 2; left: env(safe-area-inset-left); top: env(safe-area-inset-top); padding: 8px; background: none; pointer-events: none; }
+.turn.full header { left: env(safe-area-inset-top); top: env(safe-area-inset-right); }
+.full #info { flex: none; } .full #who { display: none; }
+.full #menu { display: block; width: 44px; height: 40px; padding: 0; box-shadow: none; pointer-events: auto; background: linear-gradient(#fff3df 0 0) 50% 12px / 20px 3px no-repeat, linear-gradient(#fff3df 0 0) 50% 50% / 20px 3px no-repeat, linear-gradient(#fff3df 0 0) 50% 25px / 20px 3px no-repeat, #43395a; order: -1; }
+.full #opts { display: none; position: absolute; left: 8px; top: 54px; padding: 8px; background: #2a1c42; pointer-events: auto; }
+.full.open #opts { display: flex; }
+.full #opts button { padding: 14px; }

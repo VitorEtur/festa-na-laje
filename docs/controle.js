@@ -12,14 +12,29 @@ $('name').value = store.get('nome') || '';
 
 const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
+// Tela cheia: o Android esconde as barras e deita a tela. O iPhone só permite pela Tela de Início.
+function goFull() {
+  const el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer: coarse)').matches) el.requestFullscreen({ navigationUI: 'hide' }).then(lie, () => {});
+}
+let lying = false;
+function lie() {
+  const o = screen.orientation, want = !!document.fullscreenElement && document.body.classList.contains('side');
+  if (!o || !o.lock || want === lying) return;
+  lying = want;
+  if (want) o.lock('landscape').catch(() => {}); else o.unlock();
+}
+document.addEventListener('fullscreenchange', lie);
+$('ios').hidden = !/iPhone|iPod/.test(navigator.userAgent) || !!navigator.standalone;
+$('room').onfocus = () => $('room').select();
+
 $('enter').onsubmit = (e) => {
   e.preventDefault();
   $('err').textContent = '';
   wanted = { code: $('room').value.trim().toUpperCase(), name: $('name').value.trim() };
   store.set('nome', wanted.name);
   if (document.activeElement) document.activeElement.blur();
-  const full = document.documentElement.requestFullscreen;
-  if (full && matchMedia('(pointer: coarse)').matches) full.call(document.documentElement).catch(() => {});
+  goFull();
   connect();
 };
 
@@ -100,6 +115,7 @@ function render() {
 }
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
 
+$('skip').addEventListener('click', () => openMenu(false));
 $('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
 // Sair pede um segundo toque para ninguém encerrar a partida sem querer.
@@ -119,9 +135,16 @@ function layout() {
   turned = side && innerHeight > innerWidth;
   const c = document.body.classList;
   c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows);
+  c.toggle('full', playing && (side || innerWidth > innerHeight)); if (!playing) openMenu(false);
+  lie();
   $('mode').hidden = !playing; $('mode').textContent = arrows ? 'analógico' : 'setas';
 }
-$('mode').onclick = () => { store.set('controle', arrows ? 'analogico' : 'setas'); release(); layout(); };
+function openMenu(on) { document.body.classList.toggle('open', on); $('menu').setAttribute('aria-expanded', on); }
+$('menu').onclick = () => openMenu(!document.body.classList.contains('open'));
+$('play').addEventListener('pointerdown', () => openMenu(false));
+// Se a tela cheia caiu (gesto de voltar, troca de app), o próximo toque no controle traz de volta.
+$('play').addEventListener('pointerup', goFull);
+$('mode').onclick = () => { openMenu(false); store.set('controle', arrows ? 'analogico' : 'setas'); release(); layout(); };
 addEventListener('resize', layout);
 // Com a tela virada, o eixo do dedo também vira.
 const local = (dx, dy) => turned ? [dy, -dx] : [dx, dy];

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d1430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Festa na Laje">
 <title>Controle · Festa na Laje</title>
 <link rel="stylesheet" href="controle.css">
 </head>
@@ -16,9 +20,10 @@
   <p id="err" role="alert"></p>
 </form>
 <main id="pad" hidden>
-  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>sair</button></header>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>sair</button></div></header>
   <section id="lobby">
     <p id="wait"></p>
+    <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
     <div id="boss">
       <div id="games"></div>
       <div id="rei"><label>Prova <select id="prova"></select></label><button id="rounds" data-c="rounds"></button></div>
