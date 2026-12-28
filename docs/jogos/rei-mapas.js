@@ -183,6 +183,7 @@ function mapaSubida(linhas) {
   for (let r = 0; r < linhas; r++) {
     const row = Array(24).fill('.');
     if (r >= linhas - 2) row.fill('#');
+    else if (r === linhas - 5) for (let c = 0; c < 24; c++) row[c] = c % 6 > 0 && c % 6 < 5 ? '=' : '.'; // primeiro degrau igual para todos
     else if ((linhas - r) % 3 === 2) {
       const n = 2 + Math.floor(Math.random() * 2);
       for (let k = 0; k < n; k++) {

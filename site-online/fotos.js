@@ -21,13 +21,15 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
       rojao: (J) => J.bombs.map((q) => q.by), segura: (J) => (J.prize && J.prize.by ? [J.prize.by] : []),
       piso: (J) => J.crumbs.filter((c) => c.vy < 160 && c.vy > 40), moedas: (J) => J.coins.filter((c) => J.coins.some((d) => d !== c && Math.hypot(c.x - d.x, c.y - d.y) < 80)),
       pombo: (J) => J.voo.torres.filter((q) => q.x > 90 && q.x < 200).map((q) => ({ x: q.x + 12, y: q.y + q.alto / 2 - 18 })), jato: (J) => (J.teto > 40 ? vivos().filter((p) => p.jato).map((p) => ({ x: p.x, y: J.teto + 24 })) : []),
+      travessia: () => vivos().filter((p) => p.y > 60 && p.y < 150).map((p) => ({ x: p.x, y: 124 })),
+      treta: () => (tiles.some((t) => t.s === 2) ? vivos() : []),
       pisao: () => vivos().filter((p) => p.squash > .05), varal: (J) => J.wires.filter((w) => w.wait <= 0).map((w) => ({ x: w.x, y: w.floor - 40 })),
     };
     const c = document.createElement('canvas'), g2 = c.getContext('2d');
     PROVAS.forEach((m, n) => {
       let k = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
       Math.random = () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-      const w = m.id === 'fuga' ? 288 : LW, h = m.id === 'fuga' ? 162 : LH; c.width = w; c.height = h;
+      const w = m.id === 'fuga' || m.larga ? 288 : LW, h = m.id === 'fuga' || m.larga ? 162 : LH; c.width = w; c.height = h;
       for (let r = 0; r < 24; r++) {
         REI.only = m.id; REI.series = null; players = []; parts = []; leu = m.id;
         while (players.length < 5) newPlayer('b' + Math.random(), 'B', true);
@@ -43,7 +45,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
           } else {
             const f = (foco[m.id] ? foco[m.id](REI) : vivos())[0]; if (!f) continue;
             const cam = f.y > 216 ? REI.cam : 0;
-            x = Math.max(0, Math.min(384 - w, Math.round(f.x - w / 2))); y = Math.max(0, Math.min(216 - h, Math.round(f.y - cam - h * .55)));
+            x = Math.max(0, Math.min(REI.W - w, Math.round(f.x - w / 2))); y = Math.max(0, Math.min(REI.H - h, Math.round(f.y - cam - h * .55)));
             const dentro = vivos().filter((p) => p.x > x + 14 && p.x < x + w - 14 && p.y - REI.cam > y + 20 && p.y - REI.cam < y + h - 8);
             const juntos = dentro.filter((p) => dentro.some((q) => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < 22)).length;
             nota = dentro.length * 2 - juntos + (m.id === 'piso' ? REI.crumbs.filter((q) => q.x > x && q.x < x + w - 16 && q.y > y && q.y < y + h - 16).length * 1.5 : 0);

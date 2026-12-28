@@ -25,6 +25,15 @@ const pulo = (t, a, b, h) => { const k = entre(t, a, b); return 4 * h * k * (1 -
 const durante = (t, a, b) => t >= a && t < b;
 
 const REGRAS = {
+  travessia: { dura: 5.6, pula: 'salta', dicas: ['Atravesse 3 vezes: ida, volta e ida', 'Dá para pular as motos. Na água, só na tábua', 'TRANCO joga os outros na pista'], cena(t) {
+    const g = D.g, R = (q, y, h) => { g.fillStyle = q; g.fillRect(0, y, 160, h); }; R('#a89cae', 0, 16); RUA.agua(g, 0, 16, 160, 28, t); R('#4f8a4a', 44, 6); R('#4c4460', 50, 24); g.fillStyle = '#d8cfe0'; for (let x = 4; x < 160; x += 22) g.fillRect(x, 61, 11, 1); R('#a89cae', 74, 14); R('#e8dccb', 74, 2);
+    const t1 = 40 + (t * 14), t2 = 140 - t * 17; RUA.tabua(g, t2, 23, 52, 12); RUA.tabua(g, t1, 37, 52, 12);
+    // Espera o carro, pula a moto, pega as duas tábuas.
+    const x = t < 3 ? 80 : t < 3.6 ? 80 + (t - 3) * 14 : t < 4.2 ? 88.4 - (t - 3.6) * 17 : 78.2, y = t < 1.5 ? 84 : t < 1.9 ? vai(t, 1.5, 1.9, 84, 67) : t < 2.5 ? vai(t, 1.9, 2.4, 67, 49) : t < 3 ? vai(t, 2.8, 3, 49, 41) : t < 3.6 ? vai(t, 3.4, 3.6, 41, 27) : vai(t, 4.2, 4.5, 27, 12), h = pulo(t, 1.9, 2.4, 14);
+    const corre = durante(t, 1.5, 2.4) || durante(t, 2.8, 3) || durante(t, 3.4, 3.6) || durante(t, 4.2, 4.5), [f, c] = D.quem.eu, eu = [y, () => g.drawImage(makeSprite(f, c, false, h ? 1 : corre ? 1 + Math.floor(clock * 9) % 2 : 0, y < 84 && t < 4.6), Math.round(x) - 17, Math.round(y - h) - 25)];
+    const carro = [72, () => RUA.carro(g, 'carro', 0, -30 + t * 110, 72)], moto = [60, () => RUA.carro(g, 'moto', 0, 80 + (2.15 - t) * 125, 60, true)]; [eu, carro, moto].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
+    D.aperta('setas', corre); D.aperta('pulo', durante(t, 1.9, 2.2)); if (t > 4.6) D.texto('1/3', 104, 13, '#ffd23f');
+  } },
   chuva: { dura: 4.4, dicas: ['O aviso vermelho mostra onde vai cair', 'Depois de um tempo, a água sobe'], cena(t) {
     D.chao();
     const eu = vai(t, .5, 1.2, 46, 92); D.aperta('setas', durante(t, .5, 1.2));

@@ -8,12 +8,12 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
   font-family: Pixel, monospace; font-size: calc(8 * var(--u)); line-height: 1.6; color: #fff3df;
 }
 #game { position: absolute; width: 100%; height: 100%; image-rendering: pixelated; }
-#lobby { background: rgba(29,20,48,.6); }
 #tags, #lobby { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #tags div {
   position: absolute; left: 0; top: 0; font-size: calc(5 * var(--u)); white-space: nowrap;
   text-shadow: calc(.7 * var(--u)) calc(.7 * var(--u)) 0 #1d1430; will-change: transform;
 }
+#tags .sala { font-size: calc(6 * var(--u)); text-shadow: calc(.8 * var(--u)) calc(.8 * var(--u)) 0 #1d1430, calc(-.8 * var(--u)) 0 #1d1430, 0 calc(-.8 * var(--u)) #1d1430; }
 #tags span { display: block; transform: translateX(-50%); }
 #score { position: absolute; top: calc(9 * var(--u)); left: 0; width: 100%; display: flex; justify-content: center; }
 #score div { display: flex; align-items: center; margin: 0 calc(5 * var(--u)); font-size: calc(7 * var(--u)); }
@@ -28,17 +28,15 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 }
 #big small { display: block; font-size: calc(8 * var(--u)); }
 
-#lobby h1 { position: absolute; left: calc(24 * var(--u)); top: calc(24 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.25; font-weight: 400; color: #ffd23f; text-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #b52b3a; }
+#lobby h1 { position: absolute; left: calc(18 * var(--u)); top: calc(10 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.25; font-weight: 400; color: #ffd23f; text-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #b52b3a; }
 #lobby h1 span { color: #fff3df; }
-#join { position: absolute; right: calc(24 * var(--u)); top: calc(20 * var(--u)); width: calc(124 * var(--u)); text-align: center; font-size: calc(7 * var(--u)); }
-#qr { display: block; width: 100%; image-rendering: pixelated; background: #fff; margin-bottom: calc(6 * var(--u)); }
-#how { position: absolute; left: calc(25 * var(--u)); top: calc(120 * var(--u)); font-size: calc(7 * var(--u)); line-height: 2.2; }
+#join { position: absolute; right: calc(14 * var(--u)); top: calc(10 * var(--u)); width: calc(116 * var(--u)); text-align: center; font-size: calc(7 * var(--u)); }
+#qr { display: block; width: 100%; image-rendering: pixelated; background: #fff; margin-bottom: calc(3 * var(--u)); }
+#join p, #how { --o: calc(.9 * var(--u)); text-shadow: var(--o) var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 calc(-1 * var(--o)) #1d1430; line-height: 1.4; }
+#how { position: absolute; left: calc(20 * var(--u)); top: calc(97 * var(--u)); font-size: calc(7 * var(--u)); }
 #how b { font-weight: 400; color: #ffd23f; }
 #code { font-size: calc(16 * var(--u)); }
-#players { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(180 * var(--u)); display: flex; list-style: none; }
-#players li { flex: 0 0 16.66%; text-align: center; font-size: calc(5 * var(--u)); white-space: nowrap; }
-#players canvas { display: block; width: calc(48 * var(--u)); margin: 0 auto calc(4 * var(--u)); image-rendering: pixelated; }
-#hint { position: absolute; bottom: calc(12 * var(--u)); width: 100%; text-align: center; font-size: calc(7 * var(--u)); }
+#hint { position: absolute; bottom: 0; width: 100%; padding: calc(2 * var(--u)) 0; background: rgba(29,20,48,.88); text-align: center; font-size: calc(7 * var(--u)); }
 #offline { position: absolute; left: 0; bottom: 0; width: 100%; padding: calc(4 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); background: #b52b3a; }
 [hidden] { display: none !important; }
 

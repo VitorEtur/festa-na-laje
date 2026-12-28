@@ -238,7 +238,7 @@ const FANTASIAS = [
       O('#e6ad35', 24, 16, 6, 6, 1); R('#c98716', 24, 20, 6, 1); [['#d8323c', 25], ['#4fe3dc', 27], ['#58d05a', 29]].forEach(([q, x]) => R(q, x - (x === 29 ? 1 : 0), 17, 1, 1)); R('#ff86c3', 26, 18, 1, 1); R(c, 27, 19, 2, 1);
     },
     nuca: ['#e6ad35', 7], costas({ R, c }) { R('#2f3f78', 16, 7, 2, 9); R('#a377cf', 11, 15, 12, 2); R('#e6ad35', 10, 17, 4, 2); R('#e6ad35', 20, 17, 4, 2); R(c, 14, 19, 6, 2); } },
-  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 13 provas', meta: 13, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
+  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 15 provas', meta: 15, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
     tras({ R, c, d, k }) { for (let i = 0; i < 9; i++) R(i % 4 === 3 ? d : c, 7 - (i >> 2) - (k ? 1 : 0), 16 + i - (k === 1 ? 1 : 0), 19, 1); },
     frente({ R, O, c, d }) {
       R('#ffffff', 10, 17, 14, 2); for (const x of [11, 14, 17, 20, 23]) R(INK, x, 18, 1, 1); R('#fff3a0', 10, 21, 14, 1); R(c, 16, 19, 3, 2);
@@ -246,6 +246,13 @@ const FANTASIAS = [
       R('#ffe27a', 9, 7, 16, 3); R('#c97716', 9, 9, 16, 1); for (const [x, y] of [[9, 4], [13, 4], [16, 2], [20, 4], [23, 4]]) { R('#ffe27a', x, y, 2, 9 - y); R('#fffbe0', x, y, 2, 1); } R(c, 16, 7, 2, 2); R('#4fe3dc', 12, 7, 1, 1); R('#4fe3dc', 21, 7, 1, 1);
     },
     nuca: ['#ffcf4a', 10], costas({ R, c, d }) { R('#ffffff', 10, 16, 14, 2); R(c, 9, 18, 16, 6); for (const x of [12, 16, 21]) R(d, x, 18, 1, 6); } },
+  { id: 'sapo', nome: 'Sapo', trava: { txt: 'Vença a Travessia', meta: 1, v: (s) => s.provas.travessia }, pele: '#5cc04a', roupa: '#5cc04a', perna: '#4aa53c', pe: '#ff9838',
+    frente({ R, O, c, d }) {
+      O('#5cc04a', 9, 8, 16, 9, 2); for (const x of [10, 19]) { O('#5cc04a', x - 1, 4, 7, 7, 2); O('#ffffff', x, 5, 5, 5, 1); R(INK, x + 2, 6, 2, 3); }
+      R('#8fe070', 12, 11, 4, 1); R('#2f7f3a', 12, 13, 12, 1); R('#2f7f3a', 11, 12, 1, 1); R('#ff86a8', 11, 14, 2, 1); R('#ff86a8', 22, 14, 2, 1);
+      R('#e4f5b0', 13, 17, 9, 5); R(c, 10, 16, 14, 2); R(d, 13, 18, 3, 3);
+    },
+    nuca: ['#5cc04a', 8], costas({ R, O, c }) { for (const x of [10, 19]) O('#5cc04a', x - 1, 4, 7, 6, 2); for (const [x, y] of [[12, 11], [19, 10], [16, 14]]) R('#3f9a38', x, y, 3, 2); R(c, 10, 16, 14, 2); } },
 ];
 
 const CONTORNO = .38; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)

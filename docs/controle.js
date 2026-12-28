@@ -113,6 +113,7 @@ function render() {
   if (state.info && !lobby) $('info').textContent = state.info;
   document.body.classList.toggle('king', !!state.crown);
   $('dash').firstElementChild.textContent = state.crown ? 'CORRE PRA BASE!' : state.ammo ? `CHINELO x${state.ammo}` : 'TRANCO';
+  $('jump').firstElementChild.textContent = state.pulo || 'PULO';
   if (state.act && !lobby) $('dash').firstElementChild.textContent = state.act;
   layout();
   $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
@@ -210,11 +211,11 @@ $('quit').onclick = () => {
   b.textContent = sure ? 'certeza?' : 'sair'; b.className = sure ? 'sure' : '';
 };
 
-// ---------- setas ou analógico, em pé ou deitado ----------
+// ---------- analógico ou setas, em pé ou deitado ----------
 let turned = false, arrows = false;
 function layout() {
-  const playing = !!state && state.phase !== 'lobby' && !$('pad').hidden, side = playing && !!state.side, pref = store.get('controle');
-  arrows = pref ? pref === 'setas' : side;
+  const playing = !!state && state.phase !== 'lobby' && !$('pad').hidden, side = playing && !!state.side;
+  arrows = store.get('direcional') === 'setas'; // o padrão é o analógico; as setas ficam no menu
   turned = side && innerHeight > innerWidth;
   const c = document.body.classList;
   c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows);
@@ -228,7 +229,7 @@ $('play').addEventListener('pointerdown', () => openMenu(false));
 // Se a tela cheia caiu (gesto de voltar, troca de app), o próximo toque no controle traz de volta.
 $('play').addEventListener('pointerup', goFull);
 $('ok').addEventListener('click', goFull);
-$('mode').onclick = () => { openMenu(false); store.set('controle', arrows ? 'analogico' : 'setas'); release(); layout(); };
+$('mode').onclick = () => { openMenu(false); store.set('direcional', arrows ? 'analogico' : 'setas'); release(); layout(); };
 addEventListener('resize', layout);
 // Com a tela virada, o eixo do dedo também vira.
 const local = (dx, dy) => turned ? [dy, -dx] : [dx, dy];
@@ -265,17 +266,22 @@ stick.onpointerdown = (e) => {
   if (finger !== null) return;
   finger = e.pointerId; stick.setPointerCapture(finger);
   if (arrows) return arrowDir(e);
-  const r = stick.getBoundingClientRect(); cx = e.clientX; cy = e.clientY;
-  const [lx, ly] = local(cx - r.left - r.width / 2, cy - r.top - r.height / 2);
-  base.style.left = lx + stick.clientWidth / 2 + 'px'; base.style.top = ly + stick.clientHeight / 2 + 'px';
+  cx = e.clientX; cy = e.clientY; centro();
 };
+function centro() {
+  const r = stick.getBoundingClientRect(), [lx, ly] = local(cx - r.left - r.width / 2, cy - r.top - r.height / 2);
+  base.style.left = lx + stick.clientWidth / 2 + 'px'; base.style.top = ly + stick.clientHeight / 2 + 'px';
+}
 stick.onpointermove = (e) => {
   if (e.pointerId !== finger) return;
   if (arrows) return arrowDir(e);
   let [dx, dy] = local((e.clientX - cx) / REACH, (e.clientY - cy) / REACH);
   const l = Math.hypot(dx, dy);
   if (l < .16) return setDir(0, 0);
-  if (l > 1) { dx /= l; dy /= l; }
+  if (l > 1) { // o dedo passou da borda: o centro vai atrás, para virar de lado na hora
+    const k = 1 - 1 / l; cx += (e.clientX - cx) * k; cy += (e.clientY - cy) * k; centro();
+    dx /= l; dy /= l;
+  }
   setDir(dx, dy);
 };
 stick.onpointerup = stick.onpointercancel = (e) => { if (e.pointerId === finger) { finger = null; base.style.left = base.style.top = ''; setDir(0, 0); } };

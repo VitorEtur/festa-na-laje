@@ -50,8 +50,6 @@ function onMessage(m) {
     const local = /^(localhost|127\.|\[::1\])/.test(location.host);
     const base = m.base || (local && m.lan ? `http://${m.lan}:${m.port}` : location.origin);
     if (m.link) { $('how').textContent = 'Entre com a mesma conta do Claude'; drawQr(m.link); return; }
-    $('url').textContent = base.replace(/^https?:\/\//, '') + '/j';
-    if ($('url').textContent.length > 28) $('how').firstElementChild.style.fontSize = 'calc(6 * var(--u))';
     $('code').textContent = m.code;
     drawQr(`${base}/j?s=${m.code}`);
     setTimeout(() => { if (phase === 'lobby') dropOffline(); }, 500);
@@ -174,13 +172,8 @@ function refresh() {
   $('regra').hidden = phase !== 'ready';
   $('stage').classList.toggle('side', !!game.side && phase !== 'lobby');
   $('clock').hidden = phase === 'lobby' || !(game.timeLimit || (game.side && game.mode && game.mode.clock));
-  const ul = $('players'); ul.textContent = '';
   const sc = $('score'); sc.textContent = '';
   for (const p of players) {
-    const li = document.createElement('li');
-    li.append(corpo(p.fant, p.skin), p.name);
-    li.style.color = COLORS[p.skin].c;
-    ul.append(li);
     const d = document.createElement('div');
     d.append(rosto(p.fant, p.skin), game.hud ? game.hud(p) : String(p.score));
     d.className = p.alive || phase !== 'play' || (!game.side && game.goal) ? '' : 'out';
@@ -222,8 +215,8 @@ function startRound() {
   parts = []; result = null;
   for (const p of players) { resetBody(p); p.base = undefined; p.note = ''; }
   $('clock').textContent = '';
-  setCanvas(true);
   game.start();
+  setCanvas(true); // depois do start: a prova escolhe a largura da tela
   $('feed').textContent = '';
   // A regra só aparece quando a prova muda.
   const key = REGRA.atual().id;
@@ -256,7 +249,7 @@ function step(dt) {
   if (phase === 'play' && phaseT > 35) MUSICA.fast = true; // aperta o ritmo no fim
   clock += dt; phaseT += dt;
   shake = Math.max(0, shake - dt * 14);
-  if (phase === 'lobby') return;
+  if (phase === 'lobby') return LAJE.step(dt);
   if (phase === 'ready') { if (REGRA.step()) setPhase('count'); return; }
   if (phase === 'count' && phaseT > (game.countTime || 2.7)) { setPhase('play'); sfx('go'); }
   if (phase === 'end' && phaseT > (game.endTime || 2.8)) return startRound();
@@ -266,14 +259,17 @@ function step(dt) {
   }
   if (game.side) { game.step(dt); return stepParts(dt); }
   if (phase === 'play') game.before(dt);
-  for (const t of tiles) {
-    if (t.s === 1 && (t.t -= dt) <= 0) { t.s = 2; t.t = 0; }
-    else if (t.s === 2) { t.t += dt; t.y = 260 * t.t * t.t; if (t.t > 0.75) t.s = 3; }
-  }
+  stepTiles(dt);
   for (const p of players) movePlayer(p, dt);
   if (phase !== 'count') collide();
   if (phase === 'play') game.after(dt);
   stepParts(dt);
+}
+function stepTiles(dt) {
+  for (const t of tiles) {
+    if (t.s === 1 && (t.t -= dt) <= 0) { t.s = 2; t.t = 0; }
+    else if (t.s === 2) { t.t += dt; t.y = 260 * t.t * t.t; if (t.t > 0.75) t.s = 3; }
+  }
 }
 function stepParts(dt) {
   for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * dt; q.life -= dt; }
@@ -283,7 +279,7 @@ function stepParts(dt) {
 function movePlayer(p, dt) {
   if (p.fall) { p.fall += dt; p.x += p.vx * dt * 0.5; p.y += p.vy * dt * 0.5; return; }
   if (!p.alive) return;
-  if (p.bot && (p.think -= dt) <= 0) { p.think = 0.09 + Math.random() * 0.12; game.bot(p); }
+  if (p.bot && (p.think -= dt) <= 0) { p.think = 0.09 + Math.random() * 0.12; if (game.side) game.mode.bot(game, p); else game.bot(p); }
   p.cool -= dt; p.stun -= dt; p.dash -= dt; p.hitT -= dt; p.wantDash -= dt; p.safe -= dt;
   const l = Math.hypot(p.ix, p.iy);
   if (l > 0.2) { p.fx = p.ix / l; p.fy = p.iy / l; }
@@ -405,35 +401,37 @@ const tileArt = [0, 1, 2, 3].map((v) => {
 function draw() {
   if (phase === 'ready') REGRA.draw();
   if (game.side && phase !== 'lobby') { game.draw(); drawTags(); drawBig(); return; }
+  if (phase === 'lobby') { LAJE.draw(); drawTags(); drawBig(); return; }
+  pintaArena(); drawTags(); drawBig();
+}
+// Laje vista de cima, com quem estiver nela.
+function pintaArena() {
   g.drawImage(sky, 0, 0);
-  if (phase !== 'lobby') {
-    g.save();
-    if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake));
-    const falling = players.filter((p) => p.fall && p.fall < .8);
-    falling.forEach(drawPlayer);
-    for (const t of tiles) {
-      if (t.s === 3) continue;
-      const x = OX + t.c * T, y = OY + t.r * T;
-      if (t.s === 2) {
-        const k = 1 - t.t / .75, w = Math.max(1, Math.round(T * k)), o = (T - w) >> 1;
-        g.globalAlpha = k; g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x + o, y + o + Math.round(t.y * .15), w, w); g.globalAlpha = 1;
-        continue;
-      }
-      g.fillStyle = '#6b2b2f'; g.fillRect(x, y + T, T, 6); // espessura; o bloco de baixo cobre
+  g.save();
+  if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake));
+  const falling = players.filter((p) => p.fall && p.fall < .8);
+  falling.forEach(drawPlayer);
+  for (const t of tiles) {
+    if (t.s === 3) continue;
+    const x = OX + t.c * T, y = OY + t.r * T;
+    if (t.s === 2) {
+      const k = 1 - t.t / .75, w = Math.max(1, Math.round(T * k)), o = (T - w) >> 1;
+      g.globalAlpha = k; g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x + o, y + o + Math.round(t.y * .15), w, w); g.globalAlpha = 1;
+      continue;
     }
-    for (const t of tiles) {
-      if (t.s > 1) continue;
-      const j = t.s === 1 ? Math.round(Math.sin(clock * 50 + t.c)) : 0, x = OX + t.c * T + j, y = OY + t.r * T;
-      g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x, y);
-      if (t.s === 1 && Math.floor(t.t * 9) % 2) { g.fillStyle = 'rgba(255,243,223,.6)'; g.fillRect(x, y, T, T); }
-    }
-    if (game.drawUnder) game.drawUnder();
-    players.filter((p) => p.alive).sort((a, b) => a.y - b.y).forEach(drawPlayer);
-    if (game.drawOver) game.drawOver();
-    for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
-    g.restore();
+    g.fillStyle = '#6b2b2f'; g.fillRect(x, y + T, T, 6); // espessura; o bloco de baixo cobre
   }
-  drawTags(); drawBig();
+  for (const t of tiles) {
+    if (t.s > 1) continue;
+    const j = t.s === 1 ? Math.round(Math.sin(clock * 50 + t.c)) : 0, x = OX + t.c * T + j, y = OY + t.r * T;
+    g.drawImage(tileArt[(t.c * 3 + t.r * 5) % 4], x, y);
+    if (t.s === 1 && Math.floor(t.t * 9) % 2) { g.fillStyle = 'rgba(255,243,223,.6)'; g.fillRect(x, y, T, T); }
+  }
+  if (game.drawUnder) game.drawUnder();
+  players.filter((p) => p.alive).sort((a, b) => a.y - b.y).forEach(drawPlayer);
+  if (game.drawOver) game.drawOver();
+  for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+  g.restore();
 }
 
 function drawPlayer(p) {
@@ -460,11 +458,13 @@ function drawTags() {
   for (const p of players) {
     let el = tagEls.get(p);
     if (!el) { el = document.createElement('div'); el.append(document.createElement('span')); $('tags').append(el); tagEls.set(p, el); }
-    const show = p.alive && phase !== 'lobby' && !(game.side && phase === 'champ');
+    const sala = phase === 'lobby' && LAJE.nome(p), show = !!sala || (p.alive && phase !== 'lobby' && !(game.side && phase === 'champ'));
     if (el.hidden === show) el.hidden = !show;
     if (!show) continue;
-    const text = p.note ? `${p.name} ${p.note}` : p.name;
+    const cor = sala ? COLORS[p.skin].c : ''; if (el.dataset.cor !== cor) { el.dataset.cor = cor; el.style.color = cor; el.className = sala ? 'sala' : ''; }
+    const text = !sala && p.note ? `${p.name} ${p.note}` : p.name;
     if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
+    if (sala) { el.style.transform = `translate(${(sala[0] * u).toFixed(1)}px,${(sala[1] * u).toFixed(1)}px)`; continue; }
     el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up + (game.mode && game.mode.pinta ? p.sobe : 0))) * u).toFixed(1)}px)`;
   }
 }

@@ -55,3 +55,25 @@ const TRETA = {
     if (!risky && foe && best < 46 && Math.random() < .35 && solid(p.x + nx * 40, p.y + ny * 40)) p.wantDash = .1;
   },
 };
+
+// A mesma treta como prova do Rei da Laje: usa o movimento e o desenho dos jogos vistos de cima (tv.js), na tela larga.
+PROVAS.push({
+  id: 'treta', name: 'TRETA NA LAJE', tip: 'Empurre todo mundo da laje!', last: true, larga: true, topo: true, maps: [ARENA_RETA],
+  init() { TRETA.start(); for (const p of players) p.sobe = 18; },
+  passo(J, dt) {
+    const play = phase === 'play';
+    for (const p of players) if (p.jBuf > 0) { p.jBuf = 0; p.wantDash = .12; } // aqui o PULO também é tranco
+    if (play) TRETA.before();
+    stepTiles(dt);
+    for (const p of players) movePlayer(p, dt);
+    if (phase !== 'count') collide();
+    if (!play) return;
+    for (const p of vivos()) {
+      if (!p.online) J.kill(p, 'saiu de fininho');
+      else if (!solid(p.x, p.y + 3)) { J.kill(p, 'caiu da laje'); p.fall = .001; }
+    }
+    const resta = vivos(); if (resta.length <= 1) J.finish(resta[0] || null);
+  },
+  bot(J, p) { TRETA.bot(p); },
+  pinta() { pintaArena(); },
+});

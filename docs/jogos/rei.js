@@ -28,7 +28,7 @@ const REI = {
     }
     const m = this.mode = this.series.mode;
     this.series.round++; this.need = m.long ? 1 : this.rounds;
-    this.countTime = 2.7;
+    this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? list() : list[Math.floor(Math.random() * list.length)];
     const flip = Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
@@ -38,7 +38,7 @@ const REI = {
     this.flood = null; this.shoes = []; this.booms = []; this.crumbs = []; this.t = 0;
     this.theme = Math.floor(Math.random() * 4);
     this.moveSaws(0);
-    this.spots = m.climb ? this.standing(this.grid.length - 10) : this.standing();
+    this.spots = m.climb ? this.standing(this.grid.length - 3) : this.standing(); // na subida, todos largam do chão
     let from = null;
     this.grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === 'S') { from = { x: c * 16 + 8, y: r * 16 + 10 }; row[c] = '.'; } if (ch === 'F') { this.goal = { x: c * 16 + 8, y: r * 16 + 8 }; row[c] = '.'; } }));
     this.from = from;
@@ -344,7 +344,7 @@ const REI = {
   // ---------- celular e placar ----------
   ui(p) {
     const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : `coroa: ${p.score} de ${this.pieces}`;
-    return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO' };
+    return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : 'PULO' };
   },
   hud(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
   // Coroa de verdade, partida em 5 pedaços que se encaixam. n: quantos já tem; so: desenha só aquele pedaço.

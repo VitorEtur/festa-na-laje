@@ -12,21 +12,25 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
 | Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
+| Travessia | Em teste (nova) | Inspirada no Frogger: rodovia com moto, carro, Kombi e ônibus, e um córrego com tábuas. |
+| Treta na Laje | Em teste | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste | |
 | Guerra de Chinelo | Em teste | |
 | Corrida na Laje | Em teste | |
-| Enchente | Em teste | |
+| Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
 | Rojão Aceso | Em teste | |
 | Segura a Coroa | Em teste | |
 | Caça ao Troco | Em teste | |
 
 ## Personagens de conquistar
-Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 13 provas).
-Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso).
+Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 15 provas).
+Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia).
 
 Para ver todos liberados, só no PC e sem gravar: https://vitoretur.github.io/festa-na-laje/pc/?tudo
 
 ## Decisões que valem para o jogo todo
+- Controle: o analógico é o padrão; as setas ficam no menu do celular.
+- A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.
 - Ninguém pode nascer em vantagem.
