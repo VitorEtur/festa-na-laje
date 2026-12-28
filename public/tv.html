@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Festa na Laje</title>
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="480" height="270"></canvas>
+  <div id="tags"></div>
+  <div id="score"></div>
+  <div id="feed"></div>
+  <div id="big"></div>
+  <section id="lobby">
+    <h1>FESTA<br><span>NA LAJE</span></h1>
+    <div id="join">
+      <canvas id="qr"></canvas>
+      <p>Aponte a câmera<br>do celular</p>
+    </div>
+    <div id="how">
+      <p>ou abra <b id="url">...</b></p>
+      <p>sala <b id="code">----</b></p>
+    </div>
+    <ul id="players"></ul>
+    <p id="hint"></p>
+  </section>
+  <div id="offline" hidden>Sem conexão com o servidor. Tentando de novo...</div>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script src="sprites.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

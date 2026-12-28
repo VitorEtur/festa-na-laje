@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1430">
+<title>Controle · Festa na Laje</title>
+<link rel="stylesheet" href="controle.css">
+</head>
+<body>
+<form id="enter">
+  <h1>FESTA <span>NA LAJE</span></h1>
+  <label>Sala <input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" required></label>
+  <label>Seu nome <input id="name" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Até 10 letras" required></label>
+  <button>ENTRAR</button>
+  <p id="err" role="alert"></p>
+</form>
+<main id="pad" hidden>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span></header>
+  <section id="lobby">
+    <p id="wait"></p>
+    <div id="boss">
+      <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
+      <button id="start" data-c="start">COMEÇAR</button>
+    </div>
+  </section>
+  <section id="play">
+    <div id="stick"><div id="base"><i id="knob"></i></div></div>
+    <div id="dash"><span>TRANCO</span></div>
+  </section>
+</main>
+<script src="sprites.js"></script>
+<script src="controle.js"></script>
+</body>
+</html>
