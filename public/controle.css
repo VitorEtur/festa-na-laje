@@ -19,7 +19,7 @@ header canvas { width: 28px; image-rendering: pixelated; }
 header b { font-weight: 400; }
 #info { flex: 1; } #ms { font-size: 9px; color: #b9aecb; }
 #lobby { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 16px; text-align: center; }
-#quit { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
+#quit, #mode { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
 #quit.sure { background: #b52b3a; }
 #games { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 #games button { font-size: 12px; padding: 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
@@ -37,3 +37,23 @@ header b { font-weight: 400; }
 #dash.on { box-shadow: none; background: var(--d, #c98716); }
 .dead #play { opacity: .4; }
 .king #dash { background: #ffd23f; box-shadow: inset 0 -12px 0 #c98716; }
+
+/* Setas em cruz: as diagonais acendem duas de uma vez. */
+#cross { position: absolute; left: 50%; top: 50%; width: 186px; height: 186px; margin: -93px; pointer-events: none; }
+#cross i { position: absolute; width: 62px; height: 62px; background: #5d5170; box-shadow: inset 0 -5px 0 #43395a; }
+#cross i::after { content: ''; position: absolute; inset: 20px; background: #fff3df; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#cross [data-d=u] { left: 62px; top: 0; } #cross [data-d=d] { left: 62px; bottom: 0; } #cross [data-d=l] { left: 0; top: 62px; } #cross [data-d=r] { right: 0; top: 62px; }
+#cross [data-d=d]::after { transform: rotate(180deg); } #cross [data-d=l]::after { transform: rotate(-90deg); } #cross [data-d=r]::after { transform: rotate(90deg); }
+#cross i.on { background: var(--c, #ffd23f); box-shadow: none; }
+#cross::before { content: ''; position: absolute; left: 62px; top: 62px; width: 62px; height: 62px; background: #5d5170; }
+#cross, #jump { display: none; }
+.arrows #cross { display: block; } .arrows #base { display: none; }
+/* Jogos de plataforma: celular deitado, com ação e pulo. */
+.side #jump { display: grid; place-items: center; background: var(--c, #ffd23f); color: #1d1430; font-size: 20px; box-shadow: inset 0 -12px 0 var(--d, #c98716); }
+.side #jump.on { box-shadow: none; background: var(--d, #c98716); }
+.side #dash { background: #ffd23f; box-shadow: inset 0 -12px 0 #c98716; font-size: 13px; }
+.side #dash.on { background: #c98716; box-shadow: none; }
+.side #stick { flex: 1.5; } .side #dash { flex: .8; } .side #jump { flex: 1.1; }
+/* Segurando em pé (ou com o giro travado), a tela vira sozinha: é só deitar o aparelho. */
+.turn #pad { position: absolute; left: 100vw; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; padding: env(safe-area-inset-left) env(safe-area-inset-bottom) env(safe-area-inset-right) env(safe-area-inset-top); }
+#music { font-size: 11px; padding: 10px 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }

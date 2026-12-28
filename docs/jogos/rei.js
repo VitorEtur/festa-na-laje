@@ -1,0 +1,460 @@
+'use strict';
+// Rei da Laje: plataforma vista de lado. Cada rodada sorteia uma prova (rei-provas.js) e um mapa (rei-mapas.js).
+// Quem vence a prova ganha um pedaço da coroa; com 5 pedaços, é o rei.
+const REI = {
+  id: 'rei', name: 'Rei da Laje', side: true, tip: '', pieces: 5, countTime: 3.6,
+  W: 384, H: 216, S: 16,
+  // ---------- ajustes ----------
+  run: 108, ground: 14, air: 8, gravity: 900, fallMax: 320,
+  jump: 285, jump2: 250, bounce: 430, coyote: .09, buffer: .13,
+  dashSpeed: 265, dashTime: .13, dashCool: .8, shove: 230, stunTime: .3,
+  bag: [], last: null, only: null, // only: deixe o id de uma prova para jogar só ela
+
+  // ---------- começo da rodada ----------
+  start() {
+    if (players.every((p) => !p.score)) { if (!this.playing) this.bag = []; this.playing = true; }
+    if (!this.bag.length) {
+      this.bag = PROVAS.slice().sort(() => Math.random() - .5);
+      if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
+    }
+    const m = this.mode = this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop();
+    this.last = m; this.tip = m.tip;
+    const list = m.maps, map = typeof list === 'function' ? list() : list[Math.floor(Math.random() * list.length)];
+    const flip = Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
+    this.grid = map.linhas.map((l) => [...turn(l)]);
+    this.saws = (map.serras || []).map(([a, b, c, d, v]) => ({ x0: (flip ? 23 - a : a) * 16 + 8, y0: b * 16 + 8, x1: (flip ? 23 - c : c) * 16 + 8, y1: d * 16 + 8, v, k: 0 }));
+    this.wrap = !m.walls; this.cam = m.climb ? (this.grid.length - 14) * 16 : 0;
+    this.flood = null; this.shoes = []; this.booms = []; this.crumbs = []; this.t = 0;
+    this.theme = Math.floor(Math.random() * 4);
+    this.moveSaws(0);
+    this.spots = m.climb ? this.standing(this.grid.length - 10) : this.standing();
+    let from = null;
+    this.grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === 'S') { from = { x: c * 16 + 8, y: r * 16 + 10 }; row[c] = '.'; } if (ch === 'F') { this.goal = { x: c * 16 + 8, y: r * 16 + 8 }; row[c] = '.'; } }));
+    this.from = from;
+    const used = [];
+    for (const p of players) { this.body(p); const s = from || this.freeSpot(used); used.push(s); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.note = m.lives ? 'x' + p.lives : ''; }
+    if (m.init) m.init(this);
+  },
+  body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, goal: null, fy: 0 }); },
+  cell(c, r) {
+    if (this.wrap) c = (c + 24) % 24; else if (c < 0 || c > 23) return '#';
+    const row = this.grid[r]; return row ? row[c] : '.';
+  },
+  at(x, y) { return this.cell(Math.floor(x / 16), Math.floor(y / 16)); },
+  // Lugares onde dá para ficar em pé.
+  standing(r0 = 2, r1 = this.grid.length - 1) {
+    const out = [];
+    for (let r = Math.max(1, r0); r < r1; r++) for (let c = 0; c < 24; c++) {
+      if (!'#='.includes(this.cell(c, r + 1)) || this.cell(c, r) !== '.' || this.cell(c, r - 1) === '#') continue;
+      out.push({ x: c * 16 + 8, y: r * 16 + 10, c, r });
+    }
+    return out;
+  },
+  freeSpot(used = players.filter((p) => p.alive)) {
+    let best = null, score = -1;
+    for (let i = 0; i < 14; i++) {
+      const s = this.spots[Math.floor(Math.random() * this.spots.length)];
+      let d = 200;
+      for (const u of used) d = Math.min(d, Math.hypot(u.x - s.x, u.y - s.y));
+      if (this.saws.some((q) => Math.hypot(q.x - s.x, q.y - s.y) < 40)) d = 0;
+      if (d > score) { score = d; best = s; }
+    }
+    return best;
+  },
+
+  // ---------- cada passo ----------
+  step(dt) {
+    const play = phase === 'play', m = this.mode;
+    this.moveSaws(dt);
+    if (play) {
+      this.t += dt;
+      if (m.floodAt && this.t > m.floodAt) this.flood = (this.flood || this.H + 4) - 11 * dt;
+      if (m.step) m.step(this, dt);
+    }
+    if (phase === 'count') return;
+    for (const p of players) if (p.alive) this.move(p, dt);
+    this.contact();
+    this.stepShoes(dt, play);
+    for (const b of this.booms) b.t += dt;
+    this.booms = this.booms.filter((b) => b.t < .35);
+    for (const c of this.crumbs) { c.vy += 700 * dt; c.y += c.vy * dt; }
+    this.crumbs = this.crumbs.filter((c) => c.y < this.cam + this.H + 20);
+    if (!play) return;
+    for (const p of players) {
+      if (!p.alive) { if (p.online && p.back > 0 && (p.back -= dt) <= 0) this.comeBack(p); continue; }
+      if (!p.online) { this.kill(p, 'saiu de fininho'); continue; }
+      if (p.y > this.cam + this.H + 10) this.kill(p, 'caiu da laje');
+      else if (this.flood !== null && p.y > this.flood) this.kill(p, 'se afogou na enchente');
+      else if (p.safe <= 0 && this.saws.some((s) => Math.hypot(s.x - p.x, s.y - p.y) < 13)) this.kill(p, 'encontrou a maquita');
+    }
+    if (m.after) m.after(this, dt);
+    if (phase === 'play' && m.last) {
+      const live = players.filter((p) => p.alive || (p.back > 0 && p.online));
+      if (live.length <= 1) this.finish(live[0] || null);
+      else if (this.t > 90) this.finish(null);
+    }
+  },
+  finish(p) {
+    if (p) { p.score++; toPhone(p, { t: 'buzz', ms: [80, 40, 160] }); }
+    if (p && p.score >= this.pieces) { this.playing = false; return champion(p); }
+    result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
+  },
+  kill(p, how, by) {
+    if (!p.alive) return;
+    p.alive = false; p.back = this.mode.respawn || 0;
+    if (this.mode.lives) { p.lives--; p.back = p.lives > 0 ? 1 : 0; p.note = 'x' + p.lives; }
+    puff(p.x, p.y, 16, COLORS[p.skin].c); shake = 3; sfx('fall');
+    toPhone(p, { t: 'buzz', ms: [60, 40, 220] });
+    by = by || (p.hitT > 0 ? p.hitBy : null);
+    say(by && by !== p ? `${by.name} acabou com ${p.name}` : `${p.name} ${how}`);
+    if (this.mode.died) this.mode.died(this, p, by);
+    refresh();
+  },
+  comeBack(p) {
+    const s = this.mode.home ? this.mode.home(this, p) : this.freeSpot(); this.body(p);
+    p.x = s.x; p.y = s.y; p.safe = this.mode.lives ? 1.6 : 1; if (this.mode.id === 'chinelo') p.ammo = 2; puff(p.x, p.y, 8, COLORS[p.skin].c); refresh();
+  },
+  moveSaws(dt) {
+    for (const s of this.saws) {
+      s.k = (s.k + dt * s.v / Math.hypot(s.x1 - s.x0, s.y1 - s.y0)) % 2;
+      const k = s.k < 1 ? s.k : 2 - s.k;
+      s.x = s.x0 + (s.x1 - s.x0) * k; s.y = s.y0 + (s.y1 - s.y0) * k;
+    }
+  },
+
+  // ---------- corpo ----------
+  press(p) { p.jBuf = this.buffer; },
+  move(p, dt) {
+    if (p.bot && phase === 'play' && (p.think -= dt) <= 0) { p.think = .08 + Math.random() * .09; this.botMove(p); }
+    for (const k of ['cool', 'stun', 'dash', 'hitT', 'wantDash', 'safe', 'jBuf', 'coy', 'drop', 'lock', 'squash']) p[k] -= dt;
+    const dir = p.stun > 0 ? 0 : p.ix > .35 ? 1 : p.ix < -.35 ? -1 : 0;
+    if (dir) p.fx = dir;
+    if (p.wantDash > 0 && p.stun <= 0) {
+      if (this.mode.act && this.mode.act(this, p)) p.wantDash = 0;
+      else if (p.cool <= 0) {
+        p.wantDash = 0; p.safe = 0; p.dash = this.dashTime; p.cool = this.dashCool;
+        const up = p.iy < -.5 ? -1 : p.iy > .5 && !p.grounded ? 1 : 0, side = up && !dir ? 0 : p.fx, l = Math.hypot(up, side);
+        p.vx = side / l * this.dashSpeed; p.vy = up / l * this.dashSpeed * .85;
+        puff(p.x, p.y + 3, 4, '#fff3df'); sfx('dash');
+      }
+    }
+    if (p.dash <= 0) {
+      const top = this.run * (this.mode.speed ? this.mode.speed(this, p) : 1);
+      p.vx += (dir * top - p.vx) * Math.min(1, (p.stun > 0 ? 1.5 : p.grounded ? this.ground : this.air) * dt);
+      p.vy = Math.min(this.fallMax, p.vy + this.gravity * dt);
+      if (p.jBuf > 0 && p.stun <= 0) {
+        const below = this.at(p.x, p.y + 8);
+        if (p.iy > .5 && p.grounded && below === '=') { p.drop = .16; p.jBuf = 0; p.grounded = false; p.coy = 0; }
+        else if (p.coy > 0) this.leap(p, this.jump);
+        else if (p.left > 0) { p.left--; this.leap(p, this.jump2); puff(p.x, p.y + 6, 4, '#fff3df'); }
+      }
+      if (!p.hold && p.cut && p.vy < -90) { p.vy *= .5; p.cut = false; } // soltou cedo: pulo baixo
+    }
+    this.moveX(p, p.vx * dt); this.moveY(p, p.vy * dt);
+    if (this.wrap) p.x = (p.x + this.W) % this.W;
+    if (phase === 'play' && p.safe <= 0 && (this.at(p.x - 3, p.y + 5) === '^' || this.at(p.x + 3, p.y + 5) === '^') && (p.y + 6) % 16 > 7) this.kill(p, 'pisou no caco de vidro');
+  },
+  leap(p, v) { p.vy = -v; p.jBuf = 0; p.coy = 0; p.grounded = false; p.cut = true; sfx('jump'); },
+  moveX(p, d) {
+    p.x += d;
+    const e = p.x + Math.sign(d) * 5;
+    if (d && (this.at(e, p.y - 5) === '#' || this.at(e, p.y + 5) === '#')) {
+      p.x = d > 0 ? Math.floor(e / 16) * 16 - 5.01 : Math.floor(e / 16) * 16 + 21.01; p.vx = 0;
+    }
+  },
+  moveY(p, d) {
+    const feet = p.y + 6; p.y += d; p.grounded = false;
+    if (d < 0) {
+      if (this.at(p.x - 4, p.y - 6) === '#' || this.at(p.x + 4, p.y - 6) === '#') { p.y = Math.floor((p.y - 6) / 16) * 16 + 22.01; p.vy = 0; }
+      return;
+    }
+    const row = Math.floor((p.y + 6) / 16), top = row * 16;
+    for (const x of [p.x - 4, p.x + 4]) {
+      const c = Math.floor(x / 16), ch = this.cell(c, row);
+      const lands = ch === '#' || ((ch === '=' || ch === 'B') && feet <= top + .5 && p.drop <= 0);
+      if (!lands) continue;
+      p.y = top - 6;
+      if (ch === 'B') { p.vy = -this.bounce; p.left = 1; p.cut = false; p.squash = .15; sfx('boing'); return; }
+      if (p.vy > 200) p.squash = .1;
+      p.vy = 0; p.grounded = true; p.coy = this.coyote; p.left = 1;
+      if (this.mode.landed && phase === 'play') this.mode.landed(this, p, c, row);
+    }
+  },
+  contact() {
+    const m = this.mode, live = players.filter((p) => p.alive);
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], b = live[j];
+      if (!a.alive || !b.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) > 11 || Math.abs(dy) > 12) continue;
+      if (phase === 'play' && m.touch) m.touch(this, a, b);
+      if (a.safe > 0 || b.safe > 0) continue;
+      const up = dy > 5 ? a : dy < -5 ? b : null, down = up === a ? b : a;
+      if (up && up.vy > 40 && up.vy > down.vy) { this.stomp(up, down); continue; }
+      const s = Math.sign(dx) || (Math.random() < .5 ? 1 : -1);
+      const ad = a.dash > 0, bd = b.dash > 0;
+      if (ad) this.push(a, b, s); if (bd) this.push(b, a, -s);
+      if (ad) a.dash = 0; if (bd) b.dash = 0;
+      if (!ad && !bd && !m.ghost) { this.moveX(a, -s * .7); this.moveX(b, s * .7); }
+    }
+  },
+  stomp(up, down) {
+    up.vy = -235; up.left = 1; up.cut = false; down.squash = .2; sfx('stomp');
+    down.hitBy = up; down.hitT = 2; down.vy = Math.max(down.vy, 60);
+    if (this.mode.stomped && phase === 'play') this.mode.stomped(this, up, down); else down.stun = .25;
+  },
+  push(by, to, s) {
+    to.vx = s * this.shove; to.vy = -120; to.stun = this.stunTime; to.hitBy = by; to.hitT = 2; to.grounded = false;
+    shake = 3; puff(to.x - s * 5, to.y, 7, '#ffd23f'); sfx('hit');
+    toPhone(to, { t: 'buzz', ms: 90 }); toPhone(by, { t: 'buzz', ms: 30 });
+    if (this.mode.pushed && phase === 'play') this.mode.pushed(this, by, to);
+  },
+
+  // ---------- chinelos e explosões ----------
+  throwShoe(p) {
+    let x = Math.abs(p.ix) > .35 ? Math.sign(p.ix) : 0, y = p.iy < -.5 ? -1 : p.iy > .5 && !p.grounded ? 1 : 0;
+    if (!x && !y) x = p.fx;
+    const l = Math.hypot(x, y); p.ammo--; p.safe = 0;
+    this.shoes.push({ x: p.x + x / l * 8, y: p.y + y / l * 8, vx: x / l * 300, vy: y / l * 300, by: p, t: 0 });
+    sfx('throw'); refresh();
+  },
+  stepShoes(dt, play) {
+    this.shoes = this.shoes.filter((s) => {
+      if (s.stuck) {
+        if (this.at(s.x, s.y + 8) === '.' && this.at(s.x, s.y) === '.') { s.vy = Math.min(200, s.vy + 500 * dt); s.y += s.vy * dt; }
+        const p = players.find((q) => q.alive && q.ammo < 3 && Math.abs(q.x - s.x) < 11 && Math.abs(q.y - s.y) < 12);
+        if (p && play) { p.ammo++; sfx('join'); refresh(); return false; }
+        return s.y < this.cam + this.H + 10;
+      }
+      s.t += dt; if (s.t > .22) s.vy += 320 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; if (this.wrap) s.x = (s.x + this.W) % this.W;
+      if (play) {
+        const q = players.find((o) => o.alive && o.safe <= 0 && (o !== s.by || s.t > .35) && Math.abs(o.x - s.x) < 9 && Math.abs(o.y - s.y) < 9);
+        if (q) { this.kill(q, 'tomou uma chinelada', s.by); return false; }
+      }
+      const ch = this.at(s.x, s.y);
+      if (ch === '#' || (ch === '=' && s.vy > 0)) { s.x -= s.vx * dt * 1.5; s.y = ch === '#' && Math.abs(s.vx) > Math.abs(s.vy) ? s.y : Math.floor(s.y / 16) * 16 + (s.vy > 0 ? -3 : 19); s.stuck = true; s.vx = s.vy = 0; }
+      return s.y < this.cam + this.H + 20 && s.y > this.cam - 60;
+    });
+  },
+  boom(x, y, r, how, skip) {
+    this.booms.push({ x, y, r, t: 0 }); shake = 6; sfx('boom'); puff(x, y, 16, '#ffb02e');
+    for (const p of players) if (p !== skip && p.alive && p.safe <= 0 && Math.hypot(p.x - x, p.y - y) < r + 4) this.kill(p, how);
+  },
+
+  // ---------- robôs ----------
+  // Procura o caminho pelas casas livres e devolve um ponto alguns passos à frente.
+  path(p, tx, ty) {
+    const r0 = Math.max(0, Math.floor(this.cam / 16) - 3), rows = Math.min(this.grid.length, r0 + 18) - r0;
+    const id = (c, r) => (r - r0) * 24 + c, dist = new Int16Array(rows * 24).fill(-1);
+    const inside = (r) => r >= r0 && r < r0 + rows;
+    const tc = Math.max(0, Math.min(23, Math.floor(tx / 16))), tr = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(ty / 16)));
+    // Passar por cima de buraco, vidro ou alto demais custa caro: o caminho prefere onde há apoio embaixo.
+    const cost = new Uint8Array(rows * 24);
+    for (let c = 0; c < 24; c++) for (let r = r0 + rows - 1, gap = 9; r >= r0; r--) {
+      const ch = this.grid[r][c]; gap = ch === '^' ? 9 : '#=B'.includes(ch) ? 0 : gap + 1;
+      cost[id(c, r)] = gap <= 4 ? 1 : 5;
+    }
+    const q = [[tc, tr]]; dist[id(tc, tr)] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const [c, r] = q[i], d = dist[id(c, r)];
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        let nc = c + a; const nr = r + b;
+        if (this.wrap) nc = (nc + 24) % 24; else if (nc < 0 || nc > 23) continue;
+        if (!inside(nr)) continue;
+        if ('#^'.includes(this.grid[nr][nc])) continue;
+        const k = id(nc, nr), nd = d + cost[k]; if (dist[k] >= 0 && dist[k] <= nd) continue;
+        dist[k] = nd; q.push([nc, nr]);
+      }
+    }
+    let c = Math.max(0, Math.min(23, Math.floor(p.x / 16))), r = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(p.y / 16)));
+    const here = dist[id(c, r)];
+    let sx = 0, sy = 0;
+    for (let n = 0; n < 4; n++) {
+      let best = dist[id(c, r)], go = null;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+        const nc = this.wrap ? (c + a + 24) % 24 : c + a, nr = r + b;
+        if (nc < 0 || nc > 23 || !inside(nr)) continue;
+        const d = dist[id(nc, nr)];
+        if (d >= 0 && (best < 0 || d < best)) { best = d; go = [nc, nr, a, b]; }
+      }
+      if (!go) break;
+      c = go[0]; r = go[1]; sx += go[2]; sy += go[3];
+    }
+    return { dx: sx, dy: sy, dist: here < 0 ? 999 : here };
+  },
+  goTo(p, tx, ty) {
+    const n = this.path(p, tx, ty), near = n.dist < 2;
+    const raw = near ? tx - p.x : n.dx;
+    p.ix = Math.abs(raw) > (near ? 4 : 0) ? Math.sign(raw) : 0; p.iy = 0; p.hold = true;
+    const d = p.ix || p.fx, ahead = p.x + d * 13;
+    const holeAhead = () => { for (let y = p.y + 8; y < this.cam + this.H; y += 16) { const ch = this.at(ahead, y); if (ch === '^') return true; if (ch !== '.') return false; } return true; };
+    const wall = this.at(p.x + d * 11, p.y) === '#';
+    if (p.grounded) {
+      if ((n.dy < 0 && (n.dx === 0 || n.dy <= -2 || Math.random() < .5)) || (p.ix && (wall || holeAhead()))) this.press(p);
+      else if (n.dy > 1 && this.at(p.x, p.y + 8) === '=') { p.iy = 1; this.press(p); }
+    } else if (p.vy > -30 && p.left > 0 && (n.dy < 0 || holeAhead())) this.press(p);
+    return n.dist;
+  },
+  // Foge para o lugar mais longe de tudo que assusta.
+  flee(p, scary) {
+    if (!p.goal || p.goalT < clock) {
+      let best = -1e9;
+      for (let i = 0; i < 9; i++) {
+        const s = this.spots[Math.floor(Math.random() * this.spots.length)];
+        let v = -Math.hypot(s.x - p.x, s.y - p.y) * .35 + Math.random() * 20;
+        for (const q of scary) v += Math.min(130, Math.hypot(s.x - q.x, s.y - q.y));
+        if (v > best) { best = v; p.goal = s; }
+      }
+      p.goalT = clock + .7 + Math.random() * .7;
+    }
+    this.goTo(p, p.goal.x, p.goal.y);
+  },
+  botMove(p) {
+    p.hold = true;
+    this.mode.bot(this, p);
+    // Serra chegando: pula.
+    for (const s of this.saws) if (p.grounded && Math.abs(s.x - p.x) < 30 && Math.abs(s.y - p.y) < 18 && Math.random() < .5) this.press(p);
+  },
+  botPush(p, foe, chance) {
+    if (foe && p.cool <= 0 && Math.abs(foe.y - p.y) < 9 && Math.abs(foe.x - p.x) < 34 && Math.random() < chance) { p.ix = Math.sign(foe.x - p.x); p.fx = p.ix; p.wantDash = .1; }
+  },
+
+  // ---------- celular e placar ----------
+  ui(p) {
+    const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : `coroa: ${p.score} de ${this.pieces}`;
+    return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO' };
+  },
+  hud(p) { return this.crown(p.score, 1); },
+  crown(n) {
+    const slice = ['.ky.k', 'kyyyk', 'kyryk', 'kyyyk', 'koook'], cv = document.createElement('canvas');
+    cv.width = 22; cv.height = 8; const s = cv.getContext('2d');
+    for (let i = 0; i < 5; i++) {
+      const on = i < n, x = 1 + i * 4, tall = i % 2 ? 1 : 0;
+      s.fillStyle = '#1d1430'; s.fillRect(x - 1, tall, 6, 8 - tall);
+      s.fillStyle = on ? '#ffd23f' : '#5d5170'; s.fillRect(x, 3, 4, 3); s.fillRect(x + 1, 1 + tall, 2, 3);
+      s.fillStyle = on ? '#e08a1e' : '#43395a'; s.fillRect(x, 6, 4, 1);
+      if (on) { s.fillStyle = '#ff5a4e'; s.fillRect(x + 1, 4, 2, 1); }
+    }
+    return cv;
+  },
+  big() {
+    const m = this.mode;
+    if (phase === 'count') return [m.name, `${m.tip}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'end') return result ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : ['NINGUÉM!', 'A coroa continua incompleta'];
+    if (phase === 'champ') return [result.name, 'É O REI DA LAJE!'];
+    return ['', ''];
+  },
+
+  // ---------- desenho ----------
+  art() {
+    if (this.sky) return;
+    const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
+    const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // Entardecer, noite, manhã e chuva: morro com casas ao fundo.
+    const themes = [
+      { sky: ['#40245c', '#7c3468', '#c9505c', '#f08a4b'], hill: '#4a2350', far: ['#5d2c5c', '#6b3263', '#55295a'], near: ['#3a1d47', '#43214d', '#331a42'], win: '#ffc65c', sun: '#ffd98a' },
+      { sky: ['#0f1030', '#171a45', '#222861', '#2f3a7a'], hill: '#141736', far: ['#1e2350', '#242a5c', '#1a1f47'], near: ['#11132e', '#151837', '#0e1028'], win: '#ffd23f', sun: '#e8ecff' },
+      { sky: ['#4aa8e0', '#78c4ea', '#a8dcef', '#d8f0ee'], hill: '#4f9a78', far: ['#e0a07a', '#d98a6c', '#e8bd8a'], near: ['#b8685a', '#c67a5c', '#a85a56'], win: '#6b4458', sun: '#fff6c8' },
+      { sky: ['#3a4258', '#4a546c', '#5d6980', '#74808f'], hill: '#38414f', far: ['#4f5668', '#575f70', '#474e60'], near: ['#343a4b', '#3c4354', '#2e3443'], win: '#ffcf73', sun: null },
+    ];
+    this.sky = themes.map((t, k) => cvs(this.W, this.H, (s) => {
+      const rnd = rng(31 + k * 97);
+      t.sky.forEach((c, i) => { s.fillStyle = c; s.fillRect(0, i * 42, this.W, 120); });
+      for (let i = 1; i < 4; i++) { s.fillStyle = t.sky[i]; for (let x = 0; x < this.W; x += 4) if ((x / 4) % 2) s.fillRect(x, i * 42 - 3, 4, 3); }
+      if (t.sun) { s.fillStyle = t.sun; for (let y = -14; y <= 14; y++) { const w = Math.floor(Math.sqrt(196 - y * y)); s.fillRect(300 - w, 46 + y, w * 2, 1); } }
+      if (k === 1) for (let i = 0; i < 60; i++) { s.fillStyle = i % 4 ? '#8f98d8' : '#fff'; s.fillRect(rnd() * this.W | 0, rnd() * 110 | 0, 1, 1); }
+      s.fillStyle = t.hill; for (let x = 0; x < this.W; x += 2) s.fillRect(x, 104 - Math.sin(x / 70 + k) * 22 - Math.sin(x / 23) * 4 | 0, 2, 200);
+      const houses = (cols, base, spread, size) => { for (let y = base; y < this.H + 20; y += spread) for (let x = -8 - rnd() * 12; x < this.W; ) {
+        const w = size + rnd() * size | 0, h = size + rnd() * 10 | 0, X = x | 0, Y = y - rnd() * 10 | 0;
+        s.fillStyle = cols[rnd() * 3 | 0]; s.fillRect(X, Y, w, h + 30);
+        s.fillStyle = 'rgba(0,0,0,.18)'; s.fillRect(X, Y, w, 2);
+        for (let i = 4; i < w - 4; i += 8) if (rnd() < .45) { s.fillStyle = t.win; s.fillRect(X + i, Y + 7, 3, 4); }
+        const r = rnd(); if (r < .2) { s.fillStyle = '#3f7fc4'; s.fillRect(X + 3, Y - 6, 8, 6); s.fillStyle = '#6aa5e0'; s.fillRect(X + 3, Y - 6, 8, 1); }
+        else if (r < .35) { s.fillStyle = '#1d1430'; s.fillRect(X + w / 2 | 0, Y - 9, 1, 9); s.fillRect((X + w / 2 | 0) - 3, Y - 8, 7, 1); }
+        x += w + rnd() * 5;
+      } };
+      houses(t.far, 100, 22, 13); houses(t.near, 160, 26, 20);
+    }));
+    const brick = (top, k) => cvs(16, 16, (s) => {
+      const rnd = rng(7 + k * 13), reds = ['#c4583f', '#b84e3a', '#cf6647', '#ad4636'];
+      s.fillStyle = '#8a3b34'; s.fillRect(0, 0, 16, 16);
+      for (let y = 0; y < 16; y += 4) for (let x = (y / 4) % 2 ? -4 : 0; x < 16; x += 8) { s.fillStyle = reds[rnd() * 4 | 0]; s.fillRect(x, y, 7, 3); }
+      if (top) { s.fillStyle = '#e8dcc8'; s.fillRect(0, 0, 16, 3); s.fillStyle = '#b9a994'; s.fillRect(0, 3, 16, 1); }
+    });
+    this.tile = { top: [0, 1, 2].map((k) => brick(true, k)), in: [0, 1, 2].map((k) => brick(false, k)) };
+    this.tile['='] = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 6); s.fillStyle = '#e0a24a'; s.fillRect(0, 0, 16, 4); s.fillStyle = '#f2c273'; s.fillRect(0, 0, 16, 1); s.fillStyle = '#a8702e'; s.fillRect(7, 1, 1, 3); s.fillRect(15, 0, 1, 4); });
+    this.tile['^'] = cvs(16, 16, (s) => { [[0, 9], [4, 5], [8, 8], [12, 4]].forEach(([x, y], i) => { for (let k = 0; k < 16 - y; k++) { const w = Math.min(4, 1 + (k >> 1)); s.fillStyle = i % 2 ? '#8ff0c8' : '#d8fff0'; s.fillRect(x + ((4 - w) >> 1), y + k, w, 1); } s.fillStyle = '#3aa884'; s.fillRect(x + 2, y + 4, 1, 12 - y + 4); }); });
+    this.tile.B = cvs(16, 16, (s) => { s.fillStyle = '#1d1430'; s.fillRect(0, 0, 16, 16); s.fillStyle = '#7fd0f0'; s.fillRect(1, 1, 14, 6); s.fillStyle = '#fff'; for (let i = 2; i < 15; i += 4) s.fillRect(i, 1, 2, 6); s.fillStyle = '#c9cfdd'; for (let y = 8; y < 15; y += 2) s.fillRect(2 + (y % 4 ? 1 : 0), y, 11, 1); });
+    this.shoe = pixels(['.kkkkkkk.', 'kwrwwwwwk', 'kwwrwwwwk', 'kwrwwwwwk', '.kkkkkkk.'], { k: '#1d1430', w: '#4fe3dc', r: '#ff5a4e' });
+    this.gas = pixels(['...gggg...', '...g..g...', '.kkkkkkkk.', 'kbbbbbbbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kblwwwwbbk', 'kblwwwwbbk', 'kblbbbbbbk', 'kblbbbbbbk', 'kbbbbbbbbk', '.kkkkkkkk.'], { g: '#c9cfdd', k: '#1d1430', b: '#3f7fd6', l: '#9cc8ff', w: '#fff3df' });
+    this.gold = pixels(['.k..kk..k.', 'kykkyykkyk', 'kyykyykyyk', 'kyyyyyyyyk', 'kyryyyyryk', 'kooooooook', '.kkkkkkkk.'], { k: '#1d1430', y: '#ffd23f', o: '#e08a1e', r: '#ff5a4e' });
+    this.coin = pixels(['.kkkk.', 'kyyyyk', 'kywyok', 'kywyok', 'kyyook', '.kkkk.'], { k: '#1d1430', y: '#ffd23f', w: '#fff3df', o: '#e08a1e' });
+    this.rocket = pixels(['..kk..', '.krrk.', 'krrrrk', 'kwwwwk', 'krrrrk', 'kwwwwk', 'krrrrk', '.kkkk.'], { k: '#1d1430', r: '#ff5a4e', w: '#fff3df' });
+    this.disc = [0, 1].map((k) => cvs(22, 22, (s) => { s.translate(11, 11); for (let i = 0; i < 10; i++) { s.save(); s.rotate((i + k / 2) * .628); s.fillStyle = '#1d1430'; s.fillRect(-2, -11, 5, 6); s.fillStyle = '#e8ecf5'; s.fillRect(-1, -10, 3, 5); s.restore(); } for (let y = -8; y <= 8; y++) { const w = Math.floor(Math.sqrt(64 - y * y)); s.fillStyle = '#aab2c5'; s.fillRect(-w, y, w * 2, 1); } s.fillStyle = '#ff5a4e'; s.fillRect(-3, -3, 6, 6); }));
+  },
+  img(im, x, y) { g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); },
+  spin(im, x, y, a) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.drawImage(im, -im.width / 2 | 0, -im.height / 2 | 0); g.restore(); },
+  draw() {
+    this.art();
+    g.drawImage(this.sky[this.theme], 0, 0);
+    if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % 216 | 0, 1, 6); }
+    g.save();
+    const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
+    g.translate(sx, -cam);
+    const r0 = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r0 + 15);
+    for (let r = r0; r < r1; r++) for (let c = 0; c < 24; c++) {
+      const ch = this.grid[r][c];
+      if (ch === '.') continue;
+      const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch];
+      let x = c * 16; if (this.mode.shaking && this.mode.shaking(this, c, r)) x += Math.round(Math.sin(clock * 60 + c));
+      g.drawImage(im, x, r * 16);
+    }
+    for (const c of this.crumbs) g.drawImage(this.tile.in[0], c.x, c.y | 0);
+    for (const s of this.saws) {
+      g.strokeStyle = 'rgba(29,20,48,.5)'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke();
+      this.img(this.disc[Math.floor(clock * 20) % 2], s.x, s.y);
+    }
+    if (this.goal && this.mode.id === 'corrida') for (const [q, a, b] of [[this.goal, '#fff3df', '#1d1430'], [this.from, '#ffd23f', '#b52b3a']]) {
+      const x = Math.min(q.x, 372), y = q.y, top = y - 14 - (q === this.from ? 2 : 0); g.fillStyle = '#1d1430'; g.fillRect(x - 7, top, 2, 22);
+      for (let i = 0; i < 12; i++) { g.fillStyle = (i + (i / 4 | 0)) % 2 ? a : b; g.fillRect(x - 5 + (i % 4) * 4, top + (i / 4 | 0) * 4 + Math.round(Math.sin(clock * 6 + i % 4)), 4, 4); }
+    }
+    if (this.mode.under) this.mode.under(this);
+    for (const s of this.shoes) s.stuck ? this.img(this.shoe, s.x, s.y) : this.spin(this.shoe, s.x, s.y, Math.floor(clock * 24) * Math.PI / 4);
+    for (const p of players) if (p.alive) this.drawBody(p);
+    if (this.mode.over) this.mode.over(this);
+    for (const b of this.booms) { const k = b.t / .35, r = b.r * (.5 + k * .6); g.globalAlpha = 1 - k; for (const [c, z] of [['#ff5a2e', 1], ['#ffb02e', .7], ['#fff3df', .4]]) { g.fillStyle = c; g.beginPath(); g.arc(b.x, b.y, r * z, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+    if (this.flood !== null) {
+      const y = Math.round(this.flood);
+      g.fillStyle = 'rgba(63,150,230,.75)'; g.fillRect(0, y + 2, this.W, 400);
+      g.fillStyle = '#d8f0ff'; for (let x = 0; x < this.W; x += 8) g.fillRect(x, y + Math.round(Math.sin(clock * 5 + x / 14) * 2), 8, 2);
+    }
+    g.restore();
+    if (phase === 'end' && result) this.showPiece();
+    if (phase === 'champ') this.showKing();
+  },
+  drawBody(p) {
+    if (p.safe > 0 && Math.floor(clock * 12) % 2) return;
+    const im = sprites[p.skin][p.fx < 0 ? 1 : 0], x = Math.round(p.x), y = Math.round(p.y);
+    const run = p.grounded && Math.abs(p.vx) > 20 ? Math.abs(Math.round(Math.sin(clock * 20 + p.skin))) : 0;
+    let w = 14, h = 13;
+    if (p.squash > 0) { w = 17; h = 10; } else if (!p.grounded && p.vy < -60) { w = 12; h = 15; }
+    if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 7 - Math.sign(p.vx) * 8, y - 7); g.globalAlpha = 1; }
+    for (const ox of this.wrap && (x < 8 || x > this.W - 8) ? [0, x < 8 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 6 - h - run, w, h);
+    if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 9 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
+  },
+  showPiece() {
+    const c = this.crown(result.score), k = Math.min(1, phaseT / .5), z = 6, x = (this.W - c.width * z) / 2, y = 128;
+    g.fillStyle = 'rgba(29,20,48,.7)'; g.fillRect(x - 10, y - 10, c.width * z + 20, c.height * z + 20);
+    const old = this.crown(result.score - 1); g.drawImage(old, x, y, c.width * z, c.height * z);
+    const i = result.score - 1, sx = i * 4; // o pedaço novo desce e encaixa
+    g.drawImage(c, sx, 0, 6, 8, x + sx * z, y - (1 - k) * 90, 6 * z, 8 * z);
+  },
+  showKing() {
+    g.fillStyle = 'rgba(29,20,48,.72)'; g.fillRect(0, 0, this.W, this.H);
+    const b = Math.abs(Math.sin(clock * 4)) * 8 | 0, x = this.W / 2;
+    g.drawImage(sprites[result.skin][0], x - 35, 136 - b, 70, 65); g.drawImage(this.gold, x - 30, 112 - b, 60, 42);
+    for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x * .8), Math.round(q.y * .8), 2, 2); }
+  },
+};

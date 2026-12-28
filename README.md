@@ -2,7 +2,10 @@
 
 Party game para TV com o celular de controle. 
 
-**Minigames**
+**Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
+Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Só no Pisão e Varal Elétrico.
+
+**Vistos de cima** (também guardados na branch `visao-de-cima`)
 - **Treta na Laje**: empurre todo mundo; o piso vai caindo.
 - **Pega a Coroa**: leve a coroa 3 vezes até a sua base, desviando das armadilhas e das chineladas.
 
@@ -22,6 +25,10 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `server.js`: salas e troca de mensagens
 - `public/tv.js`: o que os minigames têm em comum. Velocidade, força etc. ficam no `TUNE`, no começo
 - `public/jogos/`: um arquivo por minigame, com os ajustes de cada um no começo
+  - `rei-mapas.js`: mapas desenhados com letras, fáceis de mudar
+  - `rei-provas.js`: as regras de cada prova
+  - `rei.js`: pulo, tranco, colisão, robôs e desenho
+- `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
 - `public/sprites.js`: os bonecos
 

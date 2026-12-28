@@ -28,7 +28,7 @@ window.GameSocket = class {
       this.put({ pads: this.pads });
     }
     else if (m.t === 'join') { this.role = 'pad'; this.id = m.id; this.put({ role: 'pad', pid: m.id, name: m.name, x: 0, y: 0, n: 0, c: null, ping: 0 }); this.look(this.room.peers()); this.give({ t: 'joined', tv: this.tvOn }); }
-    else if (m.t === 'in') this.put({ x: m.x, y: m.y });
+    else if (m.t === 'in') this.put({ x: m.x, y: m.y, j: m.j, jn: m.jn });
     else if (m.t === 'btn') this.put({ n: ++this.n });
     else if (m.t === 'cmd') this.put({ c: { n: ++this.n, c: m.c } });
     else if (m.t === 'ping') this.put({ ping: m.ts });
@@ -51,7 +51,7 @@ window.GameSocket = class {
       if (!old || old.presence.name !== p.name) this.give({ t: 'join', id, name: String(p.name || 'Jogador').slice(0, 10) });
       if (!old || old.peer !== q.peer) continue; // primeira leitura desse aparelho: só guarda os contadores
       const o = old.presence;
-      if (o.x !== p.x || o.y !== p.y) this.give({ t: 'in', id, x: p.x, y: p.y });
+      if (o.x !== p.x || o.y !== p.y || o.j !== p.j || o.jn !== p.jn) this.give({ t: 'in', id, x: p.x, y: p.y, j: p.j, jn: p.jn });
       if (o.n !== p.n) this.give({ t: 'btn', id });
       if (p.c && (!o.c || o.c.n !== p.c.n)) this.give({ t: 'cmd', id, c: p.c.c });
       if (o.ping !== p.ping) this.give({ t: 'ping', id, ts: p.ping });

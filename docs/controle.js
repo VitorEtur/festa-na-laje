@@ -66,12 +66,16 @@ function render() {
   $('boss').hidden = !state.leader;
   $('wait').textContent = state.leader ? 'Você manda na sala. Quando todo mundo entrar, começa!' : `Você está dentro! Esperando ${state.bossName} começar.`;
   $('bots').textContent = `robôs: ${state.bots}`;
+  $('music').textContent = `música: ${state.music === false ? 'desligada' : 'ligada'}`;
   $('start').disabled = state.count < 2;
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
-const coroa = state.game === 'coroa', dead = state.phase === 'play' && !state.alive;
+  const coroa = state.game === 'coroa', dead = state.phase === 'play' && !state.alive;
   $('info').textContent = lobby ? '' : dead ? (coroa ? 'já volta!' : 'fora! espera a próxima') : `${coroa ? 'coroas' : 'vitórias'}: ${state.score}`;
+  if (state.info && !lobby) $('info').textContent = state.info;
   document.body.classList.toggle('king', !!state.crown);
   $('dash').firstElementChild.textContent = state.crown ? 'CORRE PRA BASE!' : state.ammo ? `CHINELO x${state.ammo}` : 'TRANCO';
+  if (state.act && !lobby) $('dash').firstElementChild.textContent = state.act;
+  layout();
   $('quit').hidden = lobby || !state.leader;
   if (state.games) {
     const box = $('games'); box.textContent = '';
@@ -94,52 +98,84 @@ $('quit').onclick = () => {
   b.textContent = sure ? 'certeza?' : 'sair'; b.className = sure ? 'sure' : '';
 };
 
+// ---------- setas ou analógico, em pé ou deitado ----------
+let turned = false, arrows = false;
+function layout() {
+  const playing = !!state && state.phase !== 'lobby' && !$('pad').hidden, side = playing && !!state.side, pref = store.get('controle');
+  arrows = pref ? pref === 'setas' : side;
+  turned = side && innerHeight > innerWidth;
+  const c = document.body.classList;
+  c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows);
+  $('mode').hidden = !playing; $('mode').textContent = arrows ? 'analógico' : 'setas';
+}
+$('mode').onclick = () => { store.set('controle', arrows ? 'analogico' : 'setas'); release(); layout(); };
+addEventListener('resize', layout);
+// Com a tela virada, o eixo do dedo também vira.
+const local = (dx, dy) => turned ? [dy, -dx] : [dx, dy];
+
 // ---------- direcional: o centro nasce onde o dedo encosta ----------
 const stick = $('stick'), base = $('base'), knob = $('knob'), REACH = 48;
+let held = false, taps = 0, sentTaps = 0, sentHeld = false;
 let finger = null, cx = 0, cy = 0, x = 0, y = 0, sentX = 0, sentY = 0, sentAt = 0, timer = 0;
 
 function flush() {
   timer = 0;
-  if (x === sentX && y === sentY) return;
-  sentX = x; sentY = y; sentAt = performance.now();
-  tell({ t: 'in', x, y });
+  if (x === sentX && y === sentY && held === sentHeld && taps === sentTaps) return;
+  sentX = x; sentY = y; sentHeld = held; sentTaps = taps; sentAt = performance.now();
+  tell({ t: 'in', x, y, j: held ? 1 : 0, jn: taps });
 }
 function setDir(nx, ny) {
   x = Math.round(nx * 100) / 100; y = Math.round(ny * 100) / 100;
   knob.style.transform = `translate(${x * REACH}px,${y * REACH}px)`;
+  for (const [d, on] of [['u', y < -.3], ['d', y > .3], ['l', x < -.3], ['r', x > .3]]) document.querySelector(`#cross [data-d=${d}]`).classList.toggle('on', on);
   const since = performance.now() - sentAt;
   if ((!x && !y) || since > 16) { clearTimeout(timer); flush(); }
   else if (!timer) timer = setTimeout(flush, 16 - since);
 }
-function release() { finger = null; base.style.left = base.style.top = ''; setDir(0, 0); }
+function release() { finger = null; held = false; base.style.left = base.style.top = ''; setDir(0, 0); flush(); }
 
+// Setas: oito direções a partir do centro da cruz.
+function arrowDir(e) {
+  const r = stick.getBoundingClientRect(), [dx, dy] = local(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+  if (Math.hypot(dx, dy) < 14) return setDir(0, 0);
+  const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+  setDir(Math.cos(a), Math.sin(a));
+}
 stick.onpointerdown = (e) => {
   if (finger !== null) return;
   finger = e.pointerId; stick.setPointerCapture(finger);
+  if (arrows) return arrowDir(e);
   const r = stick.getBoundingClientRect(); cx = e.clientX; cy = e.clientY;
-  base.style.left = cx - r.left + 'px'; base.style.top = cy - r.top + 'px';
+  const [lx, ly] = local(cx - r.left - r.width / 2, cy - r.top - r.height / 2);
+  base.style.left = lx + stick.clientWidth / 2 + 'px'; base.style.top = ly + stick.clientHeight / 2 + 'px';
 };
 stick.onpointermove = (e) => {
   if (e.pointerId !== finger) return;
-  let dx = (e.clientX - cx) / REACH, dy = (e.clientY - cy) / REACH;
+  if (arrows) return arrowDir(e);
+  let [dx, dy] = local((e.clientX - cx) / REACH, (e.clientY - cy) / REACH);
   const l = Math.hypot(dx, dy);
   if (l < .16) return setDir(0, 0);
   if (l > 1) { dx /= l; dy /= l; }
   setDir(dx, dy);
 };
-stick.onpointerup = stick.onpointercancel = (e) => { if (e.pointerId === finger) release(); };
+stick.onpointerup = stick.onpointercancel = (e) => { if (e.pointerId === finger) { finger = null; base.style.left = base.style.top = ''; setDir(0, 0); } };
 
 const dash = $('dash');
 const hit = () => { tell({ t: 'btn' }); dash.classList.add('on'); setTimeout(() => dash.classList.remove('on'), 90); };
 dash.onpointerdown = hit;
+const jump = $('jump');
+const leap = (on) => { if (on === held) return; held = on; if (on) taps++; jump.classList.toggle('on', on); flush(); };
+jump.onpointerdown = (e) => { jump.setPointerCapture(e.pointerId); leap(true); };
+jump.onpointerup = jump.onpointercancel = () => leap(false);
 addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('touchmove', (e) => { if (!$('pad').hidden) e.preventDefault(); }, { passive: false });
 
-// Teclado, para testar no PC: setas/WASD + espaço.
+// Teclado, para testar no PC: setas/WASD, espaço = pulo (ou tranco, nos jogos vistos de cima), X = ação.
 const keys = {}, K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 function key(e, on) {
   if ($('play').hidden || $('pad').hidden) return;
-  if (e.code === 'Space') { if (on && !e.repeat) hit(); e.preventDefault(); return; }
+  if (e.code === 'Space' && state.side) { leap(on); e.preventDefault(); return; }
+  if (e.code === 'Space' || e.code === 'KeyX') { if (on && !e.repeat) hit(); e.preventDefault(); return; }
   const k = K[e.code]; if (!k) return;
   keys[k] = on; e.preventDefault();
   const dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), l = Math.hypot(dx, dy) || 1;
