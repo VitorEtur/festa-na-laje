@@ -8,7 +8,7 @@ const jogos = [...fs.readFileSync(path.join(pub, 'tv.html'), 'utf8').matchAll(/s
 const body = (f) => fs.readFileSync(path.join(pub, f), 'utf8').match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>\s*/g, '').trim();
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
 fs.mkdirSync(path.join(out, 'jogos'), { recursive: true });
-for (const f of [...jogos, 'musica.js', 'acordada.js', 'vendor/acordada.mp4', 'vendor/acordada.webm', 'tv.js', 'tv.css', 'controle.js', 'controle.css', 'sprites.js', 'vendor/qrcode.js', 'vendor/pixel.woff2']) fs.copyFileSync(path.join(pub, f), path.join(out, f));
+for (const f of [...jogos, 'regras.js', 'musica.js', 'acordada.js', 'vendor/acordada.mp4', 'vendor/acordada.webm', 'tv.js', 'tv.css', 'controle.js', 'controle.css', 'sprites.js', 'vendor/qrcode.js', 'vendor/pixel.woff2']) fs.copyFileSync(path.join(pub, f), path.join(out, f));
 fs.copyFileSync(path.join(__dirname, 'sala.js'), path.join(out, 'sala.js'));
 fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -67,7 +67,7 @@ html, body { margin: 0; height: 100%; background: #1d1430; }
     el('casa').remove();
     document.body.append(el('t-' + qual).content.cloneNode(true));
     if (qual === 'tv') await load('vendor/qrcode.js');
-    if (qual === 'tv') { for (const f of ${JSON.stringify(jogos)}) await load(f); await load('musica.js'); }
+    if (qual === 'tv') { for (const f of ${JSON.stringify(jogos)}) await load(f); await load('regras.js'); await load('musica.js'); }
     await load('sala.js'); await load(qual + '.js');
     if (qual === 'tv') await load('acordada.js');
     if (qual === 'controle') { el('room').value = 'TV'; el('room').parentElement.hidden = true; }

@@ -33,7 +33,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Um acerto tira uma vida. São duas! Pegue os chinelos do chão', last: true, lives: 2, floodAt: 42, maps: ARENAS,
+    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 2 vidas', last: true, lives: 2, floodAt: 42, maps: ARENAS,
     init() { for (const p of players) p.ammo = 3; },
     act(J, p) { if (!p.ammo || p.cool > .5) return false; p.cool = .75; J.throwShoe(p); return true; },
     bot(J, p) {

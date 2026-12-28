@@ -17,7 +17,7 @@ let game = REI, COLS = 14, ROWS = 8, OX = 72, OY = 42;
 const BOT_NAMES = ['Robson', 'Bitoca', 'Pixela', 'Chipão', 'Megão', 'Lagada', 'Bugado', 'Turbina'];
 
 // ---------- estado ----------
-let phase = 'lobby', phaseT = 0, clock = 0; // lobby | count | play | end | champ
+let phase = 'lobby', phaseT = 0, clock = 0; // lobby | ready | count | play | end | champ
 let players = [], tiles = [], shake = 0, parts = [], result = null;
 
 // ---------- rede ----------
@@ -72,6 +72,7 @@ function onMessage(m) {
   else if (m.t === 'btn') { if (phase === 'play' && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
+  else if (m.t === 'cmd' && m.c === 'pronto') { if (phase === 'ready') { p.pronto = true; sfx('join'); refresh(); } }
   else if (m.t === 'cmd' && p === leader()) command(m.c);
 }
 
@@ -114,6 +115,7 @@ function dressUp(p, c) {
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
 
 function command(c) {
+  if (c === 'ja') { if (phase === 'ready') setPhase('count'); return; } // o líder não quer mais esperar
   if (c === 'skip' && phase !== 'lobby' && phase !== 'champ' && game.side && !game.only) { game.series = null; return startRound(); }
   if (c === 'music') { MUSICA.toggle(); return refresh(); }
   if (c === 'stop' && phase !== 'lobby') return toLobby();
@@ -131,6 +133,7 @@ function command(c) {
     const m = PROVAS.find((q) => c === 'prova:' + q.id); REI.only = m ? m.id : null;
   } else if (c === 'start' && players.length >= 2) {
     for (const p of players) p.score = 0;
+    leu = '';
     startRound();
     return;
   }
@@ -142,6 +145,7 @@ function refresh() {
   const boss = leader();
   $('lobby').hidden = phase !== 'lobby';
   $('score').hidden = phase === 'lobby';
+  $('regra').hidden = phase !== 'ready';
   $('stage').classList.toggle('side', !!game.side && phase !== 'lobby');
   $('clock').hidden = phase === 'lobby' || !(game.timeLimit || (game.side && game.mode && game.mode.clock));
   const ul = $('players'); ul.textContent = '';
@@ -158,7 +162,7 @@ function refresh() {
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined,
-      provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
+      provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
     : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.name}: ${boss.name}, aperta COMEÇAR no celular`;
@@ -185,6 +189,7 @@ const tileAt = (x, y) => {
 };
 const solid = (x, y) => { const t = tileAt(x, y); return !!t && t.s < 2; };
 
+let leu = '';
 function startRound() {
   players = players.filter((p) => p.bot || p.online);
   if (players.length < 2 || !leader()) return toLobby();
@@ -194,7 +199,10 @@ function startRound() {
   setCanvas(true);
   game.start();
   $('feed').textContent = '';
-  setPhase('count');
+  // A regra só aparece quando a prova muda.
+  const key = REGRA.atual().id;
+  if (key === leu) return setPhase('count');
+  leu = key; REGRA.start(); setPhase('ready');
 }
 function setCanvas(playing) {
   const w = game.side && playing ? game.W : 480, h = w * 9 / 16;
@@ -207,7 +215,7 @@ const nearest = (p) => players.filter((q) => q !== p && q.alive).sort((a, b) => 
 function dropPlayer(p) { p.alive = false; p.fall = 0.001; sfx('fall'); toPhone(p, { t: 'buzz', ms: [60, 40, 220] }); }
 let songN = 0;
 function setPhase(ph) {
-  if (ph === 'count') MUSICA.play('abc'[songN++ % 3]); else if (ph === 'lobby') MUSICA.play('lobby'); else if (ph === 'champ') MUSICA.play('rei');
+  if (ph === 'count') MUSICA.play('abc'[songN++ % 3]); else if (ph === 'lobby' || ph === 'ready') MUSICA.play('lobby'); else if (ph === 'champ') MUSICA.play('rei');
   MUSICA.fast = false;
   phase = ph; phaseT = 0; lastBig = null; refresh(); }
 function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; if (game.side) game.playing = false; setCanvas(); setPhase('lobby'); }
@@ -222,6 +230,7 @@ function step(dt) {
   clock += dt; phaseT += dt;
   shake = Math.max(0, shake - dt * 14);
   if (phase === 'lobby') return;
+  if (phase === 'ready') { if (REGRA.step()) setPhase('count'); return; }
   if (phase === 'count' && phaseT > (game.countTime || 2.7)) { setPhase('play'); sfx('go'); }
   if (phase === 'end' && phaseT > (game.endTime || 2.8)) return startRound();
   if (phase === 'champ') {
@@ -367,6 +376,7 @@ const tileArt = [0, 1, 2, 3].map((v) => {
 });
 
 function draw() {
+  if (phase === 'ready') REGRA.draw();
   if (game.side && phase !== 'lobby') { game.draw(); drawTags(); drawBig(); return; }
   g.drawImage(sky, 0, 0);
   if (phase !== 'lobby') {

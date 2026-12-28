@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Festa na Laje</title>
-<link rel="stylesheet" href="tv.css?v=f7062d2c">
+<link rel="stylesheet" href="tv.css?v=2affd108">
 </head>
 <body>
 <div id="stage">
@@ -14,6 +14,14 @@
   <div id="clock"></div>
   <div id="feed"></div>
   <div id="big"></div>
+  <section id="regra" hidden>
+    <h2 id="r-nome"></h2>
+    <div id="r-cena"><canvas id="demo" width="160" height="88"></canvas>
+      <div id="teclas"><p id="k-setas"><b>SETAS</b><span>anda</span></p><p id="k-pulo"><b>PULO</b><span>2x no ar</span></p><p id="k-acao"><b>TRANCO</b><span>empurra</span></p></div></div>
+    <div id="r-texto"><p id="r-tip"></p><ul id="r-dicas"></ul></div>
+    <div id="r-turma"></div>
+    <p id="r-fim">Leu? Aperta PRONTO no celular</p>
+  </section>
   <section id="lobby">
     <h1>FESTA<br><span>NA LAJE</span></h1>
     <div id="join">
@@ -34,12 +42,13 @@
 <script src="rede.js?v=afaddc77"></script>
 <script src="sprites.js?v=16f18754"></script>
 <script src="jogos/rei-mapas.js?v=cfc5b873"></script>
-<script src="jogos/rei-provas.js?v=9e288b1b"></script>
-<script src="jogos/rei.js?v=e4e7b639"></script>
+<script src="jogos/rei-provas.js?v=ac3d87d2"></script>
+<script src="jogos/rei.js?v=839509f2"></script>
 <script src="jogos/treta.js?v=b445cd82"></script>
 <script src="jogos/coroa.js?v=c98a57ce"></script>
+<script src="regras.js?v=6f49d48e"></script>
 <script src="musica.js?v=a78f7d2a"></script>
-<script src="tv.js?v=8127c63f"></script>
+<script src="tv.js?v=614fe88f"></script>
 <script src="acordada.js?v=30caec0b"></script>
 </body>
 </html>

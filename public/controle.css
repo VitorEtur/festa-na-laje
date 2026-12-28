@@ -89,3 +89,17 @@ select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0;
   #wait, #ios { grid-column: 1 / -1; } #wait { font-size: 11px; } #boneco { width: 128px; }
   #games button { padding: 10px; }
 }
+
+/* Regra: só começa quando todo mundo der PRONTO. */
+#ready { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 22px; padding: 18px; text-align: center; }
+.full #ready { flex-direction: row; justify-content: space-between; align-items: stretch; gap: 0; padding: 0; text-align: left; }
+.full #ready > div:first-child { flex: 1; padding: 62px 18px 14px calc(18px + env(safe-area-inset-left)); overflow: auto; }
+#ready h2 { font-size: 17px; font-weight: 400; color: #ffd23f; text-transform: uppercase; }
+#g-tip { margin-top: 10px; font-size: 14px; }
+#g-dicas { list-style: none; margin-top: 12px; font-size: 11px; color: #cfc4e2; } #g-dicas li { margin-bottom: 8px; }
+#g-lado { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 340px; }
+.full #g-lado { width: 46%; max-width: none; gap: 0; }
+#ok { flex: 1; min-height: 110px; font-size: 26px; background: #58d05a; box-shadow: inset 0 -10px 0 #278346; }
+#ok:disabled { background: #2a4a38; color: #7dff8a; box-shadow: none; }
+#g-falta { font-size: 10px; padding: 0 12px; min-height: 18px; text-align: center; } .full #g-falta { padding: 10px 12px; }
+#ja { font-size: 12px; }

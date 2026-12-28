@@ -71,7 +71,7 @@ function onMessage(m) {
 
 let shownLook = '', wasPlaying = false, lookSent = false;
 function render() {
-  if (!tvOn || !state) { $('info').textContent = tvOn ? '' : 'a TV desconectou'; $('visual').hidden = !state; if (!state) { $('lobby').hidden = false; $('play').hidden = true; $('boss').hidden = true; $('wait').textContent = 'Conectando com a TV...'; } return; }
+  if (!tvOn || !state) { $('info').textContent = tvOn ? '' : 'a TV desconectou'; $('visual').hidden = !state; if (!state) { $('ready').hidden = true; $('lobby').hidden = false; $('play').hidden = true; $('boss').hidden = true; $('wait').textContent = 'Conectando com a TV...'; } return; }
   const lobby = state.phase === 'lobby', c = COLORS[state.skin];
   const look = `${state.fant}:${state.skin}`;
   if (shownLook !== look) {
@@ -82,7 +82,16 @@ function render() {
   }
   if (lobby) document.querySelectorAll('#cores button').forEach((b, i) => { b.disabled = (state.cores || []).includes(i); b.setAttribute('aria-pressed', i === state.skin); });
   $('who').textContent = state.name;
-  $('visual').hidden = false; $('lobby').hidden = !lobby; $('play').hidden = lobby;
+  $('visual').hidden = false;
+  const regra = state.phase === 'ready' && state.regra;
+  $('lobby').hidden = !lobby; $('play').hidden = lobby || !!regra; $('ready').hidden = !regra;
+  if (regra) {
+    $('g-nome').textContent = regra.nome; $('g-tip').textContent = regra.tip; $('g-dicas').textContent = '';
+    for (const d of regra.dicas) { const li = document.createElement('li'); li.textContent = d; $('g-dicas').append(li); }
+    $('ok').disabled = regra.pronto || !regra.dentro; $('ok').textContent = !regra.dentro ? 'VOCÊ ENTRA NA PRÓXIMA' : regra.pronto ? 'BELEZA!' : 'PRONTO';
+    $('g-falta').textContent = regra.pronto && regra.falta.length ? `Falta ${regra.falta.join(', ')}` : regra.pronto ? '' : 'A animação está na TV';
+    $('ja').hidden = !regra.forcar;
+  }
   if (wasPlaying && lobby) release();
   wasPlaying = !lobby;
   $('boss').hidden = !state.leader;
@@ -156,6 +165,7 @@ $('menu').onclick = () => openMenu(!document.body.classList.contains('open'));
 $('play').addEventListener('pointerdown', () => openMenu(false));
 // Se a tela cheia caiu (gesto de voltar, troca de app), o próximo toque no controle traz de volta.
 $('play').addEventListener('pointerup', goFull);
+$('ok').addEventListener('click', goFull);
 $('mode').onclick = () => { openMenu(false); store.set('controle', arrows ? 'analogico' : 'setas'); release(); layout(); };
 addEventListener('resize', layout);
 // Com a tela virada, o eixo do dedo também vira.

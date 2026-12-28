@@ -27,7 +27,7 @@ const REI = {
     }
     const m = this.mode = this.series.mode;
     this.series.round++; this.need = m.long ? 1 : this.rounds;
-    this.countTime = fresh ? 5 : 2.7; // na primeira rodada dá tempo de ler a regra
+    this.countTime = 2.7;
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? list() : list[Math.floor(Math.random() * list.length)];
     const flip = Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
