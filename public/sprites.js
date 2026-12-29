@@ -358,62 +358,72 @@ const FANTASIAS = [
       olhos(); O('#f7f1e6', 11, 5, 12, 5, 1); O('#f7f1e6', 7, 9, 20, 2, 1); R('#cfc4b4', 8, 10, 18, 1); R(c, 11, 8, 12, 1); R('#ffffff', 15, 15, 6, 1); R(INK, 15, 16, 5, 1);
     },
     nuca: ['#f7f1e6', 5], costas({ R, O, c, d }) { O('#f7f1e6', 7, 9, 20, 2, 1); R(PELE[0], 11, 11, 12, 5); for (let i = 0; i < 9; i++) { const w = i < 5 ? i * 2 + 1 : (8 - i) * 2 + 1; R(i < 5 ? c : d, 17 - (w >> 1), 13 + i, w, 1); } } },
-  { id: 'claudiovento', nome: 'Cláudio Vento', pele: PELE[1], roupa: '#157b80', perna: '#10535d', pe: '#ffffff',
-    tras({ R, c, d, k }) {
+  // As braçadeiras identificam o jogador sem trocar a paleta dos uniformes.
+  { id: 'claudiovento', nome: 'Cláudio Vento', pele: '#ffc284', roupa: '#2047a7', perna: '#2047a7', pe: '#e42935',
+    tras({ R, k }) {
       for (let i = 0; i < 9; i++) {
-        const x = 11 - i - (k === 1 ? 1 : 0);
-        R(i > 6 ? d : c, x, 14 + i - (k === 2 ? 1 : 0), 13 - x, 1);
+        const x = 9 - Math.floor(i * 0.8) - (k === 1 ? 1 : 0);
+        R('#e42935', x, 14 + i - (k === 2 ? 1 : 0), 12 - x, 1);
       }
     },
-    frente({ R, O, olhos, c }) {
-      const h = '#763216';
-      O(h, 10, 6, 14, 5, 2); R(h, 10, 9, 3, 5); R(h, 8, 6, 7, 3);
-      R(h, 6, 5, 5, 2); R(h, 5, 4, 4, 1); R('#bc582b', 11, 7, 9, 1);
-      olhos(); R('#ffffff', 17, 15, 3, 1); R(INK, 20, 14, 1, 1);
-      for (const x of [7, 23]) {
-        R('#ffffff', x, 16, 4, 2); R('#157b80', x, 18, 4, 3); R('#ffffff', x, 21, 4, 1);
+    frente({ R, O, c, k }) {
+      const azul = '#2047a7', vermelho = '#e42935', ouro = '#ffd21a';
+      O(INK, 10, 4, 14, 8, 1); R('#ffc284', 11, 7, 12, 6);
+      R(INK, 17, 7, 2, 1); R(INK, 16, 8, 2, 1);
+      for (const x of [13, 19]) R(INK, x, 10, 2, 2);
+      R(azul, 10, 14, 14, 6);
+      for (const x of [9, 22]) {
+        const y = 18 - (k === (x === 9 ? 1 : 2) ? 1 : 0);
+        R(azul, x, 15, 3, 5); R(c, x, y, 3, 1); R('#ffc284', x, y + 1, 3, 2);
+        R(INK, x === 9 ? 11 : 22, 18, 1, 4);
       }
-      R('#ffffff', 15, 17, 7, 1); R('#ffffff', 17, 18, 2, 1);
-      R('#ffffff', 12, 19, 6, 1); R('#ffffff', 14, 20, 2, 1); R(c, 11, 21, 12, 1);
+      for (let i = 0; i < 4; i++) R(vermelho, 13 + i, 15 + i, 8 - 2 * i, 1);
+      R(ouro, 15, 16, 4, 1); R(ouro, 16, 17, 2, 1);
+      R(ouro, 12, 20, 10, 1); R(vermelho, 12, 21, 10, 1);
+      R(vermelho, 14, 22, 6, 1);
+      for (const x of [12, 19]) R(vermelho, x, 23, 3, 1);
     },
-    nuca: ['#763216', 7], costas({ R, c, d }) {
-      R(c, 10, 16, 14, 7); for (const x of [12, 20]) R(d, x, 18, 2, 5);
+    nuca: [INK, 5], costas({ R, k }) {
+      R('#e42935', 10, 14, 14, 8); R('#e42935', 11, 22, 12, 1);
+      for (const x of [13, 20]) R('#b71c36', x, 18, 1, k ? 4 : 5);
     } },
-  { id: 'zecorreria', nome: 'Zé Correria', pele: PELE[0], roupa: '#ff881b', perna: '#ff881b', pe: '#24283e',
-    tras({ R, k, c, d }) {
-      for (const [y, q] of [[12, c], [15, '#ffbc62'], [19, d]]) R(q, 3 + (k + y) % 3, y, 4, 1);
-    },
-    frente({ R, O, c }) {
-      const h = '#24283e';
-      O('#ff881b', 10, 7, 14, 5, 2); R('#ffbc62', 13, 8, 8, 1);
-      R(h, 12, 5, 8, 3); R(h, 8, 4, 9, 2); R(h, 6, 3, 6, 2);
-      R(h, 10, 10, 15, 5); R(c, 13, 11, 11, 3); R('#ffffff', 20, 11, 2, 1);
-      R(INK, 16, 16, 5, 1);
-      for (const x of [7, 24]) { R('#ff881b', x, 17, 3, 3); R(h, x, 20, 3, 2); }
-      for (const x of [13, 17]) for (let i = 0; i < 5; i++) R('#ffffff', x + 2 - Math.abs(i - 2), 17 + i, 2, 1);
-    },
-    nuca: ['#ff881b', 7], costas({ R, c }) {
-      R('#24283e', 15, 6, 4, 9); R(c, 10, 11, 14, 2); R('#ffce79', 13, 18, 8, 1);
-    } },
-  { id: 'brutamontes', nome: 'Brutamontes', pele: '#5188ab', roupa: '#4880a5', perna: '#302847', pe: '#5188ab',
-    frente({ R, O, c, d, k }) {
-      O('#e34e28', 8, 5, 18, 7, 3); R('#e34e28', 14, 4, 6, 2);
-      R('#ff9054', 13, 6, 4, 1); R('#ff9054', 20, 7, 2, 1);
-      R('#5188ab', 10, 9, 14, 5);
-      for (const x of [12, 19]) R('#ffdc49', x, 11, 3, 2); R('#e34e28', 14, 12, 1, 1); R('#e34e28', 19, 12, 1, 1);
-      for (let i = 0; i < 3; i++) for (const x of [10 + i * 2, 21 - i * 2]) R(INK, x, 9 + i, 3, 1);
-      R(INK, 12, 14, 10, 3);
-      for (const x of [13, 20]) R('#ffffff', x, 14, 1, 2);
-      R('#ffffff', 16, 14, 2, 1);
-      for (const x of [4, 23]) {
-        const y = k === (x === 4 ? 1 : 2) ? 14 : 15;
-        O('#5188ab', x, y, 7, 8, 2); R(d, x, y + 5, 7, 2); R(c, x, y + 5, 7, 1);
-        R('#94c5d9', x + 1, y + 5, 2, 1);
+  { id: 'zecorreria', nome: 'Zé Correria', pele: '#e62533', roupa: '#e62533', perna: '#ffd215', pe: '#ffd215',
+    frente({ R, O, c, k }) {
+      const vermelho = '#e62533', ouro = '#ffd215';
+      O(vermelho, 10, 4, 14, 12, 2);
+      for (let i = 0; i < 3; i++) {
+        R(ouro, 7 + i, 6 + i, 2, 2); R(ouro, 25 - i, 6 + i, 2, 2);
       }
-      R('#305979', 12, 18, 10, 1); R(c, 11, 21, 12, 1);
+      for (const x of [13, 19]) R('#ffffff', x, 9, 2, 2);
+      R('#ffbc84', 12, 12, 10, 2);
+      for (const x of [8, 23]) {
+        const y = 17 - (k === (x === 8 ? 1 : 2) ? 1 : 0);
+        R(vermelho, x, 14, 3, 5); R(c, x, y, 3, 1); R('#ffbc84', x, y + 1, 3, 2);
+      }
+      O('#ffffff', 14, 15, 6, 6, 1);
+      R(ouro, 17, 16, 2, 1); R(ouro, 16, 17, 2, 1);
+      R(ouro, 16, 18, 3, 1); R(ouro, 15, 19, 2, 1);
     },
-    nuca: ['#e34e28', 6], costas({ R, c }) {
-      R('#e34e28', 8, 10, 18, 5); R('#bd3922', 11, 15, 12, 1); R(c, 11, 21, 12, 1);
+    nuca: ['#e62533', 5], costas({ R }) { R('#c91e35', 12, 20, 10, 1); } },
+  { id: 'brutamontes', nome: 'Brutamontes', pele: '#76c637', roupa: '#76c637', perna: '#76c637', pe: '#76c637',
+    frente({ R, O, c, k }) {
+      const verde = '#76c637', roxo = '#58368b';
+      O(INK, 8, 4, 18, 6, 2); R(INK, 12, 3, 3, 2); R(INK, 19, 3, 3, 2);
+      R(INK, 9, 8, 16, 3); R(verde, 11, 8, 12, 5); R(verde, 10, 10, 14, 3);
+      R(INK, 16, 8, 2, 1);
+      for (const x of [13, 19]) R(INK, x, 11, 2, 2);
+      R(INK, 12, 10, 2, 1); R(INK, 20, 10, 2, 1); R(INK, 14, 11, 2, 1); R(INK, 18, 11, 2, 1);
+      R(INK, 13, 14, 8, 3);
+      for (const x of [14, 18]) R('#ffffff', x, 14, 2, 2);
+      for (const x of [4, 25]) {
+        const y = 21 - (k === (x === 4 ? 1 : 2) ? 1 : 0);
+        R(verde, x === 4 ? 8 : 23, 14, 3, 3); R(verde, x === 4 ? 6 : 24, 15, 4, 2);
+        R(verde, x, 16, 5, y - 15); R(c, x, y - 2, 5, 1);
+      }
+      R(roxo, 11, 20, 12, 2); for (const x of [12, 16, 19]) R(roxo, x, 22, 3, 1);
+    },
+    nuca: ['#76c637', 8], costas({ R }) {
+      R(INK, 10, 7, 14, 5); R(INK, 12, 12, 10, 1); R('#58368b', 11, 20, 12, 2);
     } },
 ];
 
@@ -474,9 +484,9 @@ const ELAS = [
     O('#d8323c', 10, 4, 14, 6, 2); R('#d8323c', 20, 4, 6, 3); O('#ffffff', 9, 8, 16, 3, 1); O('#ffffff', 24, 5, 4, 4, 1); } },
   { nome: 'Duendinha', cabelo: ['trancas', '#e0702a'], sem: ['15,16,5,1', '16,16,2,1'], rosto: (k) => { cilios(k); boca(k); } },
   { nome: 'Cria da Laje', cabelo: ['trancas', '#1a1426'], sem: ['15,15,6,1', '15,16,5,1'], rosto: (k) => { cilios(k); boca(k); brinco(k); } },
-  { nome: 'Cláudia Vento', cabelo: ['longo', '#763216'], rosto: (k) => { cilios(k); brinco(k); } },
-  { nome: 'Zezinha Correria', cabelo: ['rabo', '#24283e'], rosto: (k) => { brinco(k); } },
-  { nome: 'Brutamontes', cabelo: ['trancas', '#e34e28'], rosto: ({ R, c }) => { R(c, 19, 6, 5, 1); R(c, 21, 5, 1, 3); } },
+  { nome: 'Cláudia Vento', cabelo: ['chanel', INK], rosto: ({ R }) => { R(INK, 12, 10, 1, 1); R(INK, 21, 10, 1, 1); } },
+  { nome: 'Zezinha Correria', cabelo: ['rabo', '#6b3022'], rosto: ({ R }) => { R(INK, 12, 9, 1, 1); R(INK, 21, 9, 1, 1); } },
+  { nome: 'Brutamontes', cabelo: ['cachos', INK], rosto: ({ R, c }) => { R(c, 20, 6, 5, 1); R(c, 22, 5, 1, 3); } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },
