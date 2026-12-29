@@ -270,15 +270,27 @@ const FANTASIAS = [
       R('#7d3219', 12, 10, 11, 1); for (const x of OLHOS) { R('#ffe27a', x - 1, 11, 3, 2); R(INK, x, 11, 1, 2); } R('#7d3219', 14, 14, 8, 2); for (const x of [15, 18, 20]) R('#e8e4ec', x, 14, 1, 1);
     },
     nuca: ['#d9703f', 6], costas({ R, c }) { R('#a94c28', 9, 11, 16, 1); for (const x of [13, 19]) R('#a94c28', x, 7, 1, 4); R('#a94c28', 16, 12, 1, 5); R('#8b8792', 10, 20, 14, 1); R(c, 12, 18, 10, 2); } },
-  // Capitão de goma: braço que estica e bola de chiclete.
-  { id: 'chiclete', nome: 'Capitão Chiclete', trava: { txt: 'Vença a Guerra de Pisão', meta: 1, v: (s) => s.provas.pisao }, pele: '#ff9fd0', roupa: '#f7f4ff', perna: '#ff9fd0', pe: '#e060a4',
-    tras({ R, k }) { const y = k === 1 ? 1 : 0; R('#ff9fd0', 3, 17 - y, 8, 2); R('#e060a4', 3, 19 - y, 8, 1); R('#ff9fd0', 1, 14 - y, 4, 5); },
-    frente({ R, O, c, d, k, olhos }) {
-      R(c, 10, 18, 14, 1); R(c, 10, 20, 14, 1); R(d, 15, 17, 4, 2); R('#ffd3ea', 11, 11, 1, 3); olhos();
-      O('#ffffff', 10, 5, 14, 4, 1); R(c, 9, 8, 16, 2); R(d, 9, 9, 16, 1); R('#ffd23f', 16, 6, 2, 2);
-      const b = k ? 5 : 6; O('#ff5fae', 21, 13, b, b, 2); R('#ffd3ea', 22, 14, 2, 1);
+  // A fita identifica o jogador nos dois lados do chapéu.
+  { id: 'chiclete', nome: 'Capitão Chiclete', trava: { txt: 'Vença a Guerra de Pisão', meta: 1, v: (s) => s.provas.pisao }, pele: '#ffb977', roupa: '#e71742', perna: '#ffb977', pe: '#bd7741',
+    frente({ R, O, c, d, k }) {
+      const palha = '#ffca22', pele = '#ffb977', faixa = '#ffda22';
+      O(palha, 10, 2, 14, 8, 3); R(c, 10, 6, 14, 1); R(d, 10, 7, 14, 1);
+      O(palha, 5, 8, 24, 5, 2);
+      O(INK, 8, 9, 18, 6, 2); R(INK, 7, 11, 20, 1);
+      R(pele, 11, 11, 12, 5); R(pele, 10, 13, 14, 2);
+      R(pele, 14, 10, 2, 1); R(pele, 19, 10, 1, 1);
+      R(INK, 17, 11, 2, 1); R(INK, 11, 11, 1, 3); R(INK, 22, 11, 1, 3);
+      for (const x of [14, 19]) R(INK, x, 12, 1, 2);
+      R(INK, 20, 14, 2, 1); R('#ffffff', 14, 15, 6, 1); R('#ffffff', 15, 16, 4, 1);
+      R(pele, 16, 17, 2, 3);
+      for (const x of [9, 23]) R(pele, x, 18 - (k === (x === 9 ? 1 : 2) ? 1 : 0), 2, 3);
+      R(faixa, 13, 20, 8, 1); R('#3469cb', 11, 21, 12, 1);
+      R(faixa, 21, 21, 2, 1); R(faixa, 22 + (k === 1 ? 1 : 0), 22, 2, 1);
+      for (const x of [12, 19]) R('#ffffff', x, 22, 3, 1);
     },
-    nuca: ['#ff9fd0', 9], costas({ R, O, c, d }) { O('#ffffff', 10, 5, 14, 4, 1); R(c, 9, 8, 16, 2); R(d, 9, 9, 16, 1); R(c, 10, 18, 14, 1); R(c, 10, 20, 14, 1); } },
+    nuca: [INK, 9], costas({ R }) {
+      R('#ffda22', 13, 20, 8, 1); R('#3469cb', 11, 21, 10, 1); R('#ffda22', 21, 21, 2, 1);
+    } },
   // Espadachim de churrasco: dois espetos nas costas.
   { id: 'espeto', nome: 'Mestre do Espeto', trava: { txt: 'Vença a Chuva de Botijão', meta: 1, v: (s) => s.provas.chuva }, pele: PELE[1], roupa: '#2f3352', perna: '#20233c', pe: '#d9b98a',
     tras({ R, k }) {
@@ -472,7 +484,7 @@ const ELAS = [
   { nome: 'Rã', rosto: (k) => { const { R } = k; for (const [x, z] of [[10, 9], [19, 24]]) { R(INK, x, 5, 5, 1); R(INK, z, 4, 1, 1); } R('#d8324f', 15, 13, 5, 1); laco(k, 14, 8); } },
   { nome: 'Pedreira', cabelo: ['rabo', '#2a1716'], sem: ['14,15,7,1', '16,16,3,1'], rosto: (k) => { cilios(k); boca(k); } },
   { nome: 'Entulhona', rosto: (k) => { k.R('#7d3219', 13, 10, 1, 1); k.R('#7d3219', 22, 10, 1, 1); flor(k, 11, 5); k.R('#d8324f', 16, 15, 4, 1); } },
-  { nome: 'Capitã Chiclete', cabelo: ['trancas', '#c93f8e'], rosto: (k) => { cilios(k); } },
+  { nome: 'Capitã Chiclete', cabelo: ['trancas', INK], rosto: ({ R }) => { R(INK, 13, 12, 1, 1); R(INK, 20, 12, 1, 1); } },
   { nome: 'Mestra do Espeto', cabelo: ['longo', '#1f1a26'], rosto: (k) => { cilios(k); boca(k); } },
   { nome: 'Gosmenta', rosto: (k) => { const { R } = k; R(INK, 11, 9, 5, 1); R(INK, 10, 10, 1, 1); R(INK, 18, 10, 4, 1); R(INK, 22, 11, 1, 1); R('#ff86c3', 15, 16, 6, 1); laco(k, 11, 2); } },
   { nome: 'Super Marmitona', cabelo: ['longo', '#3a2418'], rosto: (k) => { cilios(k); k.R('#d8324f', 16, 15, 5, 1); } },
