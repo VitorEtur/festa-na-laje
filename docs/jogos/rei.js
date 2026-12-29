@@ -483,7 +483,7 @@ const REI = {
     this.art();
     if (this.mode.pinta) {
       this.mode.pinta(this);
-      for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y - this.cam), 2, 2); }
+      for (const q of parts) { g.fillStyle = q.color; if (this.mode.fina) { g.beginPath(); g.arc(q.x, q.y, 1.6, 0, 6.29); g.fill(); } else g.fillRect(Math.round(q.x), Math.round(q.y - this.cam), 2, 2); }
       if (phase === 'end' && result && this.piece) this.showPiece();
       if (phase === 'champ') this.showKing();
       return;

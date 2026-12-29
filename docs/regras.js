@@ -25,9 +25,10 @@ const pulo = (t, a, b, h) => { const k = entre(t, a, b); return 4 * h * k * (1 -
 const durante = (t, a, b) => t >= a && t < b;
 
 const REGRAS = {
-  travessia: { dura: 5.4, pula: 'pula pra frente', seta: 'um bloco por toque', dicas: ['Cada toque na seta anda um bloco', 'Na água, só em cima da tábua. Ela leva você junto', 'Morreu, acabou: vale até onde você chegou'], cena(t) {
-    const g = D.g, O = [-62, 78], L = this.L || (this.L = [{ tipo: 'chao' }, { tipo: 'pista' }, { tipo: 'pista', risca: true }, { tipo: 'rio' }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }]), f = this.f || (this.f = RUA.chao([{ tipo: 'chao' }, { tipo: 'chao' }, ...L], -2)), [X, Y] = RUA.tela(RUA.C0, -2);
-    g.drawImage(f.cv, O[0] + X - 12, O[1] + Y - f.oy - 2);
+  travessia: { fina: true, dura: 5.4, pula: 'pula pra frente', seta: 'um bloco por toque', dicas: ['Cada toque na seta anda um bloco', 'Na água, só em cima da tábua. Ela leva você junto', 'Morreu, acabou: vale até onde você chegou'], cena(t) {
+    const g = D.g, O = [-46, 67], L = this.L || (this.L = [{ tipo: 'chao' }, { tipo: 'pista' }, { tipo: 'pista', risca: true }, { tipo: 'rio' }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }]), f = this.f || (this.f = RUA.chao([{ tipo: 'chao' }, { tipo: 'chao' }, ...L], -2));
+    g.save();
+    g.imageSmoothingEnabled = true; g.scale(1.15, 1.15); RUA.poeChao(g, O, f, -2);
     // Pulos: [quando, coluna, fileira]. Na tábua, vai junto com ela.
     const P = [[0, 5, 0], [1.1, 5, 1], [1.6, 5, 2], [2.4, 5, 3], [3.7, 6, 4], [4.2, 6, 5]], n = P.findLastIndex((p) => t >= p[0]), a = P[Math.max(0, n - 1)], b = P[n], k = n ? Math.min(1, (t - b[0]) / .16) : 1, leva = (q) => q[2] === 3 ? Math.max(0, Math.min(t, 3.7) - 2.4) * .75 : 0;
     const c = a[1] + leva(a) + (b[1] + leva(b) - a[1] - leva(a)) * k, r = a[2] + (b[2] - a[2]) * k, z = [4, 0, 0, 2, 4, 4], eu = { fant: D.quem.eu[0], skin: D.quem.eu[1], fx: 1 }, fila = k < .5 ? a[2] : b[2];
@@ -36,7 +37,7 @@ const REGRAS = {
       if (q === 2) RUA.poe(g, O, 'kombi', 0, -1, 9.2 - t * 3.6 + (t > 2.6 ? 12 : 0), 2); if (q === 1) RUA.poe(g, O, 'carro', 0, 1, t < 3 ? 2.6 + t * 3.4 : -4 + (t - 3) * 3.4, 1);
       if (q === fila) RUA.pessoa(g, O, eu, c, r, z[a[2]] + (z[b[2]] - z[a[2]]) * k, Math.sin(k * Math.PI) * 9, true, k < 1 ? 1 : 0);
     }
-    D.aperta('setas', P.some(([q], i) => i && durante(t, q, q + .2))); D.texto(String(b[2]), 146, 14, '#ffd23f');
+    g.restore(); D.aperta('setas', P.some(([q], i) => i && durante(t, q, q + .2))); D.texto(String(b[2]), 146, 14, '#ffd23f');
   } },
   chuva: { dura: 4.4, dicas: ['O aviso vermelho mostra onde vai cair', 'Ficar escondido embaixo não adianta: a laje quebra', 'Depois de um tempo, a água sobe'], cena(t) {
     D.chao();
@@ -178,6 +179,7 @@ const REGRA = {
       for (const d of r.dicas) { const li = document.createElement('li'); li.textContent = d; $('r-dicas').append(li); }
       $('k-acao').lastElementChild.textContent = r.acao || 'empurra'; $('k-acao').firstElementChild.textContent = r.acao ? 'CHINELO' : 'TRANCO'; $('k-pulo').hidden = !!r.topo; $('k-setas').lastElementChild.textContent = r.seta || 'anda'; $('k-pulo').lastElementChild.textContent = r.pula || (r.seta ? 'pula' : '2x no ar');
     }
+    const k = r.fina ? 4 : 1; if (cv.width !== 160 * k) { cv.width = 160 * k; cv.height = 88 * k; g.scale(k, k); cv.classList.toggle('fina', k > 1); }
     D.teclas.clear(); g.imageSmoothingEnabled = false; g.fillStyle = r.topo ? '#3a2350' : '#2b2350'; g.fillRect(0, 0, 160, 88);
     r.cena((clock - this.t0) % r.dura);
     for (const k of ['setas', 'pulo', 'acao']) $('k-' + k).classList.toggle('on', D.teclas.has(k));

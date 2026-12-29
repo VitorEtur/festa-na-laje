@@ -264,7 +264,9 @@ function startRound() {
 }
 function setCanvas(playing) {
   const w = game.side && playing ? game.W : 480, h = w * 9 / 16;
-  if (cv.width !== w) { cv.width = w; cv.height = h; }
+  const k = game.side && playing && game.mode.fina ? RUA.E : 1; // prova de desenho liso: mais pontos na tela, mesmas medidas no jogo
+  if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; g.scale(k, k); }
+  cv.classList.toggle('fina', !!(game.side && playing && game.mode.fina));
   g.imageSmoothingEnabled = false;
 }
 function resetBody(p) { Object.assign(p, { alive: true, vx: 0, vy: 0, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, safe: 0, ammo: 0 }); }

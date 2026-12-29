@@ -7,7 +7,7 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
   width: calc(480 * var(--u)); height: calc(270 * var(--u)); overflow: hidden;
   font-family: Pixel, monospace; font-size: calc(8 * var(--u)); line-height: 1.6; color: #fff3df;
 }
-#game { position: absolute; width: 100%; height: 100%; image-rendering: pixelated; }
+#game { position: absolute; width: 100%; height: 100%; image-rendering: pixelated; } #game.fina, #demo.fina { image-rendering: auto; }
 #tags, #lobby { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #tags div {
   position: absolute; left: 0; top: 0; font-size: calc(5 * var(--u)); white-space: nowrap;

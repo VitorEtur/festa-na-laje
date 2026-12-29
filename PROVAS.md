@@ -12,7 +12,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
 | Voo de Pombo | Aprovada | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
-| Travessia | Em teste (refeita 2 vezes) | Câmera inclinada em 3D, percurso infinito, um bloco por toque, só setas. Sem chegada e sem voltar: ganha quem for mais longe. Trânsito e tábuas começam devagar. |
+| Travessia | Aprovada | "A gameplay ficou gostosinha." Um bloco por toque, só setas, sem chegada: ganha quem for mais longe. Desenho liso, em resolução maior e com a câmera mais longe. |
 | Treta na Laje | Aprovada | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
 | Guerra de Chinelo | Aprovada | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |

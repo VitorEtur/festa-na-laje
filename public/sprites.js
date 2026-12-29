@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '2.1'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '2.2'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [

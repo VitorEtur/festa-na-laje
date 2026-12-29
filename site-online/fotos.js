@@ -28,9 +28,9 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
     };
     const c = document.createElement('canvas'), g2 = c.getContext('2d');
     PROVAS.forEach((m, n) => {
-      let k = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
-      Math.random = () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-      const w = m.id === 'fuga' || m.id === 'trator' || m.larga ? 288 : LW, h = m.id === 'fuga' || m.id === 'trator' || m.larga ? 162 : LH; c.width = w; c.height = h;
+      let sd = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
+      Math.random = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const w = m.id === 'fuga' || m.id === 'trator' || m.larga ? 288 : LW, h = m.id === 'fuga' || m.id === 'trator' || m.larga ? 162 : LH; const k = m.fina ? RUA.E : 1; c.width = w * k; c.height = h * k;
       for (let r = 0; r < 24; r++) {
         REI.only = m.id; REI.series = null; players = []; parts = []; leu = m.id;
         while (players.length < 5) newPlayer('b' + Math.random(), 'B', true);
@@ -54,7 +54,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
           if (nota <= melhor) continue;
           melhor = nota; shake = 0; players.forEach((p) => { p.safe = 0; }); REI.theme = n % 4;
           const sobe = m.climb ? 30 : 0; REI.cam += sobe; draw(); REI.cam -= sobe; // mostra mais água
-          g2.drawImage(cv, x, y, w, h, 0, 0, w, h); saida[m.id] = c.toDataURL('image/png');
+          g2.drawImage(cv, x * k, y * k, w * k, h * k, 0, 0, w * k, h * k); saida[m.id] = c.toDataURL('image/png');
         }
       }
     });
