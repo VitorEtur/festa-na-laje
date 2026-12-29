@@ -13,6 +13,7 @@ try { if (parent !== window) PC = parent.PC || null; } catch {}
 let ws = null, wanted = null, state = null, tvOn = true, retry = 0;
 $('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0, 6).toUpperCase();
 $('name').value = store.get('nome') || '';
+document.querySelectorAll('.versao').forEach((p) => { p.textContent = 'versão ' + VERSAO; });
 
 const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
@@ -129,7 +130,7 @@ function render() {
     const sel = $('prova');
     if (sel.options.length !== state.provas.length + 1) {
       sel.textContent = '';
-      for (const [v, n] of [['', 'SORTEIO: todas'], ...state.provas]) sel.append(new Option(n, v));
+      for (const [v, n] of [['', 'SORTEIO'], ...state.provas]) sel.append(new Option(n, v));
     }
     sel.value = state.only;
     const fora = state.fora || [], total = state.provas.length;

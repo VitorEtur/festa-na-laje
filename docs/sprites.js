@@ -1,5 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
+const VERSAO = '1.5'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -238,7 +239,7 @@ const FANTASIAS = [
       O('#e6ad35', 24, 16, 6, 6, 1); R('#c98716', 24, 20, 6, 1); [['#d8323c', 25], ['#4fe3dc', 27], ['#58d05a', 29]].forEach(([q, x]) => R(q, x - (x === 29 ? 1 : 0), 17, 1, 1)); R('#ff86c3', 26, 18, 1, 1); R(c, 27, 19, 2, 1);
     },
     nuca: ['#e6ad35', 7], costas({ R, c }) { R('#2f3f78', 16, 7, 2, 9); R('#a377cf', 11, 15, 12, 2); R('#e6ad35', 10, 17, 4, 2); R('#e6ad35', 20, 17, 4, 2); R(c, 14, 19, 6, 2); } },
-  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 16 provas', meta: 16, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
+  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 17 provas', meta: 17, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
     tras({ R, c, d, k }) { for (let i = 0; i < 9; i++) R(i % 4 === 3 ? d : c, 7 - (i >> 2) - (k ? 1 : 0), 16 + i - (k === 1 ? 1 : 0), 19, 1); },
     frente({ R, O, c, d }) {
       R('#ffffff', 10, 17, 14, 2); for (const x of [11, 14, 17, 20, 23]) R(INK, x, 18, 1, 1); R('#fff3a0', 10, 21, 14, 1); R(c, 16, 19, 3, 2);

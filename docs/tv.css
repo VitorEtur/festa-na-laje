@@ -35,6 +35,7 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #join p, #how { --o: calc(.9 * var(--u)); text-shadow: var(--o) var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 calc(-1 * var(--o)) #1d1430; line-height: 1.4; }
 #how { position: absolute; left: calc(20 * var(--u)); top: calc(97 * var(--u)); font-size: calc(7 * var(--u)); }
 #how b { font-weight: 400; color: #ffd23f; }
+#versao { font-size: calc(6 * var(--u)); color: #cfc4e2; }
 #code { font-size: calc(13 * var(--u)); }
 #hint { position: absolute; bottom: 0; width: 100%; padding: calc(2 * var(--u)) 0; background: rgba(29,20,48,.88); text-align: center; font-size: calc(7 * var(--u)); }
 #offline { position: absolute; left: 0; bottom: 0; width: 100%; padding: calc(4 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); background: #b52b3a; }

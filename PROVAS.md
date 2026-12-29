@@ -20,11 +20,12 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
 | Rojão Aceso | Em teste | |
-| Segura a Coroa | Em teste (refeita) | Mapas próprios, com túneis que ligam um lado ao outro, serra, vidro e churrasqueira. 15 s com a coroa (eram 8). Todos largam à mesma distância. |
+| Coroa na Base | Em teste (nova) | Cada um com a base num canto e um machado girando no meio. Pegar a coroa e levar para casa 2 vezes. Espinhos perto da base, túneis dos lados, caveirinha onde alguém morreu e volta em lugar sorteado. |
+| Segura a Coroa | Guardada | Fora do sorteio enquanto a Coroa na Base é testada; dá para ligar em "escolher provas". Mapas com túneis, serra, vidro e churrasqueira; 15 s com a coroa. |
 | Caça ao Troco | Em teste | |
 
 ## Personagens de conquistar
-Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 16 provas).
+Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 17 provas).
 Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje).
 Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
@@ -37,8 +38,9 @@ Personagens extras, já livres: Entulhão, Capitão Chiclete e Mestre do Espeto 
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.
-- Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura.
+- Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura (na Coroa na Base, cada um no seu canto, espelhado).
 - Personagem de filme, jogo ou anime não entra igual: vira um original da laje, com nome e visual próprios.
+- A versão do jogo aparece na tela inicial e no celular (`VERSAO` em `public/sprites.js`): aumentar a cada publicação.
 - O código da sala tem 6 letras. Todo mundo pode sair; quem manda pode expulsar (5 minutos fora).
 - Personagem: a bolota de sempre, sem parecer infantil. Contorno claro bem leve (`CONTORNO` em `public/sprites.js`).
 - Os 5 pedaços se encaixam e formam uma coroa de verdade.

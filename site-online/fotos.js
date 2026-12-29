@@ -16,6 +16,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
     // O que tem de aparecer em cada foto, em coordenadas da tela.
     const foco = {
       chuva: (J) => J.booms.filter((q) => q.t > .04 && q.t < .14), chinelo: (J) => J.shoes.filter((q) => !q.stuck && q.t > .12 && vivos().every((p) => Math.hypot(p.x - q.x, p.y - q.y) > 22)),
+      base: (J) => (J.ossos.length > 2 && J.t > 8 ? [{ x: 240, y: 140 }] : []),
       corrida: (J) => J.saws.filter((q) => q.x > J.camX + 90 && q.x < J.camX + 300).map((q) => ({ x: q.x - J.camX, y: 150 })), trator: (J) => (J.camX > 200 && J.becos.some((q) => q.c0 * 16 < J.camX + 120 && q.c1 * 16 > J.camX + 60) ? [{ x: 88, y: 130 }] : []),
       enchente: (J) => (J.flood ? vivos().filter((p) => J.flood - p.y < 90).map((p) => ({ x: p.x, y: 190 })) : []),
       rojao: (J) => J.bombs.map((q) => q.by), segura: (J) => (J.prize && J.prize.by ? [J.prize.by] : []),

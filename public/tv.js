@@ -168,7 +168,7 @@ function command(c) {
     if (f.has(k)) f.delete(k); else if (PROVAS.some((q) => q.id === k) && f.size < PROVAS.length - 1) f.add(k); // sobra sempre uma
     try { localStorage.setItem('fora', JSON.stringify([...f])); } catch {}
   } else if (c === 'todas') {
-    REI.fora.clear(); try { localStorage.removeItem('fora'); } catch {}
+    REI.fora.clear(); try { localStorage.setItem('fora', '[]'); } catch {}
   } else if (c === 'rounds') {
     REI.rounds = REI.rounds % 3 + 1;
   } else if (typeof c === 'string' && c.startsWith('prova:')) {
@@ -514,5 +514,7 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-try { for (const k of JSON.parse(localStorage.getItem('fora')) || []) if (PROVAS.some((q) => q.id === k) && REI.fora.size < PROVAS.length - 1) REI.fora.add(k); } catch {}
+$('versao').textContent = 'versão ' + VERSAO;
+REI.fora.add('segura'); // guardada: só entra no sorteio se alguém ligar em "escolher provas"
+try { const f = JSON.parse(localStorage.getItem('fora')); if (f) REI.fora.clear(); for (const k of f || []) if (PROVAS.some((q) => q.id === k) && REI.fora.size < PROVAS.length - 1) REI.fora.add(k); } catch {}
 MUSICA.play('lobby'); refresh(); connect(); requestAnimationFrame(frame);

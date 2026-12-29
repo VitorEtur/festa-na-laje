@@ -59,7 +59,7 @@ const REI = {
   },
   body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, goal: null, fy: 0 }); },
   cell(c, r) {
-    if (this.wrap) c = (c + 24) % 24; else if (c < 0 || c >= this.cols) return '#';
+    if (this.wrap) c = (c + this.cols) % this.cols; else if (c < 0 || c >= this.cols) return '#';
     const row = this.grid[r]; return row ? row[c] : '.';
   },
   at(x, y) { return this.cell(Math.floor(x / 16), Math.floor(y / 16)); },
@@ -303,7 +303,7 @@ const REI = {
       const [c, r] = q[i], d = dist[id(c, r)];
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         let nc = c + a; const nr = r + b;
-        if (this.wrap) nc = (nc + 24) % 24; else if (nc < c0 || nc > cN) continue;
+        if (this.wrap) nc = (nc + this.cols) % this.cols; else if (nc < c0 || nc > cN) continue;
         if (!inside(nr)) continue;
         if ('#^'.includes(this.grid[nr][nc])) continue;
         const k = id(nc, nr), nd = d + cost[k]; if (dist[k] >= 0 && dist[k] <= nd) continue;
@@ -316,7 +316,7 @@ const REI = {
     for (let k = 0; k < 4; k++) {
       let best = dist[id(c, r)], go = null;
       for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
-        const nc = this.wrap ? (c + a + 24) % 24 : c + a, nr = r + b;
+        const nc = this.wrap ? (c + a + this.cols) % this.cols : c + a, nr = r + b;
         if (nc < c0 || nc > cN || !inside(nr)) continue;
         const d = dist[id(nc, nr)];
         if (d >= 0 && (best < 0 || d < best)) { best = d; go = [nc, nr, a, b]; }
@@ -397,7 +397,7 @@ const REI = {
 
   // ---------- desenho ----------
   art() {
-    if (this.sky) return;
+    this.ceus = this.ceus || {}; if (this.sky = this.ceus[this.W]) return; // um fundo para cada largura de tela
     const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
     const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // Entardecer, noite, manhã e chuva: morro com casas ao fundo.
@@ -407,7 +407,7 @@ const REI = {
       { sky: ['#4aa8e0', '#78c4ea', '#a8dcef', '#d8f0ee'], hill: '#4f9a78', far: ['#e0a07a', '#d98a6c', '#e8bd8a'], near: ['#b8685a', '#c67a5c', '#a85a56'], win: '#6b4458', sun: '#fff6c8', haze: 'rgba(188,224,238,.74)' },
       { sky: ['#3a4258', '#4a546c', '#5d6980', '#74808f'], hill: '#38414f', far: ['#4f5668', '#575f70', '#474e60'], near: ['#343a4b', '#3c4354', '#2e3443'], win: '#ffcf73', sun: null, haze: 'rgba(44,52,70,.7)' },
     ];
-    this.sky = themes.map((t, k) => cvs(this.W, this.H, (s) => {
+    this.sky = this.ceus[this.W] = themes.map((t, k) => cvs(this.W, this.H, (s) => {
       const rnd = rng(31 + k * 97);
       t.sky.forEach((c, i) => { s.fillStyle = c; s.fillRect(0, i * 42, this.W, 120); });
       for (let i = 1; i < 4; i++) { s.fillStyle = t.sky[i]; for (let x = 0; x < this.W; x += 4) if ((x / 4) % 2) s.fillRect(x, i * 42 - 3, 4, 3); }
@@ -459,12 +459,12 @@ const REI = {
     const cx = Math.round(this.camX), m = cx * .25 % (this.W * 2);
     if (cx) for (let i = 0; i < 3; i++) { const x = Math.round(i * this.W - m); if (x > this.W || x < -this.W) continue; if (i % 2) { g.save(); g.translate(x + this.W, 0); g.scale(-1, 1); g.drawImage(this.sky[this.theme], 0, 0); g.restore(); } else g.drawImage(this.sky[this.theme], x, 0); }
     else g.drawImage(this.sky[this.theme], 0, 0);
-    if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % 216 | 0, 1, 6); }
+    if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % this.H | 0, 1, 6); }
     g.save();
     const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
     g.translate(sx - cx, -cam);
-    const c0 = Math.floor(cx / 16), c1 = Math.min(this.cols, c0 + 25);
-    const r0 = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r0 + 15);
+    const c0 = Math.floor(cx / 16), c1 = Math.min(this.cols, c0 + Math.ceil(this.W / 16) + 1);
+    const r0 = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r0 + Math.ceil(this.H / 16) + 1);
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const ch = this.grid[r][c];
       if (ch === '.') continue;
