@@ -48,7 +48,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
 - `public/pc.html` e `public/pc.js`: a TV e o controle na mesma janela, para jogar com teclado
-- `public/progresso.js`: o progresso de cada jogador, guardado no aparelho dele. Hoje todos os personagens estão liberados (`tudo: true`); as condições ficam em `sprites.js`, no campo `trava`
+- `public/progresso.js`: o progresso de cada jogador, guardado no aparelho dele. As seções do vestiário ficam em `GRUPOS`, no mesmo arquivo; as condições de desbloqueio ficam em `sprites.js`, no campo `trava` (`tudo: true` libera todos)
 - `public/fotos/`: a foto de cada prova na seleção (tiradas por `site-online/fotos.js`)
 
 ## Versão de teste online

@@ -102,7 +102,7 @@ let numeros = 0;
 function newPlayer(id, name, bot) {
   const skin = freeSlot();
   if (skin < 0 || players.length >= MAX) return null;
-  const livres = FANTASIAS.map((_, i) => i).filter((i) => !players.some((q) => q.fant % ELA === i));
+  const livres = FANTASIAS.map((_, i) => i).filter((i) => !players.some((q) => q.fant % ELA === i) && (bot || !FANTASIAS[i].trava)); // gente nova começa com um dos liberados; robô usa qualquer um
   const p = { id, num: ++numeros, name, bot, skin, fant: livres[Math.random() * livres.length | 0] + (Math.random() < .5 ? ELA : 0), online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
     fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0, jn: 0 };
   players.push(p);

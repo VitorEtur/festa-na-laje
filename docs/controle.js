@@ -79,7 +79,7 @@ function onMessage(m) {
   else if (m.t === 'state') {
     state = m;
     // Ao entrar, veste o que a pessoa escolheu da última vez.
-    if (!lookSent) { lookSent = true; const [f, c] = (store.get('visual') || '').split(':').map(Number); if (PROGRESSO.livre(f) && COLORS[c] && (f !== m.fant || c !== m.skin)) tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
+    if (!lookSent) { lookSent = true; const [f, c] = (store.get('visual') || '').split(':').map(Number); if (PROGRESSO.livre(f) && COLORS[c] && (f !== m.fant || c !== m.skin)) tell({ t: 'cmd', c: `visual:${f}:${c}` }); else if (!PROGRESSO.livre(m.fant)) tell({ t: 'cmd', c: `visual:${PROGRESSO.sorteia() + (m.fant >= ELA ? ELA : 0)}:${m.skin}` }); }
     render();
   }
   else if (m.t === 'feito') { for (const i of PROGRESSO.soma(m.e)) desbloqueou(i); if (state) render(); }
@@ -179,11 +179,14 @@ function vestiario(on) {
   $('vest').hidden = !on; clearInterval(animado);
   if (!on) return;
   PROGRESSO.ler(); vendo = state.fant % ELA; ela = state.fant - vendo; $('v-grade').textContent = '';
-  FANTASIAS.forEach((F, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
-    b.onclick = () => { vendo = i; if (PROGRESSO.livre(i)) { PROGRESSO.viu(i); dress(i + ela, state.skin); } pintaVest(); render(); };
-    $('v-grade').append(b);
-  });
+  for (const [nome, is] of secoes()) {
+    const h = document.createElement('h3'), n = document.createElement('span'); h.textContent = nome; h.dataset.is = is.join(); h.append(n); $('v-grade').append(h);
+    for (const i of is) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+      b.onclick = () => { vendo = i; if (PROGRESSO.livre(i)) { PROGRESSO.viu(i); dress(i + ela, state.skin); } pintaVest(); render(); };
+      $('v-grade').append(b);
+    }
+  }
   pintaVest(); $('v-grade').querySelector('.vendo').scrollIntoView({ block: 'nearest' });
   // Prévia andando no palco.
   let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 27); g.drawImage(makeSprite(vendo + ela, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
@@ -195,7 +198,8 @@ function pintaVest() {
   $('v-barra').hidden = ok || t.meta < 2; $('v-barra').firstElementChild.style.width = t ? PROGRESSO.quanto(vendo) / t.meta * 100 + '%' : 0;
   if (!ok && t.meta > 1) $('v-txt').textContent += ` (${PROGRESSO.quanto(vendo)} de ${t.meta})`;
   $('cores').hidden = !ok; document.querySelectorAll('[data-ela]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ela * ELA === ela));
-  for (const b of $('v-grade').children) {
+  for (const h of $('v-grade').querySelectorAll('h3')) { const v = h.dataset.is.split(',').map(Number); h.lastChild.textContent = PROGRESSO.tudo ? '' : `${v.filter((i) => PROGRESSO.livre(i)).length} de ${v.length}`; }
+  for (const b of $('v-grade').querySelectorAll('button')) {
     const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}/${ela}`;
     if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i + ela, state.skin)); }
     b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant % ELA ? 'usando' : ''} ${livre && !PROGRESSO.tudo && PROGRESSO.novo(i) ? 'novo' : ''}`;

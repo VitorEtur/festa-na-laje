@@ -1,8 +1,23 @@
 'use strict';
 // Progresso do jogador: fica guardado neste aparelho (localStorage). A TV manda o que aconteceu ("feito")
 // e aqui a gente soma e descobre o que desbloqueou. As condições estão em FANTASIAS (sprites.js), no campo "trava".
+// Seções do vestiário, na ordem em que aparecem. Personagem novo que não estiver aqui cai em "Recém-chegados".
+const GRUPOS = [
+  ['Originais da Laje', ['funkeiro', 'churrasqueiro', 'motoboy', 'seguranca', 'craque', 'cria', 'capivara', 'pedreiro', 'choque']],
+  ['Fantasiados: Heróis', ['morcego', 'claudiovento', 'zecorreria', 'brutamontes', 'aranha', 'lataria', 'chiclete', 'marmita', 'vento', 'lampada']],
+  ['Fantasiados: Vilões', ['curinga', 'tita', 'entulhao', 'espeto', 'gosma']],
+  ['Lendas', ['ninja', 'pirata', 'cangaceiro', 'lutador', 'astronauta', 'zeus', 'farao', 'dourado']],
+  ['Bichos e criaturas', ['dino', 'et', 'caveira', 'pombo', 'sapo', 'cofrinho', 'foguinho']],
+  ['Clima de festa', ['palhaco', 'noel', 'duende', 'neve']],
+];
+// Devolve [título, índices em FANTASIAS] de cada seção.
+function secoes() {
+  const usados = new Set(), v = GRUPOS.map(([nome, ids]) => [nome, ids.map((id) => FANTASIAS.findIndex((F) => F.id === id)).filter((i) => i >= 0 && !usados.has(i) && usados.add(i))]);
+  v.push(['Recém-chegados', FANTASIAS.map((_, i) => i).filter((i) => !usados.has(i))]);
+  return v.filter(([, is]) => is.length);
+}
 const PROGRESSO = {
-  tudo: true, // todos os personagens liberados. false: volta a pedir as conquistas do campo "trava"
+  tudo: false, // true: todos os personagens liberados, sem pedir as conquistas do campo "trava"
   s: null,
   ler() {
     let q = null; try { q = JSON.parse(localStorage.getItem('progresso')); } catch {}
@@ -14,6 +29,7 @@ const PROGRESSO = {
   gravar() { try { localStorage.setItem('progresso', JSON.stringify(this.s)); } catch {} },
   quanto(i) { i %= ELA; const t = FANTASIAS[i].trava; return t ? Math.min(t.meta, t.v(this.s) || 0) : 0; },
   livre(i) { i %= ELA; const F = FANTASIAS[i]; return !!F && (this.tudo || !F.trava || this.quanto(i) >= F.trava.meta); },
+  sorteia() { const v = FANTASIAS.map((_, i) => i).filter((i) => this.livre(i)); return v[Math.random() * v.length | 0]; },
   total() { return FANTASIAS.filter((_, i) => this.livre(i)).length; },
   // Soma o que a TV mandou e devolve os índices recém-desbloqueados. Cada aviso só conta uma vez.
   soma(e) {

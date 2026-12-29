@@ -25,12 +25,11 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Caça ao Troco | Em teste | |
 
 ## Personagens de conquistar
-Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 17 provas).
-Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje).
+Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Gosma do Ralo (vencer 10 rodadas), Duende (terminar 2 partidas), Papai Noel (terminar 5 partidas), Rei Dourado (vencer 16 provas diferentes).
+Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Coroa na Base), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje), Entulhão (Treta na Laje), Capitão Chiclete (Guerra de Pisão), Mestre do Espeto (Chuva de Botijão), Super Marmita (Guerra de Chinelo), Pé de Vento (Corrida na Laje), Capitão Lâmpada (Fuga na Viela).
 Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
-**Hoje está tudo liberado** (pedido depois do primeiro teste). As conquistas continuam contando; para voltar a exigir, `tudo: false` em `public/progresso.js`.
-Personagens extras, já livres: Entulhão, Capitão Chiclete, Mestre do Espeto, Gosma do Ralo, Super Marmita, Pé de Vento, Capitão Lâmpada, Papai Noel, Duende e Cria da Laje (originais da casa).
+**O desbloqueio voltou na 2.3**: 20 personagens liberados desde o começo e 23 por conquista, divididos em seções no vestiário. O que cada um já tinha conquistado continua valendo. Para liberar tudo, `tudo: true` em `public/progresso.js`.
 O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`public/leitor.js`; só em https).
 
 ## Decisões que valem para o jogo todo

@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '2.2.1'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '2.3'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -207,7 +207,7 @@ const FANTASIAS = [
       R('#a8445f', 15, 7, 5, 1); R('#ffd23f', 16, 3, 3, 4); R('#fff3a0', 16, 3, 1, 3);
     },
     nuca: ['#ff9ab8', 8], costas({ R, c }) { R('#ff9ab8', 9, 10, 16, 11); R(c, 10, 20, 14, 1); R('#e8708f', 16, 15, 3, 3); R('#ff9ab8', 17, 16, 1, 1); R('#ffd23f', 16, 3, 3, 4); } },
-  { id: 'farao', nome: 'Faraó', trava: { txt: 'Vença o Segura a Coroa', meta: 1, v: (s) => s.provas.segura }, pele: PELE[1], roupa: '#f7f1e6', perna: PELE[1], pe: '#ffd23f',
+  { id: 'farao', nome: 'Faraó', trava: { txt: 'Vença a Coroa na Base', meta: 1, v: (s) => s.provas.base || s.provas.segura }, pele: PELE[1], roupa: '#f7f1e6', perna: PELE[1], pe: '#ffd23f',
     frente({ R, O, c, olhos }) {
       O('#ffd23f', 8, 7, 18, 6, 2); R('#ffd23f', 8, 11, 4, 9); R('#ffd23f', 23, 11, 3, 9);
       for (let y = 8; y < 20; y += 2) { R('#2b4fa8', 8, y, y < 11 ? 0 : 4, 1); if (y > 10) R('#2b4fa8', 23, y, 3, 1); } for (const x of [11, 14, 19, 22]) R('#2b4fa8', x, 7, 1, 3);
@@ -239,7 +239,7 @@ const FANTASIAS = [
       O('#e6ad35', 24, 16, 6, 6, 1); R('#c98716', 24, 20, 6, 1); [['#d8323c', 25], ['#4fe3dc', 27], ['#58d05a', 29]].forEach(([q, x]) => R(q, x - (x === 29 ? 1 : 0), 17, 1, 1)); R('#ff86c3', 26, 18, 1, 1); R(c, 27, 19, 2, 1);
     },
     nuca: ['#e6ad35', 7], costas({ R, c }) { R('#2f3f78', 16, 7, 2, 9); R('#a377cf', 11, 15, 12, 2); R('#e6ad35', 10, 17, 4, 2); R('#e6ad35', 20, 17, 4, 2); R(c, 14, 19, 6, 2); } },
-  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 17 provas', meta: 17, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
+  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença 16 provas diferentes', meta: 16, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
     tras({ R, c, d, k }) { for (let i = 0; i < 9; i++) R(i % 4 === 3 ? d : c, 7 - (i >> 2) - (k ? 1 : 0), 16 + i - (k === 1 ? 1 : 0), 19, 1); },
     frente({ R, O, c, d }) {
       R('#ffffff', 10, 17, 14, 2); for (const x of [11, 14, 17, 20, 23]) R(INK, x, 18, 1, 1); R('#fff3a0', 10, 21, 14, 1); R(c, 16, 19, 3, 2);
@@ -262,7 +262,7 @@ const FANTASIAS = [
     },
     nuca: ['#ffd23f', 6], costas({ R }) { R(PELE[0], 10, 11, 14, 6); R('#c98716', 8, 10, 18, 1); R('#ff9838', 10, 17, 14, 5); R('#e8f58a', 10, 19, 14, 1); } },
   // Brutamontes feito de resto de obra: cabeça de tijolo furado, corpo de cimento.
-  { id: 'entulhao', nome: 'Entulhão', pele: '#d9703f', roupa: '#a7a3ad', perna: '#8b8792', pe: '#6a6673',
+  { id: 'entulhao', nome: 'Entulhão', trava: { txt: 'Vença a Treta na Laje', meta: 1, v: (s) => s.provas.treta }, pele: '#d9703f', roupa: '#a7a3ad', perna: '#8b8792', pe: '#6a6673',
     frente({ R, O, c, d }) {
       O('#a7a3ad', 8, 16, 18, 6, 1); R('#8b8792', 8, 20, 18, 1); R('#c9c5cf', 9, 17, 5, 1); R(c, 12, 18, 10, 2); R(d, 12, 19, 10, 1);
       R('#d9703f', 9, 6, 16, 11); R('#f0935c', 9, 6, 16, 1); R('#a94c28', 9, 16, 16, 1); for (const x of [11, 15, 19]) R('#7d3219', x, 7, 3, 2);
@@ -271,7 +271,7 @@ const FANTASIAS = [
     },
     nuca: ['#d9703f', 6], costas({ R, c }) { R('#a94c28', 9, 11, 16, 1); for (const x of [13, 19]) R('#a94c28', x, 7, 1, 4); R('#a94c28', 16, 12, 1, 5); R('#8b8792', 10, 20, 14, 1); R(c, 12, 18, 10, 2); } },
   // Capitão de goma: braço que estica e bola de chiclete.
-  { id: 'chiclete', nome: 'Capitão Chiclete', pele: '#ff9fd0', roupa: '#f7f4ff', perna: '#ff9fd0', pe: '#e060a4',
+  { id: 'chiclete', nome: 'Capitão Chiclete', trava: { txt: 'Vença a Guerra de Pisão', meta: 1, v: (s) => s.provas.pisao }, pele: '#ff9fd0', roupa: '#f7f4ff', perna: '#ff9fd0', pe: '#e060a4',
     tras({ R, k }) { const y = k === 1 ? 1 : 0; R('#ff9fd0', 3, 17 - y, 8, 2); R('#e060a4', 3, 19 - y, 8, 1); R('#ff9fd0', 1, 14 - y, 4, 5); },
     frente({ R, O, c, d, k, olhos }) {
       R(c, 10, 18, 14, 1); R(c, 10, 20, 14, 1); R(d, 15, 17, 4, 2); R('#ffd3ea', 11, 11, 1, 3); olhos();
@@ -280,7 +280,7 @@ const FANTASIAS = [
     },
     nuca: ['#ff9fd0', 9], costas({ R, O, c, d }) { O('#ffffff', 10, 5, 14, 4, 1); R(c, 9, 8, 16, 2); R(d, 9, 9, 16, 1); R(c, 10, 18, 14, 1); R(c, 10, 20, 14, 1); } },
   // Espadachim de churrasco: dois espetos nas costas.
-  { id: 'espeto', nome: 'Mestre do Espeto', pele: PELE[1], roupa: '#2f3352', perna: '#20233c', pe: '#d9b98a',
+  { id: 'espeto', nome: 'Mestre do Espeto', trava: { txt: 'Vença a Chuva de Botijão', meta: 1, v: (s) => s.provas.chuva }, pele: PELE[1], roupa: '#2f3352', perna: '#20233c', pe: '#d9b98a',
     tras({ R, k }) {
       const y = k === 1 ? 1 : 0;
       for (const [x, s] of [[4, 1], [28, -1]]) for (let i = 0; i < 14; i++) { const q = i < 1 ? '#e8ecf5' : i < 3 ? '#8a3b22' : i < 5 ? '#58b04a' : i < 8 ? '#a94c28' : i < 10 ? '#ffd23f' : '#c9ccd8'; R(q, x + s * (i >> 1) - (i > 0 && i < 10 ? 1 : 0), 4 + i - y, i > 0 && i < 10 ? 4 : 2, 1); }
@@ -291,7 +291,7 @@ const FANTASIAS = [
     },
     nuca: ['#1f1a26', 7], costas({ R, O, c }) { O('#1f1a26', 14, 3, 6, 4, 1); R(c, 15, 6, 4, 1); R(PELE[1], 12, 15, 10, 2); R(c, 10, 20, 14, 2); R('#a94c28', 12, 17, 2, 3); R('#a94c28', 20, 17, 2, 3); } },
   // Gosma que saiu do ralo da laje: três olhos desencontrados, ralo na cabeça e bolhas.
-  { id: 'gosma', nome: 'Gosma do Ralo', pele: '#35c9a5', roupa: '#35c9a5', perna: '#1f9c86', pe: '#157a70',
+  { id: 'gosma', nome: 'Gosma do Ralo', trava: { txt: 'Vença 10 rodadas', meta: 10, v: (s) => s.vitorias }, pele: '#35c9a5', roupa: '#35c9a5', perna: '#1f9c86', pe: '#157a70',
     tras({ R, O, k }) { const y = k === 1 ? 1 : 0; O('#1f9c86', 5, 15 + y, 7, 7, 2); O('#1f9c86', 23, 17 - y, 6, 5, 2); R('#1f9c86', 6, 21 + y, 2, 3); R('#1f9c86', 26, 21 - y, 2, 3); O('#a9f5dc', 5, 8 - y, 3, 3, 1); R('#a9f5dc', 27, 11 + y, 2, 2); },
     frente({ R, O, c, d, k }) {
       O('#35c9a5', 8, 7, 18, 14, 4); O('#35c9a5', 7, 15, 20, 7, 2); R('#8df0d0', 11, 9, 1, 4); R('#8df0d0', 12, 8, 3, 1);
@@ -303,7 +303,7 @@ const FANTASIAS = [
     },
     nuca: ['#35c9a5', 7], costas({ R, O, c, d }) { O('#35c9a5', 7, 14, 20, 8, 2); O('#aab2c5', 10, 4, 10, 4, 1); for (const x of [12, 14, 16, 18]) R('#4b5270', x, 5, 1, 2); for (const [x, y] of [[12, 11], [20, 13], [15, 15]]) R('#8df0d0', x, y, 2, 2); R(c, 9, 19, 16, 2); R(d, 9, 20, 16, 1); } },
   // Fortão que voa: queixo enorme, topete e toalha de mesa no lugar da capa.
-  { id: 'marmita', nome: 'Super Marmita', pele: PELE[1], roupa: '#ff9838', perna: '#ff9838', pe: '#f7f1e6',
+  { id: 'marmita', nome: 'Super Marmita', trava: { txt: 'Vença a Guerra de Chinelo', meta: 1, v: (s) => s.provas.chinelo }, pele: PELE[1], roupa: '#ff9838', perna: '#ff9838', pe: '#f7f1e6',
     tras({ R, c, k }) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) R((i + j) % 2 ? '#ffffff' : c, 1 + i * 3 + (j < 1 ? 2 : 0), 14 + j * 2 - (k === 1 ? 1 : 0) - (k && i < 2 ? 1 : 0), 3, 2); },
     frente({ R, O, olhos }) {
       O('#ff9838', 8, 16, 18, 6, 1); O('#dfe4ee', 14, 18, 7, 4, 1); R('#8a91a8', 14, 19, 7, 1); R('#8a91a8', 17, 18, 1, 1);
@@ -313,7 +313,7 @@ const FANTASIAS = [
     },
     nuca: ['#3a2418', 6], costas({ R, c }) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) R((i + j) % 2 ? '#ffffff' : c, 9 + i * 4, 15 + j * 2, 4, 2); } },
   // Velocista: cabelo todo para trás, óculos de vento e tênis gigante.
-  { id: 'vento', nome: 'Pé de Vento', pele: PELE[0], roupa: '#f7f4ff', perna: PELE[0], pe: '#8a5cff',
+  { id: 'vento', nome: 'Pé de Vento', trava: { txt: 'Vença a Corrida na Laje', meta: 1, v: (s) => s.provas.corrida }, pele: PELE[0], roupa: '#f7f4ff', perna: PELE[0], pe: '#8a5cff',
     tras({ R, k }) { const p = k ? 2 : 0; for (const [x, y, w] of [[3, 17, 6], [1, 20, 8], [4, 23, 5]]) R('#cfe9ff', x - (x > 1 ? p : 0), y, w, 1); },
     frente({ R, O, c, d, k }) {
       R(c, 10, 18, 14, 2); R('#8a5cff', 16, 17, 3, 4);
@@ -323,7 +323,7 @@ const FANTASIAS = [
     },
     nuca: ['#8a5cff', 5], costas({ R, c }) { R(PELE[0], 12, 15, 10, 2); R(c, 10, 18, 14, 2); for (const x of [10, 18]) { R('#8a5cff', x, 22, 7, 2); R('#ffffff', x, 24, 7, 1); } } },
   // Herói da luz: a cabeça é uma lâmpada acesa, com a rosca servindo de gola.
-  { id: 'lampada', nome: 'Capitão Lâmpada', pele: '#ffe27a', roupa: '#3a4a7a', perna: '#2a3560', pe: '#aab2c5',
+  { id: 'lampada', nome: 'Capitão Lâmpada', trava: { txt: 'Vença a Fuga na Viela', meta: 1, v: (s) => s.provas.fuga }, pele: '#ffe27a', roupa: '#3a4a7a', perna: '#2a3560', pe: '#aab2c5',
     tras({ R, k }) { const q = k ? '#ffd23f' : '#fff3a0'; for (const [x, y, w, h] of [[4, 8, 3, 1], [27, 8, 3, 1], [6, 3, 2, 1], [26, 3, 2, 1], [5, 13, 2, 1], [27, 13, 2, 1]]) R(q, x, y, w, h); },
     frente({ R, O, c, d }) {
       O('#ffe27a', 9, 1, 16, 14, 4); O('#fff8cf', 11, 3, 9, 9, 3); R('#ffffff', 12, 4, 2, 3); R('#ffd23f', 22, 5, 2, 6);
@@ -333,7 +333,7 @@ const FANTASIAS = [
     },
     nuca: ['#ffe27a', 9], costas({ R, O, c }) { O('#ffe27a', 9, 1, 16, 14, 4); O('#fff8cf', 11, 3, 12, 9, 3); R('#aab2c5', 11, 15, 12, 3); R('#6d7391', 11, 16, 12, 1); R(c, 10, 18, 14, 3); } },
   // Papai Noel: gorro caído, barbona e saco de presente na cor do jogador.
-  { id: 'noel', nome: 'Papai Noel', pele: PELE[2], roupa: '#d8323c', perna: '#d8323c', pe: '#1d1430',
+  { id: 'noel', nome: 'Papai Noel', trava: { txt: 'Termine 5 partidas', meta: 5, v: (s) => s.partidas }, pele: PELE[2], roupa: '#d8323c', perna: '#d8323c', pe: '#1d1430',
     tras({ R, O, c, d, k }) { const y = k === 1 ? 1 : 0; O(c, 2, 11 - y, 10, 11, 3); R(d, 3, 19 - y, 8, 2); R('#ffd23f', 6, 11 - y, 2, 10); R('#ffd23f', 5, 9 - y, 4, 2); },
     frente({ R, O, olhos }) {
       O('#d8323c', 9, 16, 16, 6, 1); R('#1d1430', 9, 19, 16, 2); R('#ffd23f', 15, 19, 4, 2);
@@ -342,7 +342,7 @@ const FANTASIAS = [
     },
     nuca: ['#d8323c', 5], costas({ R, O, c, d }) { O('#ffffff', 9, 8, 16, 3, 1); R('#d8323c', 10, 11, 14, 6); O(c, 11, 12, 12, 10, 3); R(d, 12, 20, 10, 1); R('#ffd23f', 16, 12, 2, 9); } },
   // Duende: gorro em pé com guizo, orelhas compridas e roupa listrada.
-  { id: 'duende', nome: 'Duende', pele: PELE[2], roupa: '#2f9a4a', perna: '#f7f1e6', pe: '#d8323c',
+  { id: 'duende', nome: 'Duende', trava: { txt: 'Termine 2 partidas', meta: 2, v: (s) => s.partidas }, pele: PELE[2], roupa: '#2f9a4a', perna: '#f7f1e6', pe: '#d8323c',
     frente({ R, O, c, d, olhos }) {
       R('#1f7436', 10, 20, 14, 1); for (let x = 10; x < 24; x += 4) R('#d8323c', x, 17, 2, 2); R('#ffd23f', 16, 18, 2, 2); R('#d8323c', 12, 22, 3, 1); R('#d8323c', 19, 22, 3, 1);
       for (const [x, s] of [[9, -1], [24, 1]]) { R(PELE[2], x, 12, 2, 3); R(PELE[2], x + s * 2, 11, 2, 3); R(PELE[2], x + s * 4, 10, 2, 2); R('#d98a72', x + s, 12, 2, 1); }

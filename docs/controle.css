@@ -108,6 +108,8 @@ select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0;
 #v-txt { font-size: 11px; min-height: 18px; }
 #v-barra { width: 200px; height: 14px; background: #1d1430; border: 3px solid #5d5170; } #v-barra i { display: block; height: 100%; background: #ffd23f; }
 #v-grade { overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 12px; align-content: start; }
+#v-grade h3 { grid-column: 1 / -1; position: sticky; top: -12px; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin: 6px -12px 0; padding: 10px 12px; font-size: 12px; font-weight: 400; color: #ffd23f; background: #1d1430; } #v-grade h3 span { color: #b9aecb; white-space: nowrap; }
+#v-grade button { scroll-margin-top: 44px; }
 #v-grade button { position: relative; display: grid; place-items: center; padding: 8px 4px; min-height: 70px; background: #43395a; box-shadow: none; }
 #v-grade canvas { width: 100%; max-width: 68px; image-rendering: pixelated; }
 #v-grade .preso { background: #241838; } #v-grade .preso canvas { filter: brightness(.16) saturate(0); }
