@@ -16,12 +16,12 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
     // O que tem de aparecer em cada foto, em coordenadas da tela.
     const foco = {
       chuva: (J) => J.booms.filter((q) => q.t > .04 && q.t < .14), chinelo: (J) => J.shoes.filter((q) => !q.stuck && q.t > .12 && vivos().every((p) => Math.hypot(p.x - q.x, p.y - q.y) > 22)),
-      corrida: (J) => J.saws.filter((q) => Math.hypot(q.x - J.goal.x, q.y - J.goal.y) < 130).map((q) => ({ x: (q.x + J.goal.x) / 2, y: (q.y + J.goal.y) / 2 })),
+      corrida: (J) => J.saws.filter((q) => q.x > J.camX + 90 && q.x < J.camX + 300).map((q) => ({ x: q.x - J.camX, y: 150 })), trator: (J) => (J.camX > 200 && J.becos.some((q) => q.c0 * 16 < J.camX + 120 && q.c1 * 16 > J.camX + 60) ? [{ x: 88, y: 130 }] : []),
       enchente: (J) => (J.flood ? vivos().filter((p) => J.flood - p.y < 90).map((p) => ({ x: p.x, y: 190 })) : []),
       rojao: (J) => J.bombs.map((q) => q.by), segura: (J) => (J.prize && J.prize.by ? [J.prize.by] : []),
       piso: (J) => J.crumbs.filter((c) => c.vy < 160 && c.vy > 40), moedas: (J) => J.coins.filter((c) => J.coins.some((d) => d !== c && Math.hypot(c.x - d.x, c.y - d.y) < 80)),
       pombo: (J) => J.voo.torres.filter((q) => q.x > 90 && q.x < 200).map((q) => ({ x: q.x + 12, y: q.y + q.alto / 2 - 18 })), jato: (J) => (J.teto > 40 ? vivos().filter((p) => p.jato).map((p) => ({ x: p.x, y: J.teto + 24 })) : []),
-      travessia: () => vivos().filter((p) => p.y > 60 && p.y < 150).map((p) => ({ x: p.x, y: 124 })),
+      travessia: () => vivos().filter((p) => p.y - REI.cam > 60 && p.y - REI.cam < 150 && REI.cam > 40).map((p) => ({ x: p.x, y: 124 })),
       treta: () => (tiles.some((t) => t.s === 2) ? vivos() : []),
       pisao: () => vivos().filter((p) => p.squash > .05), varal: (J) => J.wires.filter((w) => w.wait <= 0).map((w) => ({ x: w.x, y: w.floor - 40 })),
     };
@@ -29,7 +29,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
     PROVAS.forEach((m, n) => {
       let k = 7 + n * 1013, melhor = -1; // sorteio fixo: a foto sai sempre igual
       Math.random = () => { k = k + 0x6D2B79F5 | 0; let t = Math.imul(k ^ k >>> 15, 1 | k); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-      const w = m.id === 'fuga' || m.larga ? 288 : LW, h = m.id === 'fuga' || m.larga ? 162 : LH; c.width = w; c.height = h;
+      const w = m.id === 'fuga' || m.id === 'trator' || m.larga ? 288 : LW, h = m.id === 'fuga' || m.id === 'trator' || m.larga ? 162 : LH; c.width = w; c.height = h;
       for (let r = 0; r < 24; r++) {
         REI.only = m.id; REI.series = null; players = []; parts = []; leu = m.id;
         while (players.length < 5) newPlayer('b' + Math.random(), 'B', true);
@@ -46,7 +46,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
             const f = (foco[m.id] ? foco[m.id](REI) : vivos())[0]; if (!f) continue;
             const cam = f.y > 216 ? REI.cam : 0;
             x = Math.max(0, Math.min(REI.W - w, Math.round(f.x - w / 2))); y = Math.max(0, Math.min(REI.H - h, Math.round(f.y - cam - h * .55)));
-            const dentro = vivos().filter((p) => p.x > x + 14 && p.x < x + w - 14 && p.y - REI.cam > y + 20 && p.y - REI.cam < y + h - 8);
+            const dentro = vivos().filter((p) => p.x - REI.camX > x + 14 && p.x - REI.camX < x + w - 14 && p.y - REI.cam - (m.climb ? 30 : 0) > y + 20 && p.y - REI.cam - (m.climb ? 30 : 0) < y + h - 8);
             const juntos = dentro.filter((p) => dentro.some((q) => q !== p && Math.hypot(p.x - q.x, p.y - q.y) < 22)).length;
             nota = dentro.length * 2 - juntos + (m.id === 'piso' ? REI.crumbs.filter((q) => q.x > x && q.x < x + w - 16 && q.y > y && q.y < y + h - 16).length * 1.5 : 0);
           }

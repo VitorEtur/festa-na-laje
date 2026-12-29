@@ -1,8 +1,7 @@
 'use strict';
 // Travessia: rodovia com moto, carro e ônibus, e um córrego com tábuas. Vista de cima, com motor próprio.
 const RUA = {
-  // Alturas na tela (384x216). A calçada de cima fica logo abaixo do placar.
-  CIMA: 46, MEIO: [106, 120], BAIXO: 200,
+  CIMA: 46, // calçada da chegada
   // w: largura; h: altura do desenho; c: cores. Desenhados virados para a direita.
   tipos: {
     moto: { w: 24, h: 23, cores: ['#ff5a4e', '#3fa7ff', '#58d05a'], pinta(R, c) {
@@ -53,50 +52,67 @@ const RUA = {
     g.drawImage(im, X, Y);
     if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(X + 16 + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), Y + 2 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
   },
-  // Chão parado: calçadas, canteiro e asfalto.
-  chao() {
-    if (this.fundo) return this.fundo;
-    const cv = this.fundo = document.createElement('canvas'); cv.width = 384; cv.height = 216; const s = cv.getContext('2d'), R = (q, x, y, w, h) => { s.fillStyle = q; s.fillRect(x, y, w, h); };
-    const calcada = (y, h) => { R('#a89cae', 0, y, 384, h); for (let x = 0; x < 384; x += 12) for (let k = 0; k < h; k += 6) if ((x / 12 + k / 6) % 2) R('#93869c', x, y + k, 12, Math.min(6, h - k)); };
-    calcada(0, 46); R('#e8dccb', 0, 43, 384, 3); R('#5d5170', 0, 45, 384, 1);
-    R('#4c4460', 0, 120, 384, 80); for (let i = 0; i < 160; i++) R(i % 2 ? '#443c57' : '#544b69', i * 137 % 384, 121 + i * 53 % 78, 2, 1);
-    for (const y of [136, 152, 184]) for (let x = 4; x < 384; x += 26) R('#d8cfe0', x, y, 13, 1); R('#ffd23f', 0, 167, 384, 1); R('#ffd23f', 0, 169, 384, 1);
-    R('#4f8a4a', 0, 106, 384, 14); for (let i = 0; i < 90; i++) R(i % 3 ? '#63a457' : '#3f7440', i * 71 % 384, 107 + i * 5 % 11, 2, 1); R('#5b4a3a', 0, 105, 384, 2); R('#e8dccb', 0, 118, 384, 2);
-    calcada(200, 16); R('#e8dccb', 0, 200, 384, 2);
+  // Chão parado de um percurso inteiro.
+  chao(alto, blocos) {
+    const cv = document.createElement('canvas'); cv.width = 384; cv.height = alto; const s = cv.getContext('2d'), R = (q, x, y, w, h) => { s.fillStyle = q; s.fillRect(x, y, w, h); };
+    for (let x = 0; x < 384; x += 12) for (let y = 0; y < alto; y += 6) R((x / 12 + y / 6) % 2 ? '#93869c' : '#a89cae', x, y, 12, 6);
+    for (const b of blocos) {
+      const h = b.y1 - b.y0;
+      if (b.tipo === 'pista') {
+        R('#4c4460', 0, b.y0, 384, h); for (let i = 0; i < h * 2; i++) R(i % 2 ? '#443c57' : '#544b69', i * 137 % 384, b.y0 + 1 + i * 53 % (h - 2), 2, 1);
+        for (let k = 1; k < b.n; k++) if (k === b.meio) { R('#ffd23f', 0, b.y0 + k * 16 - 1, 384, 1); R('#ffd23f', 0, b.y0 + k * 16 + 1, 384, 1); } else for (let x = 4; x < 384; x += 26) R('#d8cfe0', x, b.y0 + k * 16, 13, 1);
+        R('#e8dccb', 0, b.y0 - 2, 384, 2); R('#e8dccb', 0, b.y1, 384, 2);
+      } else if (b.tipo === 'grama') { R('#4f8a4a', 0, b.y0, 384, h); for (let i = 0; i < 90; i++) R(i % 3 ? '#63a457' : '#3f7440', i * 71 % 384, b.y0 + 1 + i * 5 % (h - 2), 2, 1); }
+    }
+    for (let x = 0; x < 384; x += 6) for (let k = 0; k < 2; k++) R((x / 6 + k) % 2 ? '#1d1430' : '#fff3df', x, 34 + k * 6, 6, 6); // linha de chegada
+    R('#e8dccb', 0, 46, 384, 2);
     return cv;
   },
 };
 
 PROVAS.push({
-  id: 'travessia', long: true, name: 'TRAVESSIA', tip: 'Atravesse a rodovia e o córrego: ida, volta e ida!', maps: [ARENA_RETA], clock: true, respawn: .8,
+  id: 'travessia', long: true, name: 'TRAVESSIA', tip: 'Só ida! Atravesse as pistas e os córregos até a chegada', maps: [ARENA_RETA], clock: true, respawn: .8,
   // ---------- ajustes ----------
   ANDA: 88, PULO: 135, PESO: 600, TEMPO: 75, APERTA: .008, // o trânsito acelera 0,8% por segundo
-  // y: meio da faixa. v: velocidade (negativa vai para a esquerda). vao: espaço livre entre um e outro.
-  FAIXAS: [
-    { y: 53, v: 30, rio: true, vao: [28, 42] }, { y: 68, v: -40, rio: true, vao: [30, 46] }, { y: 83, v: 34, rio: true, vao: [28, 42] }, { y: 98, v: -28, rio: true, vao: [26, 38] },
-    { y: 128, v: -78, tipos: ['carro', 'kombi'], vao: [72, 120] }, { y: 144, v: -128, tipos: ['moto'], vao: [84, 150] }, { y: 160, v: -52, tipos: ['onibus', 'carro'], vao: [74, 112] },
-    { y: 176, v: 124, tipos: ['moto'], vao: [84, 150] }, { y: 192, v: 68, tipos: ['carro', 'kombi', 'carro'], vao: [74, 124] },
-  ],
+  // Do começo para a chegada. O número é quantas faixas.
+  PERCURSO: [['pista', 3], ['rio', 3], ['pista', 5], ['rio', 4], ['pista', 4], ['rio', 4], ['pista', 5]],
+  TRANSITO: [{ v: [60, 82], tipos: ['carro', 'kombi', 'carro'], vao: [74, 122] }, { v: [112, 132], tipos: ['moto'], vao: [84, 150] }, { v: [48, 58], tipos: ['onibus', 'carro'], vao: [76, 112] }], // vao: espaço livre entre um e outro
   init(J) {
-    const sorte = ([a, b]) => a + Math.random() * (b - a);
-    J.rua = { k: 1, faixas: this.FAIXAS.map((F) => {
-      const f = { ...F, y0: F.y - (F.rio ? 7 : 8), y1: F.y + 8, anda: 0, objs: [] }; let x = Math.random() * 60, n = 0;
+    const sorte = ([a, b]) => a + Math.random() * (b - a), faixas = [], blocos = [];
+    let y = 48; // monta de cima (chegada) para baixo (largada)
+    [...this.PERCURSO].reverse().forEach(([tipo, n], i) => {
+      if (i) { blocos.push({ tipo: 'grama', y0: y, y1: y + 14 }); y += 14; }
+      const y0 = y, meio = tipo === 'pista' ? Math.ceil(n / 2) : 0, lado = Math.random() < .5 ? 1 : -1; let antes = -1;
+      for (let k = 0; k < n; k++) {
+        if (tipo === 'rio') { faixas.push({ y: y + 7, y0: y, y1: y + 15, rio: true, v: (k % 2 ? 1 : -1) * lado * sorte([26, 40]), vao: [28, 44] }); y += 15; continue; }
+        let q; do q = Math.random() * 3 | 0; while (q === antes); antes = q; const T = this.TRANSITO[q];
+        faixas.push({ y: y + 8, y0: y, y1: y + 16, v: (k < meio ? -1 : 1) * sorte(T.v), tipos: T.tipos, vao: T.vao }); y += 16;
+      }
+      blocos.push({ tipo, n, meio, y0, y1: y });
+    });
+    const alto = y + 26, firmes = [...blocos.filter((b) => b.tipo === 'grama'), { y0: y, y1: alto }];
+    for (const f of faixas) {
+      f.anda = 0; f.objs = []; let x = Math.random() * 60, n = 0;
       while (x < 500) { const tipo = f.rio ? 'tabua' : f.tipos[n++ % f.tipos.length], w = f.rio ? 50 + Math.round(Math.random() * 3) * 8 : RUA.tipos[tipo].w; f.objs.push({ x0: x + w / 2, x: 0, w, tipo, cor: Math.random() * 4 | 0 }); x += w + sorte(f.vao); }
-      f.volta = Math.max(x, 530); return f;
-    }) };
-    this.rola(J, 0);
+      f.volta = Math.max(x, 530);
+    }
+    J.rua = { k: 1, faixas, blocos, firmes, alto, fundo: RUA.chao(alto, blocos) }; J.cam = alto - J.H; this.rola(J, 0);
     const n = players.length;
-    players.slice().sort(() => Math.random() - .5).forEach((p, i) => Object.assign(p, { x: 192 + (i - (n - 1) / 2) * 48, y: 203, fx: 1, fy: -1, alto: 0, valto: 0, sobe: 0, vez: i, note: '0/3' }));
+    players.slice().sort(() => Math.random() - .5).forEach((p, i) => Object.assign(p, { x: 192 + (i - (n - 1) / 2) * 48, y: alto - 14, fx: 1, fy: -1, alto: 0, valto: 0, sobe: 0 }));
   },
   rola(J, dt) { for (const f of J.rua.faixas) { f.anda += f.v * J.rua.k * dt; for (const o of f.objs) o.x = ((o.x0 + f.anda) % f.volta + f.volta) % f.volta - 70; } },
-  home(J, p) { p.alto = p.valto = 0; const cima = p.pts % 2; return { x: 192 + (p.vez - (players.length - 1) / 2) * 48, y: cima ? 34 : 203 }; },
+  // Volta no último pedaço de chão firme por onde passou ou, se ele já saiu da tela, no mais baixo que aparece.
+  home(J, p) {
+    p.alto = p.valto = 0; const pes = (f) => Math.min(f.y1 - 4, f.y0 + 11), v = J.rua.firmes.filter((f) => pes(f) > J.cam + 44 && pes(f) < J.cam + 208);
+    const f = v.find((q) => q.y0 >= p.y) || v[v.length - 1] || J.rua.firmes[0]; return { x: Math.max(24, Math.min(360, p.x)), y: pes(f) - 6 };
+  },
   faixa: (J, pe) => J.rua.faixas.find((f) => pe >= f.y0 && pe < f.y1),
   passo(J, dt) {
     const play = phase === 'play', R = J.rua;
     R.k = 1 + Math.min(.6, J.t * this.APERTA); this.rola(J, dt);
     if (phase === 'count') return;
     for (const p of players) {
-      if (!p.alive) { if (play && p.online && p.back > 0 && (p.back -= dt) <= 0) { J.comeBack(p); p.fy = p.pts % 2 ? 1 : -1; } continue; }
+      if (!p.alive) { if (play && p.online && p.back > 0 && (p.back -= dt) <= 0) { J.comeBack(p); p.fy = -1; } continue; }
       if (!p.online) { J.kill(p, 'saiu de fininho'); continue; }
       for (const k of ['cool', 'stun', 'dash', 'hitT', 'wantDash', 'safe', 'jBuf']) p[k] -= dt;
       if (p.bot && play && (p.think -= dt) <= 0) { p.think = .04 + Math.random() * .04; this.robo(J, p); }
@@ -115,18 +131,16 @@ PROVAS.push({
         const o = f.objs.find((q) => Math.abs(q.x - p.x) < q.w / 2 + 4 && !(q.tipo === 'moto' && p.alto > 5));
         if (o) { J.kill(p, { moto: 'não viu o motoboy', carro: 'foi parar no capô', kombi: 'trombou com a Kombi', onibus: 'pegou o ônibus errado' }[o.tipo]); continue; }
       }
-      p.x = Math.max(9, Math.min(375, p.x)); p.y = Math.max(33, Math.min(206, p.y));
-      p.sobe = p.y < 62 ? -38 : p.alto; // lá em cima o nome vai para baixo do boneco, longe do placar
-      if (play && p.alto <= 0 && (p.pts % 2 ? p.y + 6 > RUA.BAIXO + 1 : p.y + 6 < RUA.CIMA - 2)) {
-        p.pts++; p.note = p.pts + '/3'; sfx('coin'); toPhone(p, { t: 'buzz', ms: 40 }); puff(p.x, p.y, 8, COLORS[p.skin].c);
-        if (p.pts === 3) return J.finish(p);
-        if (p.pts === 2) say(`${p.name} está na última travessia!`);
-      }
+      p.x = Math.max(9, Math.min(375, p.x)); p.y = Math.max(26, Math.min(R.alto - 10, p.y));
+      p.sobe = p.y - J.cam < 62 ? -38 : p.alto; // lá em cima o nome vai para baixo do boneco, longe do placar
+      if (play && p.y + 6 < RUA.CIMA - 2) return J.finish(p);
+      if (play && p.y > J.cam + J.H + 8) J.kill(p, 'ficou para trás');
     }
+    const v = vivos(); if (play && v.length) J.cam = Math.max(0, Math.min(J.cam, J.cam + (Math.min(...v.map((p) => p.y)) - 100 - J.cam) * Math.min(1, 3 * dt))); // a tela sobe com quem está na frente
     this.esbarra(play);
     if (!play) return;
     relogio(this.TEMPO - J.t);
-    if (J.t > this.TEMPO) { const v = players.map((p) => [p.pts * 200 + (!p.alive ? 0 : p.pts % 2 ? p.y : 210 - p.y), p]).sort((a, b) => b[0] - a[0]); J.finish(v[0][1]); }
+    if (J.t > this.TEMPO) J.finish(players.slice().sort((a, b) => a.y - b.y)[0]);
   },
   esbarra(play) {
     const v = vivos();
@@ -139,7 +153,7 @@ PROVAS.push({
     }
   },
   robo(J, p) {
-    const R = J.rua, s = p.pts % 2 ? 1 : -1, pe = p.y + 6, U = this.ANDA, aqui = this.faixa(J, pe);
+    const R = J.rua, s = -1, pe = p.y + 6, U = this.ANDA, aqui = this.faixa(J, pe);
     p.ix = p.iy = 0;
     const lista = s < 0 ? [...R.faixas].reverse() : R.faixas, prox = lista.find((f) => (s < 0 ? f.y1 <= (aqui ? aqui.y0 : pe) + 1 : f.y0 >= (aqui ? aqui.y1 : pe) - 1));
     const vem = (f, t0, t1, folga) => f.objs.some((o) => { const a = o.x + f.v * R.k * t0, b = o.x + f.v * R.k * t1; return Math.min(a, b) - o.w / 2 - folga < p.x && p.x < Math.max(a, b) + o.w / 2 + folga; });
@@ -170,20 +184,19 @@ PROVAS.push({
   pinta(J) {
     const R = J.rua, noite = J.theme === 1, W = J.W;
     g.save(); if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake));
-    g.drawImage(RUA.chao(), 0, 0); RUA.agua(g, 0, RUA.CIMA, W, 59, clock);
-    for (const f of R.faixas) if (f.rio) for (const o of f.objs) if (o.x > -50 && o.x < W + 50) RUA.tabua(g, o.x, f.y, o.w);
-    if (noite) { g.fillStyle = 'rgba(14,14,52,.42)'; g.fillRect(0, 0, W, J.H); }
-    if (J.theme === 0) { g.fillStyle = 'rgba(240,120,60,.12)'; g.fillRect(0, 0, W, J.H); }
-    // Bandeirinha de cada um no lado para onde ele tem de ir.
-    players.forEach((p) => { if (!p.online || p.pts >= 3) return; const x = Math.round(192 + (p.vez - (players.length - 1) / 2) * 48) + 16, y = p.pts % 2 ? 200 : 27, m = Math.floor(clock * 5 + p.skin) % 2; g.fillStyle = '#1d1430'; g.fillRect(x, y, 2, 14); g.fillRect(x + 2, y, 10, 8); g.fillStyle = COLORS[p.skin].c; g.fillRect(x + 2, y + 1, 9 - m, 6); });
+    const cam = Math.round(J.cam), ve = (y) => y > cam - 20 && y < cam + J.H + 40; g.translate(0, -cam); g.drawImage(R.fundo, 0, cam, W, J.H, 0, cam, W, J.H);
+    for (const b of R.blocos) if (b.tipo === 'rio' && b.y1 > cam && b.y0 < cam + J.H) RUA.agua(g, 0, b.y0, W, b.y1 - b.y0, clock);
+    for (const f of R.faixas) if (f.rio && ve(f.y)) for (const o of f.objs) if (o.x > -50 && o.x < W + 50) RUA.tabua(g, o.x, f.y, o.w);
+    if (noite) { g.fillStyle = 'rgba(14,14,52,.42)'; g.fillRect(0, cam, W, J.H); }
+    if (J.theme === 0) { g.fillStyle = 'rgba(240,120,60,.12)'; g.fillRect(0, cam, W, J.H); }
     const tudo = [];
-    for (const f of R.faixas) if (!f.rio) for (const o of f.objs) if (o.x > -45 && o.x < W + 45) tudo.push([f.y + 6, () => {
+    for (const f of R.faixas) if (!f.rio && ve(f.y)) for (const o of f.objs) if (o.x > -45 && o.x < W + 45) tudo.push([f.y + 6, () => {
       if (noite) { const d = Math.sign(f.v), x = o.x + d * o.w / 2; g.fillStyle = 'rgba(255,226,122,.2)'; for (let i = 0; i < 5; i++) g.fillRect(Math.round(d > 0 ? x + i * 7 : x - i * 7 - 7), f.y - 3 - i, 7, 6 + i * 2); }
       RUA.carro(g, o.tipo, o.cor, o.x, f.y + 6, f.v < 0);
     }]);
     for (const p of vivos()) if (!(p.safe > 0 && Math.floor(clock * 12) % 2)) tudo.push([p.y + 6, () => RUA.pessoa(g, p, p.x, p.y + 6, p.alto)]);
     tudo.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
-    if (J.theme === 3) { g.fillStyle = 'rgba(200,220,255,.4)'; for (let i = 0; i < 40; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % 216 | 0, 1, 6); }
+    if (J.theme === 3) { g.fillStyle = 'rgba(200,220,255,.4)'; for (let i = 0; i < 40; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, cam + ((i * 37 + clock * 330) % 216 | 0), 1, 6); }
     g.restore();
   },
 });

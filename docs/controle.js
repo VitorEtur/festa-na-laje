@@ -82,7 +82,7 @@ function render() {
   if (shownLook !== look) {
     shownLook = look;
     for (const [el, im] of [['me', rosto(state.fant, state.skin)], ['boneco', corpo(state.fant, state.skin)]]) { $(el).width = im.width; $(el).height = im.height; $(el).getContext('2d').drawImage(im, 0, 0); }
-    $('fant').textContent = FANTASIAS[state.fant].nome;
+    $('fant').textContent = fantasia(state.fant).nome;
     document.body.style.setProperty('--c', c.c); document.body.style.setProperty('--d', c.d);
   }
   if (lobby) document.querySelectorAll('#cores button').forEach((b, i) => { b.disabled = (state.cores || []).includes(i); b.setAttribute('aria-pressed', i === state.skin); });
@@ -156,33 +156,34 @@ document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ 
 $('skip').addEventListener('click', () => openMenu(false));
 // Vestiário: o aparelho guarda a escolha para a próxima festa.
 function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
-let vendo = 0, animado = 0;
+let vendo = 0, animado = 0, ela = 0; // ela: 0 ou ELA, somado ao número da fantasia
+document.querySelectorAll('[data-ela]').forEach((b) => { b.onclick = () => { ela = Number(b.dataset.ela) * ELA; if (state.fant - state.fant % ELA !== ela) dress(state.fant % ELA + ela, state.skin); pintaVest(); }; });
 function vestiario(on) {
   if (on === !$('vest').hidden) return;
   $('vest').hidden = !on; clearInterval(animado);
   if (!on) return;
-  PROGRESSO.ler(); vendo = state.fant; $('v-grade').textContent = '';
+  PROGRESSO.ler(); vendo = state.fant % ELA; ela = state.fant - vendo; $('v-grade').textContent = '';
   FANTASIAS.forEach((F, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
-    b.onclick = () => { vendo = i; if (PROGRESSO.livre(i)) { PROGRESSO.viu(i); dress(i, state.skin); } pintaVest(); render(); };
+    b.onclick = () => { vendo = i; if (PROGRESSO.livre(i)) { PROGRESSO.viu(i); dress(i + ela, state.skin); } pintaVest(); render(); };
     $('v-grade').append(b);
   });
   pintaVest(); $('v-grade').querySelector('.vendo').scrollIntoView({ block: 'nearest' });
   // Prévia andando no palco.
-  let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 27); g.drawImage(makeSprite(vendo, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
+  let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 27); g.drawImage(makeSprite(vendo + ela, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
 }
 function pintaVest() {
-  const F = FANTASIAS[vendo], ok = PROGRESSO.livre(vendo), t = F.trava;
+  const F = fantasia(vendo + ela), ok = PROGRESSO.livre(vendo), t = F.trava;
   $('v-palco').classList.toggle('preso', !ok); $('v-nome').textContent = F.nome;
   $('v-txt').textContent = ok ? (t ? `Conquistado: ${t.txt.toLowerCase()}` : 'Liberado') : `${t.txt} para desbloquear`;
   $('v-barra').hidden = ok || t.meta < 2; $('v-barra').firstElementChild.style.width = t ? PROGRESSO.quanto(vendo) / t.meta * 100 + '%' : 0;
   if (!ok && t.meta > 1) $('v-txt').textContent += ` (${PROGRESSO.quanto(vendo)} de ${t.meta})`;
-  $('cores').hidden = !ok;
+  $('cores').hidden = !ok; document.querySelectorAll('[data-ela]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ela * ELA === ela));
   for (const b of $('v-grade').children) {
-    const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}`;
-    if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i, state.skin)); }
-    b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant ? 'usando' : ''} ${livre && PROGRESSO.novo(i) ? 'novo' : ''}`;
-    b.setAttribute('aria-label', FANTASIAS[i].nome + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant);
+    const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}/${ela}`;
+    if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i + ela, state.skin)); }
+    b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant % ELA ? 'usando' : ''} ${livre && PROGRESSO.novo(i) ? 'novo' : ''}`;
+    b.setAttribute('aria-label', fantasia(i + ela).nome + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant % ELA);
   }
   const s = PROGRESSO.s; $('v-placar').textContent = `${PROGRESSO.total()} de ${FANTASIAS.length} | coroas: ${s.coroas} | vitórias: ${s.vitorias}`;
 }
@@ -193,7 +194,7 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape') vestiario(false); 
 const fila = [];
 function desbloqueou(i) { tell({ t: 'cmd', c: 'novo:' + FANTASIAS[i].id }); fila.push(i); if (fila.length === 1) avisa(); }
 function avisa() {
-  const box = $('aviso-novo'), i = fila[0], d = document.createElement('div'), b = document.createElement('b'); b.textContent = FANTASIAS[i].nome; d.append('Desbloqueou!', b);
+  const box = $('aviso-novo'), i = fila[0] + (state && state.fant >= ELA ? ELA : 0), d = document.createElement('div'), b = document.createElement('b'); b.textContent = fantasia(i).nome; d.append('Desbloqueou!', b);
   box.textContent = ''; box.append(corpo(i, state ? state.skin : 0), d); box.hidden = false; if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 200]);
   setTimeout(() => { box.hidden = true; fila.shift(); if (fila.length) avisa(); }, 4000);
 }

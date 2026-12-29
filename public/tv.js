@@ -85,8 +85,8 @@ function freeSlot() {
 function newPlayer(id, name, bot) {
   const skin = freeSlot();
   if (skin < 0 || players.length >= MAX) return null;
-  const livres = FANTASIAS.map((_, i) => i).filter((i) => !FANTASIAS[i].trava && !players.some((q) => q.fant === i));
-  const p = { id, name, bot, skin, fant: livres[Math.random() * livres.length | 0], online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
+  const livres = FANTASIAS.map((_, i) => i).filter((i) => !FANTASIAS[i].trava && !players.some((q) => q.fant % ELA === i));
+  const p = { id, name, bot, skin, fant: livres[Math.random() * livres.length | 0] + (Math.random() < .5 ? ELA : 0), online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
     fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0, jn: 0 };
   players.push(p);
   return p;
@@ -105,10 +105,10 @@ function playerJoin(m) {
   }
   refresh();
 }
-// 'visual:<fantasia>:<cor>'. A fantasia pode repetir; a cor não, porque é ela que separa os jogadores.
+// 'visual:<fantasia>:<cor>'. Fantasia com ELA somado é a versão feminina. A fantasia pode repetir; a cor não, porque é ela que separa os jogadores.
 function dressUp(p, c) {
   const [f, k] = c.split(':').slice(1).map(Number);
-  if (FANTASIAS[f]) p.fant = f;
+  if (fantasia(f)) p.fant = f;
   if (COLORS[k] && !players.some((q) => q !== p && q.skin === k)) p.skin = k;
   refresh();
 }
@@ -123,11 +123,11 @@ const novidades = [];
 function novidade(p, id) {
   const i = FANTASIAS.findIndex((F) => F.id === id && F.trava);
   if (i < 0 || (p.anunciou = p.anunciou || new Set()).has(id)) return;
-  p.anunciou.add(id); novidades.push([p.name, i, p.skin]); if (novidades.length === 1) mostraNovidade();
+  p.anunciou.add(id); novidades.push([p.name, i + (p.fant >= ELA ? ELA : 0), p.skin]); if (novidades.length === 1) mostraNovidade();
 }
 function mostraNovidade() {
   const box = $('novo'), [nome, i, cor] = novidades[0], b = document.createElement('b'), t = document.createElement('div');
-  b.textContent = FANTASIAS[i].nome; t.append(`${nome} desbloqueou`, b); box.textContent = ''; box.append(corpo(i, cor), t); box.hidden = false; sfx('win');
+  b.textContent = fantasia(i).nome; t.append(`${nome} desbloqueou`, b); box.textContent = ''; box.append(corpo(i, cor), t); box.hidden = false; sfx('win');
   setTimeout(() => { box.hidden = true; novidades.shift(); if (novidades.length) setTimeout(mostraNovidade, 250); }, 3800);
 }
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
@@ -454,7 +454,7 @@ function drawPlayer(p) {
 const tagEls = new Map();
 function drawTags() {
   for (const [p, el] of tagEls) if (!players.includes(p)) { el.remove(); tagEls.delete(p); }
-  const u = cv.clientWidth / cv.width, cam = game.side ? game.cam || 0 : 0, up = game.side ? 27 : 45;
+  const u = cv.clientWidth / cv.width, cam = game.side ? game.cam || 0 : 0, camX = game.side ? game.camX || 0 : 0, up = game.side ? 27 : 45;
   for (const p of players) {
     let el = tagEls.get(p);
     if (!el) { el = document.createElement('div'); el.append(document.createElement('span')); $('tags').append(el); tagEls.set(p, el); }
@@ -465,7 +465,7 @@ function drawTags() {
     const text = !sala && p.note ? `${p.name} ${p.note}` : p.name;
     if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
     if (sala) { el.style.transform = `translate(${(sala[0] * u).toFixed(1)}px,${(sala[1] * u).toFixed(1)}px)`; continue; }
-    el.style.transform = `translate(${(p.x * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up + (game.mode && game.mode.pinta ? p.sobe : 0))) * u).toFixed(1)}px)`;
+    el.style.transform = `translate(${((p.x - camX) * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up + (game.mode && game.mode.pinta ? p.sobe : 0))) * u).toFixed(1)}px)`;
   }
 }
 

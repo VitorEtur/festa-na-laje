@@ -64,7 +64,7 @@ window.GameSocket = class {
     const me = tv && tv.presence.pads && tv.presence.pads[this.id];
     if (!me) return;
     const s = JSON.stringify(me.s), o = this.mine;
-    if (me.s && s !== o.s && COLORS[me.s.skin] && FANTASIAS[me.s.fant]) this.give(me.s);
+    if (me.s && s !== o.s && COLORS[me.s.skin] && fantasia(me.s.fant)) this.give(me.s);
     if (me.b && o.s && (!o.b || o.b.n !== me.b.n)) this.give({ t: 'buzz', ms: me.b.ms });
     if (me.p && me.p !== o.p) this.give({ t: 'pong', ts: me.p });
     this.mine = { s, b: me.b, p: me.p };

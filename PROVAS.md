@@ -12,23 +12,26 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
 | Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
-| Travessia | Em teste (nova) | Inspirada no Frogger: rodovia com moto, carro, Kombi e ônibus, e um córrego com tábuas. |
+| Travessia | Em teste (refeita) | Inspirada no Frogger. Era ida e volta; agora é só de ida, bem mais comprida, até a linha de chegada. |
 | Treta na Laje | Em teste | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste | |
 | Guerra de Chinelo | Em teste | |
-| Corrida na Laje | Em teste | |
+| Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
+| Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
 | Rojão Aceso | Em teste | |
 | Segura a Coroa | Em teste | |
 | Caça ao Troco | Em teste | |
 
 ## Personagens de conquistar
-Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 15 provas).
-Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia).
+Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei Dourado (vencer as 16 provas).
+Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje).
+Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
 Para ver todos liberados, só no PC e sem gravar: https://vitoretur.github.io/festa-na-laje/pc/?tudo
 
 ## Decisões que valem para o jogo todo
+- Nada de prova de ida e volta: percurso tem largada e chegada.
 - Controle: o analógico é o padrão; as setas ficam no menu do celular.
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.

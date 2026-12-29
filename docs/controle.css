@@ -84,8 +84,9 @@ select { font: 13px Pixel, monospace; max-width: 86vw; padding: 13px; border: 0;
 #v-palco { display: grid; justify-items: center; gap: 8px; padding: 14px 16px 16px; background: #2a1c42; text-align: center; }
 #v-boneco { width: 204px; image-rendering: pixelated; }
 .preso #v-boneco { filter: brightness(.42) saturate(.6); }
-#v-ficha { display: grid; justify-items: center; gap: 8px; min-height: 104px; align-content: start; }
+#v-ficha { display: grid; justify-items: center; gap: 8px; min-height: 146px; align-content: start; }
 #vest h2 { font-size: 18px; font-weight: 400; color: #ffd23f; } .preso #v-ficha h2 { color: #b9aecb; }
+#v-genero { display: flex; } #v-genero button { padding: 8px 20px; font-size: 12px; background: #43395a; color: #fff3df; box-shadow: none; } #v-genero [aria-pressed=true] { background: #ffd23f; color: #1d1430; }
 #v-txt { font-size: 11px; min-height: 18px; }
 #v-barra { width: 200px; height: 14px; background: #1d1430; border: 3px solid #5d5170; } #v-barra i { display: block; height: 100%; background: #ffd23f; }
 #v-grade { overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 12px; align-content: start; }

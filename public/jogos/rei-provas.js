@@ -50,26 +50,6 @@ const PROVAS = [
     },
   },
   {
-    id: 'corrida', long: true, name: 'CORRIDA NA LAJE', tip: 'Vá até a bandeira, volte e vá de novo!', walls: true, ghost: true, respawn: .7, maps: CORRIDAS, clock: true,
-    // São 3 trechos: ida, volta e ida.
-    target(J, p) { return p.pts % 2 ? J.from : J.goal; },
-    home(J, p) { return p.pts % 2 ? { x: J.goal.x, y: J.goal.y + 2 } : J.from; },
-    init() { for (const p of players) p.note = '0/3'; },
-    after(J) {
-      relogio(60 - J.t);
-      for (const p of vivos()) {
-        const f = this.target(J, p);
-        if (Math.abs(p.x - f.x) > 11 || Math.abs(p.y - f.y) > 14) continue;
-        p.pts++; p.note = p.pts + '/3'; sfx('coin'); toPhone(p, { t: 'buzz', ms: 40 });
-        if (p.pts === 3) return J.finish(p);
-        if (p.pts === 2) say(`${p.name} está na reta final!`);
-      }
-      if (J.t > 60) { const v = players.map((q) => { const f = this.target(J, q); return [(3 - q.pts) * 99 + J.path(q, f.x, f.y).dist, q]; }).sort((a, b) => a[0] - b[0]); J.finish(v[0][1]); }
-    },
-    speed(J, p) { return p.bot ? .82 + p.skin * .015 : 1; },
-    bot(J, p) { const f = this.target(J, p); J.goTo(p, f.x, f.y); J.botPush(p, perto(p, vivos().filter((q) => q !== p)), .03); if (Math.random() < .04) p.ix = 0; },
-  },
-  {
     id: 'enchente', name: 'ENCHENTE', tip: 'A água está subindo, suba! São 2 vidas', last: true, lives: 2, climb: true, maps: () => mapaSubida(420),
     step(J, dt) {
       // Quem volta aparece numa tábua acima da água.

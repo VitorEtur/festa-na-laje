@@ -238,7 +238,7 @@ const FANTASIAS = [
       O('#e6ad35', 24, 16, 6, 6, 1); R('#c98716', 24, 20, 6, 1); [['#d8323c', 25], ['#4fe3dc', 27], ['#58d05a', 29]].forEach(([q, x]) => R(q, x - (x === 29 ? 1 : 0), 17, 1, 1)); R('#ff86c3', 26, 18, 1, 1); R(c, 27, 19, 2, 1);
     },
     nuca: ['#e6ad35', 7], costas({ R, c }) { R('#2f3f78', 16, 7, 2, 9); R('#a377cf', 11, 15, 12, 2); R('#e6ad35', 10, 17, 4, 2); R('#e6ad35', 20, 17, 4, 2); R(c, 14, 19, 6, 2); } },
-  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 15 provas', meta: 15, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
+  { id: 'dourado', nome: 'Rei Dourado', trava: { txt: 'Vença cada uma das 16 provas', meta: 16, v: (s) => Object.values(s.provas).filter((n) => n > 0).length }, pele: '#ffcf4a', roupa: '#f2b22e', perna: '#c98716', pe: '#fff3a0',
     tras({ R, c, d, k }) { for (let i = 0; i < 9; i++) R(i % 4 === 3 ? d : c, 7 - (i >> 2) - (k ? 1 : 0), 16 + i - (k === 1 ? 1 : 0), 19, 1); },
     frente({ R, O, c, d }) {
       R('#ffffff', 10, 17, 14, 2); for (const x of [11, 14, 17, 20, 23]) R(INK, x, 18, 1, 1); R('#fff3a0', 10, 21, 14, 1); R(c, 16, 19, 3, 2);
@@ -253,7 +253,71 @@ const FANTASIAS = [
       R('#e4f5b0', 13, 17, 9, 5); R(c, 10, 16, 14, 2); R(d, 13, 18, 3, 3);
     },
     nuca: ['#5cc04a', 8], costas({ R, O, c }) { for (const x of [10, 19]) O('#5cc04a', x - 1, 4, 7, 6, 2); for (const [x, y] of [[12, 11], [19, 10], [16, 14]]) R('#3f9a38', x, y, 3, 2); R(c, 10, 16, 14, 2); } },
+  { id: 'pedreiro', nome: 'Pedreiro', trava: { txt: 'Vença o Trator na Laje', meta: 1, v: (s) => s.provas.trator }, pele: PELE[0], roupa: 'c', perna: '#3b62a8', pe: '#5b371f',
+    frente({ R, O, olhos }) {
+      R('#ff9838', 10, 17, 4, 5); R('#ff9838', 20, 17, 4, 5); R('#e8f58a', 10, 19, 4, 1); R('#e8f58a', 20, 19, 4, 1);
+      olhos(); O('#ffd23f', 10, 5, 14, 5, 2); R('#ffd23f', 8, 9, 18, 2); R('#fff3a0', 13, 6, 4, 1); R('#c98716', 8, 10, 18, 1); R('#2a1a16', 14, 15, 7, 1); R('#ffffff', 16, 16, 3, 1);
+      R('#8a5a30', 25, 13, 2, 9); R('#aab2c5', 23, 11, 6, 3);
+    },
+    nuca: ['#ffd23f', 6], costas({ R }) { R(PELE[0], 10, 11, 14, 6); R('#c98716', 8, 10, 18, 1); R('#ff9838', 10, 17, 14, 5); R('#e8f58a', 10, 19, 14, 1); } },
 ];
+
+// Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
+// cabelo: [penteado, cor]; sem: retângulos do original que não entram (barba, bigode); rosto(kit): o que vai por cima.
+const ELA = 100; // somado ao número da fantasia
+const laco = ({ R, c, d }, x, y) => { R(c, x, y, 3, 3); R(c, x + 4, y, 3, 3); R(d, x + 3, y + 1, 1, 2); R(d, x + 1, y + 1, 1, 1); R(d, x + 5, y + 1, 1, 1); };
+const cilios = ({ R }) => { R(INK, 13, 11, 3, 1); R(INK, 19, 11, 3, 1); R(INK, 13, 12, 1, 1); R(INK, 21, 12, 1, 1); };
+const boca = ({ R }) => R('#d8324f', 16, 16, 3, 1), brinco = ({ R }) => { for (const x of [9, 24]) R('#ffd23f', x, 15, 1, 3); };
+const flor = ({ R }, x, y, q = '#e63b5a') => { R(q, x, y - 1, 2, 4); R(q, x - 1, y, 4, 2); R('#ffd23f', x, y, 2, 2); };
+const ELAS = [
+  { nome: 'Morcega', cabelo: ['longo', '#b5432a'], rosto: boca },
+  { nome: 'Funkeira', cabelo: ['longo', '#2a1716'], rosto: (k) => { brinco(k); k.R('#e0508a', 15, 16, 4, 1); } },
+  { nome: 'Lutadora', roupa: 'c', cabelo: ['trancas', '#3a2418'], rosto: boca },
+  { nome: 'Astronauta', cabelo: ['rabo', '#f2a03a'], rosto: ({ R }) => { R('#ff86a8', 17, 14, 3, 1); for (const x of OLHOS) R('#ffffff', x + (x > 16 ? 1 : -1), 11, 1, 1); } },
+  { nome: 'Cangaceira', cabelo: ['trancas', '#2a1a16'], sem: ['14,15,7,1', '16,16,2,1'], rosto: (k) => { cilios(k); boca(k); } },
+  { nome: 'Dina', rosto: (k) => { cilios(k); laco(k, 9, 3); k.R('#d8324f', 16, 16, 3, 1); } },
+  { nome: 'Dona da Brasa', cabelo: ['rabo', '#5b371f'], sem: ['14,15,8,1', '13,16,1,1', '21,16,1,1'], rosto: (k) => { cilios(k); boca(k); } },
+  { nome: 'Dona Capivara', rosto: (k) => { k.R(INK, 13, 11, 1, 1); k.R(INK, 18, 11, 1, 1); flor(k, 10, 7); k.R('#ffffff', 11, 18, 1, 1); for (let x = 11; x < 24; x += 2) k.R('#ffffff', x, 17, 1, 1); } },
+  { nome: 'Catrina', cabelo: ['longo', '#2a1f3a'], rosto: (k) => { for (const [x, q] of [[10, '#e63b5a'], [15, '#ff9838'], [20, '#e63b5a']]) flor(k, x, 7, q); k.R('#d8324f', 16, 15, 4, 1); } },
+  { nome: 'Kunoichi', cabelo: ['rabo', '#1a1b2e'], rosto: ({ R }) => { R(INK, 13, 13, 1, 1); R(INK, 21, 13, 1, 1); R('#ffd23f', 9, 8, 2, 2); } },
+  { nome: 'Capitã', cabelo: ['cachos', '#a8442a'], sem: ['13,15,10,2'], rosto: (k) => { k.R(INK, 13, 11, 3, 1); k.R(INK, 13, 12, 1, 1); boca(k); brinco(k); } },
+  { nome: 'Motogirl', cabelo: ['trancas', '#6b2f1e'], rosto: ({ R }) => { for (const x of OLHOS) R('#ffffff', x + (x > 16 ? 1 : -1), 11, 1, 1); } },
+  { nome: 'Segurança', cabelo: ['rabo', '#1f1520'], sem: ['13,16,9,1', '16,15,4,1'], rosto: (k) => { k.O('#1f1520', 10, 7, 14, 4, 2); boca(k); } },
+  { nome: 'Craque', cabelo: ['rabo', '#ffe27a'], sem: ['15,16,4,1'], rosto: (k) => { cilios(k); boca(k); } },
+  { nome: 'Palhaça', cabelo: ['cachos', 'c'], rosto: (k) => { k.R('#1f5fa8', 13, 10, 3, 1); k.R('#1f5fa8', 19, 10, 3, 1); cilios(k); } },
+  { nome: 'ET', cabelo: ['rabo', '#c46adf'], rosto: (k) => { k.R(INK, 10, 10, 2, 1); k.R(INK, 23, 10, 2, 1); k.R('#c46adf', 10, 6, 14, 2); k.R('#d8324f', 16, 16, 3, 1); } },
+  { nome: 'Hera', cabelo: ['longo', '#7a4522'], frente: (k) => {
+    const { R, c, d, olhos } = k; for (let i = 0; i < 7; i++) R(i % 3 === 2 ? d : c, 10 + i, 17 + (i * .7 | 0), 3, 1); R('#d9a441', 10, 21, 14, 1);
+    k.O('#7a4522', 10, 7, 14, 4, 2); R('#7a4522', 10, 10, 2, 5); R('#7a4522', 23, 10, 1, 5); olhos(); R('#ffd23f', 10, 9, 14, 1); R('#ffd23f', 16, 6, 2, 3); R('#ffd23f', 13, 8, 1, 1); R('#ffd23f', 20, 8, 1, 1); R('#4fe3dc', 16, 8, 2, 1); cilios(k); boca(k); brinco(k); },
+    nuca: ['#7a4522', 8] },
+  { nome: 'Aranha da Laje', cabelo: ['rabo', '#c4552a'], rosto: ({ R }) => { R(INK, 11, 10, 1, 1); R(INK, 23, 10, 1, 1); } },
+  { nome: 'Dona Lata', cabelo: ['longo', '#e0702a'], rosto: ({ R }) => { R('#c22f35', 16, 15, 4, 1); R('#c9fbff', 13, 11, 1, 1); R('#c9fbff', 21, 11, 1, 1); } },
+  { nome: 'Dama Curinga', cabelo: ['trancas', '#4fae3f'], sem: ['13,14,1,2', '22,14,1,2'], rosto: ({ R }) => { R(INK, 12, 10, 4, 1); R(INK, 19, 10, 4, 1); R('#d8324f', 15, 16, 6, 1); } },
+  { nome: 'Pomba', rosto: (k) => { cilios(k); laco(k, 10, 4); for (let x = 11; x < 24; x += 2) k.R('#ffffff', x, 17, 1, 1); } },
+  { nome: 'Boneca de Neve', cabelo: ['trancas', '#e0a24a'], rosto: ({ R }) => { R(INK, 13, 10, 1, 1); R(INK, 21, 10, 1, 1); R('#ff9ab8', 12, 14, 2, 1); R('#ff9ab8', 21, 13, 2, 1); } },
+  { nome: 'Porquinha', rosto: (k) => { cilios(k); laco(k, 8, 5); } },
+  { nome: 'Cleópatra', cabelo: ['chanel', '#1a1426'], frente: (k) => {
+    const { R, O, c, olhos } = k; R(c, 11, 17, 12, 2); R('#ffd23f', 11, 19, 12, 1); R('#ffd23f', 10, 21, 14, 1);
+    O('#1a1426', 9, 7, 16, 4, 2); R('#1a1426', 9, 10, 3, 8); R('#1a1426', 23, 10, 2, 8); olhos(); cilios(k); R('#2b7fd8', 13, 10, 3, 1); R('#2b7fd8', 19, 10, 3, 1); R('#ffd23f', 9, 9, 16, 1); R('#58d05a', 16, 6, 2, 3); R('#d8323c', 17, 6, 1, 1); for (const y of [12, 15]) { R('#ffd23f', 9, y, 3, 1); R('#ffd23f', 23, y, 2, 1); } boca(k); },
+    nuca: ['#1a1426', 7], costas({ R }) { R('#1a1426', 9, 9, 16, 9); R('#ffd23f', 9, 9, 16, 1); R('#ffd23f', 9, 15, 16, 1); } },
+  { nome: 'Zefa Choque', cabelo: ['cachos', '#2c2238'], rosto: ({ R }) => { R('#ff86c3', 15, 16, 6, 1); R('#ffffff', 16, 16, 4, 1); for (const [x, y] of [[6, 8], [27, 8], [5, 16], [28, 16]]) R('#6ff0ff', x, y, 1, 2); } },
+  { nome: 'Faísca', cabelo: ['longo', '#ff5a2e'], rosto: (k) => { cilios(k); k.R('#b52b1a', 17, 16, 2, 1); laco(k, 18, 7); } },
+  { nome: 'Titã Roxa', cabelo: ['longo', '#2a2340'], rosto: (k) => { cilios(k); k.R('#5a2f80', 15, 15, 6, 1); } },
+  { nome: 'Rainha Dourada', cabelo: ['longo', '#e08a1e'], rosto: (k) => { cilios(k); k.R('#c9362e', 16, 16, 3, 1); k.R('#ffffff', 9, 15, 1, 2); k.R('#ffffff', 24, 15, 1, 2); } },
+  { nome: 'Rã', rosto: (k) => { const { R } = k; for (const [x, z] of [[10, 9], [19, 24]]) { R(INK, x, 5, 5, 1); R(INK, z, 4, 1, 1); } R('#d8324f', 15, 13, 5, 1); laco(k, 14, 8); } },
+  { nome: 'Pedreira', cabelo: ['rabo', '#2a1716'], sem: ['14,15,7,1', '16,16,3,1'], rosto: (k) => { cilios(k); boca(k); } },
+];
+const PENTEADOS = {
+  longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },
+  chanel({ O }, h) { O(h, 8, 8, 18, 11, 2); },
+  cachos({ O }, h) { O(h, 5, 7, 9, 8, 2); O(h, 20, 7, 9, 8, 2); O(h, 5, 13, 7, 7, 2); O(h, 22, 13, 7, 7, 2); },
+  rabo({ R, O, c, k }, h) { const y = k === 1 ? 1 : 0; O(h, 3, 7 - y, 8, 5, 2); R(h, 3, 10 - y, 4, 6); R(h, 2, 14 - y, 3, 4); R(c, 9, 8, 2, 3); },
+  trancas({ R, c, k }, h) { const y = k === 1 ? 1 : 0; for (const x of [7, 24]) { R(h, x, 11, 3, 10 - y); R(INK, x + 1, 13, 1, 1); R(INK, x + 1, 16, 1, 1); R(c, x, 19 - y, 3, 1); } },
+};
+const NUCAS = { longo: [9, 16, 11], chanel: [9, 16, 8], cachos: [8, 18, 9], rabo: [15, 4, 10], trancas: [10, 14, 5] };
+const delas = [];
+// A fantasia pelo número: até 99 é a versão masculina; com ELA somado, a feminina.
+function fantasia(f) { return f >= ELA ? delas[f - ELA] || (ELAS[f - ELA] && (delas[f - ELA] = { ...FANTASIAS[f - ELA], ...ELAS[f - ELA] })) : FANTASIAS[f]; }
 
 const CONTORNO = .38; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)
 const bonecos = new Map();
@@ -261,22 +325,26 @@ const bonecos = new Map();
 function makeSprite(fant, cor, flip = false, passo = 0, costas = false) {
   const key = `${fant}/${cor}/${flip}/${passo}/${costas}`;
   if (bonecos.has(key)) return bonecos.get(key);
-  const F = FANTASIAS[fant], { c, d } = COLORS[cor];
+  const F = fantasia(fant), { c, d } = COLORS[cor];
   const tela = () => { const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; return cv; };
   const cv = tela(), s = cv.getContext('2d');
   if (flip) { s.translate(BW, 0); s.scale(-1, 1); }
-  const R = (q, x, y, w, h) => { s.fillStyle = q === 'c' ? c : q; s.fillRect(x, y, w, h); };
+  let sem = null;
+  const R = (q, x, y, w, h) => { if (sem && sem.includes(`${x},${y},${w},${h}`)) return; s.fillStyle = q === 'c' ? c : q; s.fillRect(x, y, w, h); };
   const O = (q, x, y, w, h, r) => { for (let i = 0; i < h; i++) { const z = Math.max(0, r - i, r - (h - 1 - i)); R(q, x + z, y + i, w - 2 * z, 1); } };
   const olhos = () => { for (const x of OLHOS) { R('#ffffff', x - 1, 12, 2, 3); R(INK, x, 13, 1, 2); } };
   const kit = { R, O, c, d, k: passo, olhos };
   if (F.tras && !costas) F.tras(kit);
+  if (F.cabelo && !costas) PENTEADOS[F.cabelo[0]](kit, F.cabelo[1]);
   [12, 19].forEach((x, i) => { const h = passo === i + 1 ? 2 : 3; R(F.perna, x, 22, 3, h - 1); R(F.pe, x, 21 + h, 3, 1); });
   O(F.pele, 10, 9, 14, 12, 2); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
-  F.frente(kit);
+  sem = F.sem; F.frente(kit); sem = null;
+  if (F.rosto) F.rosto(kit);
   if (costas) { // visto por trás: o chapéu fica, o rosto e a frente da roupa somem
     const [q, y] = F.nuca;
     O(q, 10, y, 14, 17 - y, y < 10 ? 2 : 0); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
     F.costas(kit);
+    if (F.cabelo) { const [x, w, h] = NUCAS[F.cabelo[0]]; R(F.cabelo[1], x, Math.max(y, 10), w, h); if (F.cabelo[0] === 'trancas') PENTEADOS.trancas(kit, F.cabelo[1]); }
   }
   const borda = (im, q, forca = 1) => {
     const o = tela(), t = o.getContext('2d');

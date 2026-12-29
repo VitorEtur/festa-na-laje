@@ -30,8 +30,9 @@ const REI = {
     this.series.round++; this.need = m.long ? 1 : this.rounds;
     this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
     this.last = m; this.tip = m.tip;
-    const list = m.maps, map = typeof list === 'function' ? list() : list[Math.floor(Math.random() * list.length)];
-    const flip = Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
+    const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
+    this.cols = map.linhas[0].length; this.camX = 0; this.becos = map.becos || []; // pista comprida: mais de 24 colunas, com camX andando
+    const flip = this.cols === 24 && Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
     this.grid = map.linhas.map((l) => [...turn(l)]);
     this.saws = (map.serras || []).map(([a, b, c, d, v]) => ({ x0: (flip ? 23 - a : a) * 16 + 8, y0: b * 16 + 8, x1: (flip ? 23 - c : c) * 16 + 8, y1: d * 16 + 8, v, k: 0 }));
     this.wrap = !m.walls; this.cam = m.climb ? (this.grid.length - 14) * 16 : 0;
@@ -48,14 +49,14 @@ const REI = {
   },
   body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, goal: null, fy: 0 }); },
   cell(c, r) {
-    if (this.wrap) c = (c + 24) % 24; else if (c < 0 || c > 23) return '#';
+    if (this.wrap) c = (c + 24) % 24; else if (c < 0 || c >= this.cols) return '#';
     const row = this.grid[r]; return row ? row[c] : '.';
   },
   at(x, y) { return this.cell(Math.floor(x / 16), Math.floor(y / 16)); },
   // Lugares onde dá para ficar em pé.
-  standing(r0 = 2, r1 = this.grid.length - 1) {
+  standing(r0 = 2, r1 = this.grid.length - 1, c0 = 0, c1 = this.cols) {
     const out = [];
-    for (let r = Math.max(1, r0); r < r1; r++) for (let c = 0; c < 24; c++) {
+    for (let r = Math.max(1, r0); r < r1; r++) for (let c = Math.max(0, c0); c < Math.min(c1, this.cols); c++) {
       if (!'#='.includes(this.cell(c, r + 1)) || this.cell(c, r) !== '.' || this.cell(c, r - 1) === '#') continue;
       out.push({ x: c * 16 + 8, y: r * 16 + 10, c, r });
     }
@@ -267,12 +268,13 @@ const REI = {
   // Procura o caminho pelas casas livres e devolve um ponto alguns passos à frente.
   path(p, tx, ty) {
     const r0 = Math.max(0, Math.floor(this.cam / 16) - 3), rows = Math.min(this.grid.length, r0 + 18) - r0;
-    const id = (c, r) => (r - r0) * 24 + c, dist = new Int16Array(rows * 24).fill(-1);
+    const c0 = Math.max(0, Math.min(this.cols - 24, Math.floor(this.camX / 16) - 2)), n = Math.min(30, this.cols - c0), cN = c0 + n - 1; // só as colunas da tela
+    const id = (c, r) => (r - r0) * n + c - c0, dist = new Int16Array(rows * n).fill(-1);
     const inside = (r) => r >= r0 && r < r0 + rows;
-    const tc = Math.max(0, Math.min(23, Math.floor(tx / 16))), tr = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(ty / 16)));
+    const tc = Math.max(c0, Math.min(cN, Math.floor(tx / 16))), tr = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(ty / 16)));
     // Passar por cima de buraco, vidro ou alto demais custa caro: o caminho prefere onde há apoio embaixo.
-    const cost = new Uint8Array(rows * 24);
-    for (let c = 0; c < 24; c++) for (let r = r0 + rows - 1, gap = 9; r >= r0; r--) {
+    const cost = new Uint8Array(rows * n);
+    for (let c = c0; c <= cN; c++) for (let r = r0 + rows - 1, gap = 9; r >= r0; r--) {
       const ch = this.grid[r][c]; gap = ch === '^' ? 9 : '#=B'.includes(ch) ? 0 : gap + 1;
       cost[id(c, r)] = gap <= 4 ? 1 : 5;
     }
@@ -281,21 +283,21 @@ const REI = {
       const [c, r] = q[i], d = dist[id(c, r)];
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         let nc = c + a; const nr = r + b;
-        if (this.wrap) nc = (nc + 24) % 24; else if (nc < 0 || nc > 23) continue;
+        if (this.wrap) nc = (nc + 24) % 24; else if (nc < c0 || nc > cN) continue;
         if (!inside(nr)) continue;
         if ('#^'.includes(this.grid[nr][nc])) continue;
         const k = id(nc, nr), nd = d + cost[k]; if (dist[k] >= 0 && dist[k] <= nd) continue;
         dist[k] = nd; q.push([nc, nr]);
       }
     }
-    let c = Math.max(0, Math.min(23, Math.floor(p.x / 16))), r = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(p.y / 16)));
+    let c = Math.max(c0, Math.min(cN, Math.floor(p.x / 16))), r = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(p.y / 16)));
     const here = dist[id(c, r)];
     let sx = 0, sy = 0;
-    for (let n = 0; n < 4; n++) {
+    for (let k = 0; k < 4; k++) {
       let best = dist[id(c, r)], go = null;
       for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
         const nc = this.wrap ? (c + a + 24) % 24 : c + a, nr = r + b;
-        if (nc < 0 || nc > 23 || !inside(nr)) continue;
+        if (nc < c0 || nc > cN || !inside(nr)) continue;
         const d = dist[id(nc, nr)];
         if (d >= 0 && (best < 0 || d < best)) { best = d; go = [nc, nr, a, b]; }
       }
@@ -429,18 +431,21 @@ const REI = {
     this.art();
     if (this.mode.pinta) {
       this.mode.pinta(this);
-      for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
+      for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y - this.cam), 2, 2); }
       if (phase === 'end' && result && this.piece) this.showPiece();
       if (phase === 'champ') this.showKing();
       return;
     }
-    g.drawImage(this.sky[this.theme], 0, 0);
+    const cx = Math.round(this.camX), m = cx * .25 % (this.W * 2);
+    if (cx) for (let i = 0; i < 3; i++) { const x = Math.round(i * this.W - m); if (x > this.W || x < -this.W) continue; if (i % 2) { g.save(); g.translate(x + this.W, 0); g.scale(-1, 1); g.drawImage(this.sky[this.theme], 0, 0); g.restore(); } else g.drawImage(this.sky[this.theme], x, 0); }
+    else g.drawImage(this.sky[this.theme], 0, 0);
     if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % 216 | 0, 1, 6); }
     g.save();
     const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
-    g.translate(sx, -cam);
+    g.translate(sx - cx, -cam);
+    const c0 = Math.floor(cx / 16), c1 = Math.min(this.cols, c0 + 25);
     const r0 = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r0 + 15);
-    for (let r = r0; r < r1; r++) for (let c = 0; c < 24; c++) {
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const ch = this.grid[r][c];
       if (ch === '.') continue;
       const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch === '=' && this.mode.isopor ? 'I' : ch];
@@ -457,10 +462,6 @@ const REI = {
     for (const s of this.saws) {
       g.strokeStyle = 'rgba(29,20,48,.5)'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke();
       this.img(this.disc[Math.floor(clock * 20) % 2], s.x, s.y);
-    }
-    if (this.goal && this.mode.id === 'corrida') for (const [q, a, b] of [[this.goal, '#fff3df', '#1d1430'], [this.from, '#ffd23f', '#b52b3a']]) {
-      const x = Math.min(q.x, 372), y = q.y, top = y - 14 - (q === this.from ? 2 : 0); g.fillStyle = '#1d1430'; g.fillRect(x - 7, top, 2, 22);
-      for (let i = 0; i < 12; i++) { g.fillStyle = (i + (i / 4 | 0)) % 2 ? a : b; g.fillRect(x - 5 + (i % 4) * 4, top + (i / 4 | 0) * 4 + Math.round(Math.sin(clock * 6 + i % 4)), 4, 4); }
     }
     if (this.mode.under) this.mode.under(this);
     for (const s of this.shoes) s.stuck ? this.img(this.shoe, s.x, s.y) : this.spin(this.shoe, s.x, s.y, Math.floor(clock * 24) * Math.PI / 4);

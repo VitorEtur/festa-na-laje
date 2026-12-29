@@ -16,7 +16,7 @@ const LAJE = {
     // Enquanto falta gente, uns convidados (sem nome) animam a laje. Eles saem quando a turma chega.
     const faltam = Math.max(0, 4 - players.length);
     while (this.convidados.length > faltam) this.convidados.pop();
-    while (this.convidados.length < faltam) { const uso = this.convidados.map((q) => q.fant); let f; do f = Math.random() * FANTASIAS.length | 0; while (uso.includes(f)); this.convidados.push({ fant: f, skin: 0, convidado: true }); }
+    while (this.convidados.length < faltam) { const uso = this.convidados.map((q) => q.fant % ELA); let f; do f = Math.random() * FANTASIAS.length | 0; while (uso.includes(f)); this.convidados.push({ fant: f + (Math.random() < .5 ? ELA : 0), skin: 0, convidado: true }); }
     const cores = new Set(players.map((p) => p.skin)); for (const q of this.convidados) { if (cores.has(q.skin)) q.skin = COLORS.findIndex((_, i) => !cores.has(i)); cores.add(q.skin); }
     const todos = [...players, ...this.convidados];
     for (const p of this.gente.keys()) if (!todos.includes(p)) this.gente.delete(p);

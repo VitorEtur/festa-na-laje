@@ -12,8 +12,8 @@ const PROGRESSO = {
     this.s = { coroas: n(q.coroas), partidas: n(q.partidas), rodadas: n(q.rodadas), vitorias: n(q.vitorias), abates: n(q.abates), provas, vistos: Array.isArray(q.vistos) ? q.vistos : [], novos: Array.isArray(q.novos) ? q.novos : [] };
   },
   gravar() { try { localStorage.setItem('progresso', JSON.stringify(this.s)); } catch {} },
-  quanto(i) { const t = FANTASIAS[i].trava; return t ? Math.min(t.meta, t.v(this.s) || 0) : 0; },
-  livre(i) { const F = FANTASIAS[i]; return !!F && (this.tudo || !F.trava || this.quanto(i) >= F.trava.meta); },
+  quanto(i) { i %= ELA; const t = FANTASIAS[i].trava; return t ? Math.min(t.meta, t.v(this.s) || 0) : 0; },
+  livre(i) { i %= ELA; const F = FANTASIAS[i]; return !!F && (this.tudo || !F.trava || this.quanto(i) >= F.trava.meta); },
   total() { return FANTASIAS.filter((_, i) => this.livre(i)).length; },
   // Soma o que a TV mandou e devolve os índices recém-desbloqueados. Cada aviso só conta uma vez.
   soma(e) {
@@ -27,7 +27,7 @@ const PROGRESSO = {
     for (const i of novos) s.novos.push(FANTASIAS[i].id);
     this.gravar(); return novos;
   },
-  novo(i) { return this.s.novos.includes(FANTASIAS[i].id); },
-  viu(i) { if (!this.novo(i)) return; this.ler(); this.s.novos = this.s.novos.filter((k) => k !== FANTASIAS[i].id); this.gravar(); },
+  novo(i) { i %= ELA; return this.s.novos.includes(FANTASIAS[i].id); },
+  viu(i) { i %= ELA; if (!this.novo(i)) return; this.ler(); this.s.novos = this.s.novos.filter((k) => k !== FANTASIAS[i].id); this.gravar(); },
 };
 PROGRESSO.ler();
