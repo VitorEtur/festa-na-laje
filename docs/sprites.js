@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '1.7'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '1.8'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -302,6 +302,36 @@ const FANTASIAS = [
       O('#aab2c5', 10, 4, 10, 4, 1); for (const x of [12, 14, 16, 18]) R('#4b5270', x, 5, 1, 2);
     },
     nuca: ['#35c9a5', 7], costas({ R, O, c, d }) { O('#35c9a5', 7, 14, 20, 8, 2); O('#aab2c5', 10, 4, 10, 4, 1); for (const x of [12, 14, 16, 18]) R('#4b5270', x, 5, 1, 2); for (const [x, y] of [[12, 11], [20, 13], [15, 15]]) R('#8df0d0', x, y, 2, 2); R(c, 9, 19, 16, 2); R(d, 9, 20, 16, 1); } },
+  // Fortão que voa: queixo enorme, topete e toalha de mesa no lugar da capa.
+  { id: 'marmita', nome: 'Super Marmita', pele: PELE[1], roupa: '#ff9838', perna: '#ff9838', pe: '#f7f1e6',
+    tras({ R, c, k }) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) R((i + j) % 2 ? '#ffffff' : c, 1 + i * 3 + (j < 1 ? 2 : 0), 14 + j * 2 - (k === 1 ? 1 : 0) - (k && i < 2 ? 1 : 0), 3, 2); },
+    frente({ R, O, olhos }) {
+      O('#ff9838', 8, 16, 18, 6, 1); O('#dfe4ee', 14, 18, 7, 4, 1); R('#8a91a8', 14, 19, 7, 1); R('#8a91a8', 17, 18, 1, 1);
+      olhos(); R('#3a2418', 13, 10, 4, 1); R('#3a2418', 19, 10, 4, 1);
+      O(PELE[1], 11, 14, 14, 5, 1); R('#a86d42', 12, 18, 12, 1); R('#a86d42', 18, 17, 1, 1); R('#ffffff', 15, 15, 7, 1);
+      O('#3a2418', 9, 6, 15, 4, 1); O('#3a2418', 17, 2, 9, 5, 2); R('#6b4630', 19, 3, 4, 1);
+    },
+    nuca: ['#3a2418', 6], costas({ R, c }) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) R((i + j) % 2 ? '#ffffff' : c, 9 + i * 4, 15 + j * 2, 4, 2); } },
+  // Velocista: cabelo todo para trás, óculos de vento e tênis gigante.
+  { id: 'vento', nome: 'Pé de Vento', pele: PELE[0], roupa: '#f7f4ff', perna: PELE[0], pe: '#8a5cff',
+    tras({ R, k }) { const p = k ? 2 : 0; for (const [x, y, w] of [[3, 17, 6], [1, 20, 8], [4, 23, 5]]) R('#cfe9ff', x - (x > 1 ? p : 0), y, w, 1); },
+    frente({ R, O, c, d, k }) {
+      R(c, 10, 18, 14, 2); R('#8a5cff', 16, 17, 3, 4);
+      for (const [x, y, w] of [[8, 5, 14], [4, 6, 19], [1, 7, 23], [5, 8, 19], [2, 9, 21], [6, 10, 8]]) R('#8a5cff', x, y, w, 1); R('#b79aff', 9, 6, 10, 1); R('#b79aff', 5, 7, 5, 1);
+      R(d, 9, 13, 4, 1); O(c, 12, 11, 13, 5, 1); O('#ffffff', 13, 12, 5, 3, 1); O('#ffffff', 19, 12, 5, 3, 1); R(INK, 16, 12, 1, 3); R(INK, 22, 12, 1, 3); R('#ffffff', 16, 16, 5, 1);
+      for (const [x, h] of [[10, k === 1 ? 1 : 0], [18, k === 2 ? 1 : 0]]) { O('#8a5cff', x, 22 - h, 8, 3, 1); R('#ffffff', x, 24 - h, 8, 1); }
+    },
+    nuca: ['#8a5cff', 5], costas({ R, c }) { R(PELE[0], 12, 15, 10, 2); R(c, 10, 18, 14, 2); for (const x of [10, 18]) { R('#8a5cff', x, 22, 7, 2); R('#ffffff', x, 24, 7, 1); } } },
+  // Herói da luz: a cabeça é uma lâmpada acesa, com a rosca servindo de gola.
+  { id: 'lampada', nome: 'Capitão Lâmpada', pele: '#ffe27a', roupa: '#3a4a7a', perna: '#2a3560', pe: '#aab2c5',
+    tras({ R, k }) { const q = k ? '#ffd23f' : '#fff3a0'; for (const [x, y, w, h] of [[4, 8, 3, 1], [27, 8, 3, 1], [6, 3, 2, 1], [26, 3, 2, 1], [5, 13, 2, 1], [27, 13, 2, 1]]) R(q, x, y, w, h); },
+    frente({ R, O, c, d }) {
+      O('#ffe27a', 9, 1, 16, 14, 4); O('#fff8cf', 11, 3, 9, 9, 3); R('#ffffff', 12, 4, 2, 3); R('#ffd23f', 22, 5, 2, 6);
+      R('#f08a2e', 15, 4, 1, 4); R('#f08a2e', 19, 4, 1, 4); R('#f08a2e', 16, 3, 1, 1); R('#f08a2e', 18, 3, 1, 1); R('#f08a2e', 17, 4, 1, 1);
+      for (const x of [14, 19]) { R(INK, x, 9, 2, 3); R('#ffffff', x, 9, 1, 1); } R('#b8541c', 15, 13, 5, 1);
+      R('#aab2c5', 11, 15, 12, 3); R('#6d7391', 11, 16, 12, 1); R(c, 10, 18, 14, 2); R(d, 10, 20, 14, 1); O('#fff3a0', 15, 18, 4, 3, 1);
+    },
+    nuca: ['#ffe27a', 9], costas({ R, O, c }) { O('#ffe27a', 9, 1, 16, 14, 4); O('#fff8cf', 11, 3, 12, 9, 3); R('#aab2c5', 11, 15, 12, 3); R('#6d7391', 11, 16, 12, 1); R(c, 10, 18, 14, 3); } },
 ];
 
 // Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
@@ -352,6 +382,9 @@ const ELAS = [
   { nome: 'Capitã Chiclete', cabelo: ['trancas', '#c93f8e'], rosto: (k) => { cilios(k); } },
   { nome: 'Mestra do Espeto', cabelo: ['longo', '#1f1a26'], rosto: (k) => { cilios(k); boca(k); } },
   { nome: 'Gosmenta', rosto: (k) => { const { R } = k; R(INK, 11, 9, 5, 1); R(INK, 10, 10, 1, 1); R(INK, 18, 10, 4, 1); R(INK, 22, 11, 1, 1); R('#ff86c3', 15, 16, 6, 1); laco(k, 11, 2); } },
+  { nome: 'Super Marmitona', cabelo: ['longo', '#3a2418'], rosto: (k) => { cilios(k); k.R('#d8324f', 16, 15, 5, 1); } },
+  { nome: 'Pé de Brisa', cabelo: ['rabo', '#8a5cff'], rosto: (k) => { k.R(INK, 13, 11, 5, 1); k.R(INK, 19, 11, 5, 1); k.R('#ff86c3', 16, 16, 4, 1); } },
+  { nome: 'Capitã Lâmpada', rosto: (k) => { const { R } = k; R(INK, 13, 8, 3, 1); R(INK, 19, 8, 3, 1); R('#d8324f', 16, 13, 3, 1); laco(k, 8, 0); } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },
