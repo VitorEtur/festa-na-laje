@@ -15,7 +15,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Travessia | Em teste (refeita 2 vezes) | Câmera inclinada em 3D, percurso infinito, um bloco por toque, só setas. Sem chegada e sem voltar: ganha quem for mais longe. Trânsito e tábuas começam devagar. |
 | Treta na Laje | Aprovada | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
-| Guerra de Chinelo | Em teste | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
+| Guerra de Chinelo | Aprovada | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
 | Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
