@@ -30,7 +30,7 @@ Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de
 Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
 **Hoje está tudo liberado** (pedido depois do primeiro teste). As conquistas continuam contando; para voltar a exigir, `tudo: false` em `public/progresso.js`.
-Personagens extras, já livres: Entulhão, Capitão Chiclete, Mestre do Espeto, Pirata Elástico, Caçador de Espadas e Doutor Final (originais da casa).
+Personagens extras, já livres: Entulhão, Capitão Chiclete, Mestre do Espeto e Gosma do Ralo (originais da casa).
 O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`public/leitor.js`; só em https).
 
 ## Decisões que valem para o jogo todo
