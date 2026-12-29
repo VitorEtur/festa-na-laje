@@ -27,7 +27,7 @@ const MUSICA = {
       const d = this.noise.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; }
     }
     if (this.next < audio.currentTime) this.next = audio.currentTime + .05;
-    if (!this.on) { this.next = 0; return; }
+    if (!this.on || this.quieta) { this.next = 0; return; }
     while (this.next < audio.currentTime + .25) {
       const s = this.songs[this.song]; this.at(s, this.i++, this.next);
       this.next += 15 / (s.bpm * (this.fast ? 1.12 : 1));

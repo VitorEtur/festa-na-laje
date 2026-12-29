@@ -30,17 +30,20 @@ Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de
 Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
 **Hoje está tudo liberado** (pedido depois do primeiro teste). As conquistas continuam contando; para voltar a exigir, `tudo: false` em `public/progresso.js`.
-Personagens extras, já livres: Entulhão, Capitão Chiclete e Mestre do Espeto (originais da casa).
+Personagens extras, já livres: Entulhão, Capitão Chiclete, Mestre do Espeto, Pirata Elástico, Caçador de Espadas e Doutor Final (originais da casa).
+O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`public/leitor.js`; só em https).
 
 ## Decisões que valem para o jogo todo
 - Nada de prova de ida e volta: percurso tem largada e chegada.
 - Controle: o analógico é o padrão; as setas ficam no menu do celular.
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
+- Três modos: Rei da Laje (5 pedaços), Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. Treta e Pega a Coroa saíram do menu; a Treta continua como prova.
+- Quem manda pode pausar.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.
 - Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura (na Coroa na Base, cada um no seu canto, espelhado).
 - Personagem de filme, jogo ou anime não entra igual: vira um original da laje, com nome e visual próprios.
 - A versão do jogo aparece na tela inicial e no celular (`VERSAO` em `public/sprites.js`): aumentar a cada publicação.
 - O código da sala tem 6 letras. Todo mundo pode sair; quem manda pode expulsar (5 minutos fora).
-- Personagem: a bolota de sempre, sem parecer infantil. Contorno claro bem leve (`CONTORNO` em `public/sprites.js`).
+- Personagem: a bolota de sempre, sem parecer infantil. Sem borda clara, só o contorno escuro (`CONTORNO` em `public/sprites.js` volta com ela).
 - Os 5 pedaços se encaixam e formam uma coroa de verdade.

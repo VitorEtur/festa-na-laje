@@ -58,17 +58,17 @@ function onMessage(m) {
   if (m.t === 'join') return playerJoin(m);
   const p = players.find((q) => q.id === m.id);
   if (!p) return;
-  if (m.t === 'leave') { p.hold = false; p.jn = 0; p.online = false; p.ix = p.iy = 0; if (phase === 'lobby') dropOffline(); }
+  if (m.t === 'leave') { p.hold = false; p.jn = 0; p.online = false; p.ix = p.iy = 0; if (phase === 'lobby') dropOffline(); else if (pausado) refresh(); }
   else if (m.t === 'in') {
     let x = Number(m.x) || 0, y = Number(m.y) || 0;
     const l = Math.hypot(x, y);
     if (l > 1) { x /= l; y /= l; }
     p.ix = x; p.iy = y;
     // jn conta os toques no pulo; j diz se o dedo ainda está no botão (segurar pula mais alto).
-    if (m.jn && m.jn !== p.jn && game.press && phase === 'play' && p.alive) game.press(p);
+    if (m.jn && m.jn !== p.jn && game.press && !pausado && phase === 'play' && p.alive) game.press(p);
     p.jn = m.jn; p.hold = !!m.j;
   }
-  else if (m.t === 'btn') { if (phase === 'play' && p.alive) p.wantDash = 0.12; }
+  else if (m.t === 'btn') { if (phase === 'play' && !pausado && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('novo:')) novidade(p, m.c.slice(5));
@@ -150,7 +150,18 @@ function mostraNovidade() {
 }
 function dropOffline() { players = players.filter((p) => p.bot || p.online); refresh(); }
 
+// ---------- pausa ----------
+let pausado = false, volta = 0; // volta: contagem para retomar, dá tempo de pegar o controle
+function pausar(on) { pausado = on; volta = 0; MUSICA.quieta = on; $('pausa').hidden = !on; }
+function textoPausa() {
+  const b = leader(), t = volta > 0 ? String(Math.ceil(volta)) : 'PAUSADO', s = volta > 0 ? 'Prepara!' : b ? `${b.name}, aperta ${b.id === 'pc' ? 'ENTER' : 'CONTINUAR no celular'}` : '';
+  if ($('p-titulo').textContent !== t) $('p-titulo').textContent = t; if ($('p-dica').textContent !== s) $('p-dica').textContent = s;
+}
 function command(c) {
+  if (c === 'pausa') {
+    if (pausado) { if (!volta) volta = 2; } else if (['count', 'play', 'end'].includes(phase)) { pausar(true); sfx('tick'); }
+    return refresh();
+  }
   if (c === 'ja') { if (phase === 'ready') setPhase('count'); return; } // o líder não quer mais esperar
   if (c === 'skip' && phase !== 'lobby' && phase !== 'champ' && game.side && !game.only) { game.series = null; return startRound(); }
   if (c === 'music') { MUSICA.toggle(); return refresh(); }
@@ -171,6 +182,10 @@ function command(c) {
     REI.fora.clear(); try { localStorage.setItem('fora', '[]'); } catch {}
   } else if (c === 'rounds') {
     REI.rounds = REI.rounds % 3 + 1;
+  } else if (c === 'modo:coroa' || c === 'modo:todas') {
+    REI.modo = c.slice(5); REI.only = null;
+  } else if (c === 'modo:uma') {
+    REI.only = REI.only || PROVAS[0].id;
   } else if (typeof c === 'string' && c.startsWith('prova:')) {
     const m = PROVAS.find((q) => c === 'prova:' + q.id); REI.only = m ? m.id : null;
   } else if (c === 'start' && players.length >= 2) {
@@ -185,6 +200,7 @@ function command(c) {
 // Atualiza placar, sala de espera e tela de cada celular.
 function refresh() {
   const boss = leader();
+  if (pausado && !boss) pausar(false); // não sobrou ninguém para continuar
   $('lobby').hidden = phase !== 'lobby';
   $('score').hidden = phase === 'lobby';
   $('regra').hidden = phase !== 'ready';
@@ -199,11 +215,11 @@ function refresh() {
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
-      music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined,
+      music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,
       provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora] : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
-    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.name}: ${boss.name}, aperta ${boss.id === 'pc' ? 'ENTER' : 'COMEÇAR no celular'}`;
+    : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.side && game.only ? PROVAS.find((q) => q.id === game.only).name : game.side && game.todas() ? `Todas as provas (${PROVAS.length - game.fora.size})` : game.name}: ${boss.name}, aperta ${boss.id === 'pc' ? 'ENTER' : 'COMEÇAR no celular'}`;
 }
 
 function drawQr(text) {
@@ -231,6 +247,7 @@ let leu = '';
 function startRound() {
   players = players.filter((p) => p.bot || p.online);
   if (players.length < 2 || !leader()) return toLobby();
+  if (game.acabou && game.acabou()) return;
   parts = []; result = null;
   for (const p of players) { resetBody(p); p.base = undefined; p.note = ''; }
   $('clock').textContent = '';
@@ -253,6 +270,7 @@ const nearest = (p) => players.filter((q) => q !== p && q.alive).sort((a, b) => 
 function dropPlayer(p) { p.alive = false; p.fall = 0.001; sfx('fall'); toPhone(p, { t: 'buzz', ms: [60, 40, 220] }); }
 let songN = 0;
 function setPhase(ph) {
+  if (pausado) pausar(false);
   if (ph === 'count') MUSICA.play('abc'[songN++ % 3]); else if (ph === 'lobby' || ph === 'ready') MUSICA.play('lobby'); else if (ph === 'champ') MUSICA.play('rei');
   MUSICA.fast = false;
   phase = ph; phaseT = 0; lastBig = null; refresh(); }
@@ -265,6 +283,7 @@ function champion(p) {
 }
 
 function step(dt) {
+  if (pausado) { if (volta > 0 && (volta -= dt) <= 0) { pausar(false); refresh(); } if (pausado) textoPausa(); return; }
   if (phase === 'play' && phaseT > 35) MUSICA.fast = true; // aperta o ritmo no fim
   clock += dt; phaseT += dt;
   shake = Math.max(0, shake - dt * 14);

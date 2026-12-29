@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '1.5'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '1.6'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -290,6 +290,37 @@ const FANTASIAS = [
       olhos(); O('#1f1a26', 10, 7, 14, 4, 2); O('#1f1a26', 14, 3, 6, 4, 1); R(c, 15, 6, 4, 1); R('#1f1a26', 10, 10, 2, 5); R('#1f1a26', 14, 11, 3, 1); R('#1f1a26', 19, 11, 3, 1); R('#1f1a26', 16, 16, 3, 1);
     },
     nuca: ['#1f1a26', 7], costas({ R, O, c }) { O('#1f1a26', 14, 3, 6, 4, 1); R(c, 15, 6, 4, 1); R(PELE[1], 12, 15, 10, 2); R(c, 10, 20, 14, 2); R('#a94c28', 12, 17, 2, 3); R('#a94c28', 20, 17, 2, 3); } },
+  // Pirata que estica: braço de mola, casaco verde-mar e lenço de bolinha.
+  { id: 'elastico', nome: 'Pirata Elástico', pele: PELE[1], roupa: '#1f6f6a', perna: '#5a3d6e', pe: '#2a1a16',
+    tras({ R, O, k }) { const y = k === 1 ? 1 : 0; for (let i = 0; i < 5; i++) R(i % 2 ? '#8f5836' : PELE[1], 9 - i, 17 - i - y, 3, 2); R('#8f5836', 3, 11 - y, 3, 2); O(PELE[1], 1, 6 - y, 6, 5, 1); R('#8f5836', 3, 7 - y, 1, 3); R('#ffd23f', 3, 11 - y, 3, 1); },
+    frente({ R, O, c, d, olhos }) {
+      R('#f7f1e6', 14, 17, 6, 5); for (const y of [18, 20]) R('#3a3f6b', 14, y, 6, 1); for (const y of [18, 20]) { R('#ffd23f', 12, y, 1, 1); R('#ffd23f', 21, y, 1, 1); } R('#2f9a90', 13, 17, 1, 5); R('#2f9a90', 20, 17, 1, 5);
+      olhos(); O(c, 10, 6, 14, 5, 2); R(d, 10, 10, 14, 1); for (const [x, y] of [[12, 8], [16, 7], [20, 8], [14, 9], [18, 9]]) R('#ffffff', x, y, 1, 1); O(c, 7, 9, 4, 3, 1); R(d, 7, 12, 2, 3);
+      R('#3a2418', 14, 15, 7, 1); R('#3a2418', 13, 14, 1, 1); R('#3a2418', 21, 14, 1, 1); R(INK, 16, 16, 3, 1); R('#ffd23f', 10, 15, 1, 2);
+    },
+    nuca: ['c', 6], costas({ R, c, d }) { R(PELE[1], 10, 13, 14, 4); R(d, 10, 12, 14, 1); for (const [x, y] of [[12, 8], [16, 7], [20, 9], [14, 10]]) R('#ffffff', x, y, 1, 1); R(c, 15, 12, 4, 4); R(d, 16, 13, 1, 3); R('#2f9a90', 16, 17, 1, 5); } },
+  // Caçador de espadas: chapéu de aba larga, capa cinza, cachecol e duas lâminas cruzadas.
+  { id: 'cacador', nome: 'Caçador de Espadas', pele: PELE[2], roupa: '#59607c', perna: '#2c2f45', pe: '#6b4226',
+    tras({ R, c, k }) {
+      const y = k === 1 ? 1 : 0; for (const [x, s] of [[4, 1], [28, -1]]) for (let i = 0; i < 14; i++) R(i < 8 ? '#dfe6f2' : i < 9 ? '#d9a441' : '#6b4226', x + s * i * .6 | 0, 5 + i - y, i === 8 ? 4 : 2, 1);
+      R(c, 5 - (k ? 1 : 0), 17 - y, 6, 2); R(c, 3 - (k ? 1 : 0), 19 - y, 4, 2);
+    },
+    frente({ R, O, c, d, olhos }) {
+      R('#3f4560', 10, 17, 3, 5); R('#3f4560', 21, 17, 3, 5); R('#6b4226', 10, 21, 14, 1); R('#d9a441', 16, 21, 2, 1); R(c, 10, 16, 14, 3); R(d, 11, 18, 12, 1);
+      olhos(); R('#d9dce8', 10, 10, 2, 6); R('#d9dce8', 22, 10, 2, 4); R('#8a91a8', 14, 11, 3, 1); R('#8a91a8', 19, 11, 3, 1); R('#c96a5a', 21, 14, 1, 2);
+      O('#3b2a44', 11, 4, 12, 6, 2); R(c, 11, 8, 12, 1); O('#3b2a44', 6, 9, 22, 2, 1); R('#58433f', 7, 9, 20, 1); R('#ffffff', 21, 3, 1, 5); R('#4fe3dc', 22, 2, 1, 4);
+    },
+    nuca: ['#d9dce8', 9], costas({ R, O, c, d }) { O('#3b2a44', 11, 4, 12, 6, 2); R(c, 11, 8, 12, 1); O('#3b2a44', 6, 9, 22, 2, 1); R(c, 10, 16, 14, 2); R(d, 13, 18, 3, 3); for (let i = 0; i < 5; i++) { R('#dfe6f2', 12 + i * 2, 17 + i, 2, 1); R('#dfe6f2', 20 - i * 2, 17 + i, 2, 1); } } },
+  // Doutor Final: jaleco, capacete de cobre com visor redondo e ampulheta no peito.
+  { id: 'final', nome: 'Doutor Final', pele: '#c9793f', roupa: '#f2f0ea', perna: '#3c3352', pe: '#8a4a26',
+    tras({ R, k }) { const y = k === 1 ? 1 : 0; R('#8a4a26', 6, 13 - y, 4, 8); R('#5cf0b0', 7, 14 - y, 2, 5); R('#c9ffe6', 7, 14 - y, 1, 2); R('#8a4a26', 7, 10 - y, 2, 3); },
+    frente({ R, O, c, d, k }) {
+      R('#cfcbd8', 10, 17, 2, 5); R('#cfcbd8', 22, 17, 2, 5); R(c, 14, 17, 7, 5); R('#ffffff', 15, 18, 5, 1); R('#ffd23f', 16, 19, 3, 1); R('#ffffff', 15, 20, 5, 1);
+      O('#c9793f', 8, 7, 18, 10, 3); R('#eaa467', 11, 7, 9, 1); R('#8a4a26', 9, 16, 16, 1); for (const [x, y] of [[9, 11], [9, 14], [24, 11], [24, 14]]) R('#ffd9a8', x, y, 1, 1);
+      O('#ffd23f', 11, 8, 13, 9, 3); O('#2a1745', 12, 9, 11, 7, 2); for (const x of [14, 19]) { R('#5cf0b0', x, 12, 3, 2); R('#eafff5', x + 1, 12, 1, 1); } R('#6b4a9a', 20, 10, 2, 1);
+      R('#8a4a26', 16, 4, 2, 3); O(k ? '#c9ffe6' : '#5cf0b0', 15, 2, 4, 3, 1);
+    },
+    nuca: ['#c9793f', 7], costas({ R, O, c }) { R('#8a4a26', 16, 4, 2, 3); O('#5cf0b0', 15, 2, 4, 3, 1); R('#8a4a26', 16, 8, 2, 8); for (const y of [10, 14]) { R('#ffd9a8', 12, y, 1, 1); R('#ffd9a8', 21, y, 1, 1); } R('#8a4a26', 13, 16, 8, 6); R('#5cf0b0', 14, 17, 2, 4); R('#5cf0b0', 18, 17, 2, 4); R(c, 10, 21, 14, 1); } },
 ];
 
 // Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
@@ -339,6 +370,9 @@ const ELAS = [
   { nome: 'Entulhona', rosto: (k) => { k.R('#7d3219', 13, 10, 1, 1); k.R('#7d3219', 22, 10, 1, 1); flor(k, 11, 5); k.R('#d8324f', 16, 15, 4, 1); } },
   { nome: 'Capitã Chiclete', cabelo: ['trancas', '#c93f8e'], rosto: (k) => { cilios(k); } },
   { nome: 'Mestra do Espeto', cabelo: ['longo', '#1f1a26'], rosto: (k) => { cilios(k); boca(k); } },
+  { nome: 'Pirata Elástica', cabelo: ['cachos', '#6b2f1e'], sem: ['14,15,7,1', '13,14,1,1', '21,14,1,1', '16,16,3,1'], rosto: (k) => { cilios(k); boca(k); brinco(k); } },
+  { nome: 'Caçadora de Espadas', cabelo: ['trancas', '#d9dce8'], sem: ['14,11,3,1', '19,11,3,1'], rosto: (k) => { cilios(k); k.R('#d8324f', 16, 15, 3, 1); } },
+  { nome: 'Doutora Final', cabelo: ['rabo', '#7b4fc0'], rosto: ({ R }) => { for (const x of [14, 19]) R('#ff9fd0', x, 11, 3, 1); R('#ff9fd0', 16, 15, 3, 1); } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },
@@ -352,7 +386,7 @@ const delas = [];
 // A fantasia pelo número: até 99 é a versão masculina; com ELA somado, a feminina.
 function fantasia(f) { return f >= ELA ? delas[f - ELA] || (ELAS[f - ELA] && (delas[f - ELA] = { ...FANTASIAS[f - ELA], ...ELAS[f - ELA] })) : FANTASIAS[f]; }
 
-const CONTORNO = .38; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)
+const CONTORNO = 0; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)
 const bonecos = new Map();
 // Boneco pronto, já com contorno. passo: 0 parado, 1 e 2 correndo.
 function makeSprite(fant, cor, flip = false, passo = 0, costas = false) {

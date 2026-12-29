@@ -43,6 +43,14 @@ $('enter').onsubmit = (e) => {
   connect();
 };
 
+$('ler').hidden = !LEITOR.pode;
+$('ler').onclick = () => LEITOR.abre((c) => {
+  $('room').value = c;
+  if ($('name').value.trim()) $('enter').requestSubmit(); else { $('err').textContent = `Sala ${c}! Agora escreva seu nome.`; $('name').focus(); }
+});
+$('l-fecha').onclick = () => { LEITOR.fecha(); $('ler').focus(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && !$('leitor').hidden) LEITOR.fecha(); });
+
 function connect() {
   clearTimeout(retry);
   if (ws) { ws.onclose = null; ws.close(); }
@@ -122,17 +130,20 @@ function render() {
   if (state.act && !lobby) $('dash').firstElementChild.textContent = state.act;
   layout();
   $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
+  const pode = ['count', 'play', 'end'].includes(state.phase); $('pausar').hidden = !pode || !state.leader; $('pausar').textContent = state.pausado ? 'continuar' : 'pausar';
+  if ($('parado').hidden === !!state.pausado) { $('parado').hidden = !state.pausado; release(); openMenu(false); }
+  $('d-titulo').textContent = state.pausado === 2 ? 'PREPARA!' : 'PAUSADO'; $('d-ok').hidden = !state.leader || state.pausado === 2; $('d-txt').textContent = state.pausado === 2 ? 'Já vai voltar' : state.leader ? '' : `${state.bossName} manda continuar`;
   $('quit').hidden = lobby || !state.leader;
   $('galera').hidden = !!PC && !(state.turma || []).length; $('galera').textContent = state.leader ? (PC ? 'jogadores' : 'jogadores / sair') : 'sair da sala';
   if (!$('turma').hidden) pintaTurma();
   $('rei').hidden = !state.provas;
   if (state.provas) {
     const sel = $('prova');
-    if (sel.options.length !== state.provas.length + 1) {
+    if (sel.options.length !== state.provas.length) {
       sel.textContent = '';
-      for (const [v, n] of [['', 'SORTEIO'], ...state.provas]) sel.append(new Option(n, v));
+      for (const [v, n] of state.provas) sel.append(new Option(n, v));
     }
-    sel.value = state.only;
+    if (state.only) sel.value = state.only; $('l-prova').hidden = !state.only; $('rounds').hidden = state.modo === 'todas';
     const fora = state.fora || [], total = state.provas.length;
     $('escolher').hidden = !!state.only; if (state.only) abrirLista(false);
     $('escolher').textContent = `${$('lista').hidden ? 'escolher provas' : 'fechar'}: ${total - fora.length} de ${total}`;
@@ -148,19 +159,12 @@ function render() {
     $('foto').hidden = !state.only; if (state.only) $('foto').src = `fotos/${state.only}.png`;
     $('rounds').textContent = `vitórias por prova: ${state.rounds}`;
   }
-  if (state.games) {
-    const box = $('games'); box.textContent = '';
-    for (const [gid, gname] of state.games) {
-      const b = document.createElement('button');
-      b.textContent = gname; b.setAttribute('aria-pressed', gid === state.game);
-      b.onclick = () => tell({ t: 'cmd', c: 'game:' + gid });
-      box.append(b);
-    }
-  }
+  document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === state.modo));
 }
+document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: 'modo:' + b.dataset.m }); });
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
 
-$('skip').addEventListener('click', () => openMenu(false));
+for (const k of ['skip', 'pausar']) $(k).addEventListener('click', () => openMenu(false));
 // Vestiário: o aparelho guarda a escolha para a próxima festa.
 function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
 let vendo = 0, animado = 0, ela = 0; // ela: 0 ou ELA, somado ao número da fantasia
@@ -318,7 +322,7 @@ addEventListener('touchmove', (e) => { if (!$('play').hidden && !$('pad').hidden
 // Teclado, para testar no PC: setas/WASD, espaço = pulo (ou tranco, nos jogos vistos de cima), J ou X = ação.
 const keys = {}, K = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 function key(e, on) {
-  if ($('play').hidden || $('pad').hidden) return;
+  if ($('play').hidden || $('pad').hidden || !$('parado').hidden) return;
   if (e.code === 'Space' && state.side) { leap(on); e.preventDefault(); return; }
   if (e.code === 'Space' || e.code === 'KeyX' || e.code === 'KeyJ') { if (on && !e.repeat) hit(); e.preventDefault(); return; }
   const k = K[e.code]; if (!k) return;

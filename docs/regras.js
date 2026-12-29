@@ -167,6 +167,7 @@ const REGRA = {
   },
   draw() {
     REI.art();
+    const vez = REI.playing && game.side ? REI.andamento() : ''; if ($('r-vez').textContent !== vez) $('r-vez').textContent = vez;
     const r = this.atual(), cv = $('demo'), g = D.g = cv.getContext('2d');
     if (this.key !== r.id) {
       this.key = r.id; $('r-nome').textContent = r.nome; $('r-tip').textContent = r.tip; $('r-dicas').textContent = '';

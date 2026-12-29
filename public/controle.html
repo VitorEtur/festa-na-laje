@@ -14,12 +14,18 @@
 <body>
 <form id="enter">
   <h1>FESTA <span>NA LAJE</span></h1>
+  <button type="button" id="ler" hidden>LER QR CODE DA TV</button>
   <label>Sala <input id="room" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF" required></label>
   <label>Seu nome <input id="name" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Até 10 letras" required></label>
   <button>ENTRAR</button>
   <p id="err" role="alert"></p>
   <p class="versao"></p>
 </form>
+<section id="leitor" role="dialog" aria-label="Ler QR code" hidden>
+  <div id="l-mira"><video id="l-video" muted playsinline></video></div>
+  <p id="l-dica" role="status"></p>
+  <button type="button" id="l-fecha">VOLTAR</button>
+</section>
 <section id="vest" role="dialog" aria-label="Escolher personagem" hidden>
   <div id="v-palco"><canvas id="v-boneco" width="34" height="27"></canvas>
     <div id="v-ficha"><h2 id="v-nome"></h2><div id="v-genero" role="group" aria-label="Versão"><button data-ela="0">ELE</button><button data-ela="1">ELA</button></div><p id="v-txt"></p><div id="v-barra"><i></i></div><div id="cores"></div></div></div>
@@ -28,7 +34,7 @@
 </section>
 <div id="aviso-novo" role="status" hidden></div>
 <main id="pad" hidden>
-  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>encerrar</button><button id="galera" aria-haspopup="dialog"></button></div></header>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="pausar" data-c="pausa" hidden>pausar</button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>encerrar</button><button id="galera" aria-haspopup="dialog"></button></div></header>
   <section id="lobby">
     <p id="wait"></p>
     <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
@@ -37,8 +43,8 @@
     </div>
     <p class="versao"></p>
     <div id="boss">
-      <div id="games"></div>
-      <div id="rei"><label>Prova <select id="prova"></select></label><img id="foto" alt="" hidden><button id="escolher" aria-expanded="false"></button><div id="lista" hidden></div><button id="rounds" data-c="rounds"></button></div>
+      <div id="modos" role="group" aria-label="Modo de jogo"><button data-m="coroa"><b>REI DA LAJE</b>primeiro a juntar 5 pedaços</button><button data-m="todas"><b>TODAS AS PROVAS</b>quem tiver mais coroas ganha</button><button data-m="uma"><b>UMA PROVA</b>você escolhe qual</button></div>
+      <div id="rei"><label id="l-prova">Prova <select id="prova"></select></label><img id="foto" alt="" hidden><button id="escolher" aria-expanded="false"></button><div id="lista" hidden></div><button id="rounds" data-c="rounds"></button></div>
       <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
       <button id="music" data-c="music">música</button>
       <button id="start" data-c="start">COMEÇAR</button>
@@ -54,6 +60,11 @@
     <div id="dash"><span>TRANCO</span></div>
     <div id="jump"><span>PULO</span></div>
   </section>
+  <section id="parado" hidden>
+    <h2 id="d-titulo">PAUSADO</h2>
+    <p id="d-txt"></p>
+    <button id="d-ok" data-c="pausa">CONTINUAR</button>
+  </section>
   <section id="turma" role="dialog" aria-label="Jogadores" hidden>
     <h2 id="t-titulo"></h2>
     <div id="t-lista"></div>
@@ -62,6 +73,7 @@
 </main>
 <script src="sprites.js"></script>
 <script src="progresso.js"></script>
+<script src="leitor.js"></script>
 <script src="controle.js"></script>
 </body>
 </html>

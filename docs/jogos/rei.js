@@ -13,21 +13,40 @@ const REI = {
   fora: new Set(), // provas que ficaram de fora do sorteio
   bag: [], last: null, only: null, series: null, // only: id da prova escolhida no celular (vazio = sorteio)
 
+  // ---------- modos ----------
+  // coroa: o primeiro a juntar 5 pedaços. todas: cada prova uma vez, quem tiver mais coroas ganha. Com `only`, é uma prova só.
+  modo: 'coroa', vez: 0, total: 0, extra: false, ordem: 0,
+  todas() { return this.modo === 'todas' && !this.only; },
+  // Fim do modo "todas": sem mais provas na fila, decide quem ganhou. Empate vale uma prova extra; se continuar, leva quem chegou primeiro ao placar.
+  acabou() {
+    if (!this.todas() || !this.playing || this.series || this.bag.length) return false;
+    const s = this.placar(), topo = s.filter((p) => p.score === s[0].score);
+    if (!s[0].score) { toLobby(); return true; }
+    if (topo.length > 1 && !this.extra) {
+      const v = PROVAS.filter((q) => !this.fora.has(q.id)), w = v.filter((q) => q !== this.last);
+      this.extra = true; this.bag = [(w.length ? w : v)[Math.random() * (w.length || v.length) | 0]]; return false;
+    }
+    this.playing = false; champion(s[0]); return true;
+  },
+  placar() { return players.slice().sort((a, b) => b.score - a.score || (a.chegou || 0) - (b.chegou || 0)); },
+  andamento() { return !this.todas() ? '' : this.extra ? 'Desempate' : `Prova ${this.vez} de ${this.total}`; },
+
   // ---------- começo da rodada ----------
   start() {
-    if (players.every((p) => !p.score)) { if (!this.playing) { this.bag = []; this.series = null; } this.playing = true; }
+    if (players.every((p) => !p.score)) { if (!this.playing) { this.bag = []; this.series = null; this.vez = 0; this.extra = false; } this.playing = true; }
     if (this.series && this.only && this.series.mode.id !== this.only) this.series = null;
     const fresh = !this.series;
     if (fresh && !this.only && !this.bag.length) {
       this.bag = PROVAS.filter((q) => !this.fora.has(q.id)).sort(() => Math.random() - .5);
       if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
+      this.total = this.bag.length;
     }
     if (fresh) {
-      this.series = { mode: this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop(), round: 0 };
+      this.series = { mode: this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop(), round: 0 }; this.vez++;
       for (const p of players) p.wins = 0;
     }
     const m = this.mode = this.series.mode;
-    this.series.round++; this.need = m.long ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
+    this.series.round++; this.need = m.long || this.todas() ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
     this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
@@ -122,10 +141,10 @@ const REI = {
     this.piece = false;
     if (p) {
       p.wins = (p.wins || 0) + 1; toPhone(p, { t: 'buzz', ms: [80, 40, 160] });
-      if (p.wins >= this.need || this.series.round >= this.limite) { p.score++; this.piece = true; this.series = null; }
-    }
+      if (p.wins >= this.need || this.series.round >= this.limite) { p.score++; p.chegou = ++this.ordem; this.piece = true; this.series = null; }
+    } else if (this.todas() && this.series.round > 1) this.series = null; // ninguém ganhou duas vezes: segue o baile
     for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: q === p, pedaco: q === p && this.piece, abates: q.abates || 0 }); q.abates = 0; }
-    if (p && p.score >= this.pieces) { this.playing = false; return champion(p); }
+    if (p && p.score >= this.pieces && !this.todas()) { this.playing = false; return champion(p); }
     this.endTime = this.piece ? 4.2 : 2.6;
     result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
   },
@@ -365,10 +384,14 @@ const REI = {
 
   // ---------- celular e placar ----------
   ui(p) {
-    const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : `coroa: ${p.score} de ${this.pieces}`;
+    const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}`;
     return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : 'PULO' };
   },
-  hud(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
+  hud(p) {
+    if (!this.todas()) return this.coroaDe(p);
+    const f = document.createDocumentFragment(), c = this.crown(5); c.className = 'mini'; f.append(c, 'x' + p.score); return f;
+  },
+  coroaDe(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
   // Coroa de verdade, partida em 5 pedaços que se encaixam. n: quantos já tem; so: desenha só aquele pedaço.
   crown(n, wins = 0, need = 0, so = -1) {
     const cv = document.createElement('canvas'); cv.width = 27; cv.height = need > 1 ? 20 : 16; const s = cv.getContext('2d');
@@ -389,6 +412,12 @@ const REI = {
   },
   big() {
     const m = this.mode;
+    if (this.todas()) {
+      const lista = () => this.placar().map((p) => `${p.name} ${p.score}`).join('  ');
+      if (phase === 'count') return [m.name, `${m.tip}\n${this.andamento()}: vale uma coroa\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+      if (phase === 'end' && result) return [result.name, `ganhou uma coroa!\n${lista()}`];
+      if (phase === 'champ') return [result.name, `GANHOU COM ${result.score} COROA${result.score > 1 ? 'S' : ''}!\n${lista()}`];
+    }
     if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.limite ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
     if (phase === 'end') return !result ? ['NINGUÉM!', 'Essa rodada não valeu'] : this.piece ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : [result.name, `venceu a rodada: ${result.wins} de ${this.need}`];
     if (phase === 'champ') return [result.name, 'VIROU O REI DA LAJE!'];
@@ -510,6 +539,7 @@ const REI = {
   showPiece() {
     const n = result.score, k = Math.min(1, phaseT / .5), z = 5, w = 27 * z, h = 16 * z, x = (this.W - w) / 2 | 0, y = 126;
     g.fillStyle = 'rgba(29,20,48,.7)'; g.fillRect(x - 10, y - 8, w + 20, h + 16);
+    if (this.todas()) return g.drawImage(this.crown(5), x, y - Math.round((1 - k * k) * 90), w, h);
     g.drawImage(this.crown(k < 1 ? n - 1 : n), x, y, w, h);
     if (k < 1) g.drawImage(this.crown(0, 0, 0, n - 1), x, y - Math.round((1 - k * k) * 90), w, h); // o pedaço novo desce e encaixa
   },

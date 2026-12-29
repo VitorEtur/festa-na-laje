@@ -34,6 +34,7 @@ function teclas() {
   else if (m.phase === 'ready') t.push(['ENTER', m.regra && m.regra.pronto ? 'começar já (libera em 12 s)' : 'PRONTO']);
   else if (m.side) t.push(['WASD', 'andar'], ['ESPAÇO', 'pular'], ['J', (m.act || 'tranco').toLowerCase()]);
   else t.push(['WASD', 'andar'], ['ESPAÇO ou J', m.ammo ? 'chinelo' : 'tranco']);
+  if (['count', 'play', 'end'].includes(m.phase)) t.push(['ENTER', m.pausado ? 'continuar' : 'pausar']);
   if (m.phase !== 'lobby') { if (m.side && !m.only) t.push(['P', 'outra prova']); t.push(['ESC', saindo ? 'de novo para sair' : 'sair']); }
   t.push(['M', 'música'], ['F', 'tela cheia']);
   $('teclas').textContent = '';
@@ -62,6 +63,7 @@ function tecla(e, on) {
     e.preventDefault();
     if (state.phase === 'lobby') comando('start');
     else if (state.phase === 'ready') comando(state.regra && state.regra.forcar ? 'ja' : 'pronto');
+    else if (state.phase !== 'champ') comando('pausa');
   } else if (e.code === 'Escape' && state.phase !== 'lobby') {
     if (saindo) { clearTimeout(saindo); saindo = 0; comando('stop'); } else saindo = setTimeout(() => { saindo = 0; teclas(); }, 2500);
     teclas();
