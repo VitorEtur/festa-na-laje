@@ -10,7 +10,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | **Piso de Isopor** | ✅ **Aprovada** | "Tá muito boa." Ajustes pedidos e feitos: sem voltar no meio da rodada (quem voltava caía no piso que sobrou e levava vantagem) e uma rodada a mais que as outras provas. |
 | Guerra de Pisão | Em teste | Gerou a versão 2.0. Falta comparar as duas e decidir se ficam ambas. |
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
-| Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
+| Voo de Pombo | Aprovada | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
 | Travessia | Em teste (refeita 2 vezes) | Câmera inclinada em 3D, percurso infinito, um bloco por toque, só setas. Sem chegada e sem voltar: ganha quem for mais longe. Trânsito e tábuas começam devagar. |
 | Treta na Laje | Aprovada | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
