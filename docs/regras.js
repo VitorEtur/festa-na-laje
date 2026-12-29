@@ -148,17 +148,12 @@ const REGRAS = {
     const x = vai(t, .3, .8, 50, 70) + vai(t, .9, 1.1, 0, 22), r = vai(t, 1.1, 1.7, 112, 144), k = entre(t, 1.6, 2.2);
     D.boneco('rival', r, 54 + 40 * k, { esq: true, some: k }); D.boneco('eu', x, 54, { corre: durante(t, .3, .8) }); D.bum(102, 44, (t - 1.1) / .25); D.aperta('setas', durante(t, .3, .8)); D.aperta('acao', durante(t, .9, 1.2)); if (t > 2.4) D.coroa(x, 54);
   } },
-  coroa: { dura: 4.6, topo: true, dicas: ['Um tranco derruba a coroa de quem leva', 'Cuidado com buraco, fogo e botijão'], cena(t) {
-    D.laje(8, 8, 9, 4, 9); const [, c] = D.quem.eu, g = D.g; g.fillStyle = '#1d1430'; g.fillRect(11, 27, 26, 26); g.fillStyle = COLORS[c].c; g.fillRect(12, 28, 24, 24); g.fillStyle = COLORS[c].d; g.fillRect(15, 31, 18, 18);
-    const x = t < 1.7 ? vai(t, .4, 1.3, 50, 100) : vai(t, 1.7, 3.1, 100, 24), leva = durante(t, 1.3, 3.1); D.boneco('rival', vai(t, 1.5, 3.4, 142, 70), 66, { esq: true, corre: durante(t, 1.5, 3.4) }); D.boneco('eu', x, 52, { esq: t > 1.7, corre: durante(t, .4, 3.1) && !durante(t, 1.3, 1.7) });
-    if (t < 1.3) D.img(REI.gold, 104, 42); if (leva) D.coroa(x, 52); D.aperta('setas', durante(t, .4, 3.1)); if (t > 3.1) D.texto('1 de 3!', 40, 22, '#ffd23f');
-  } },
 };
 // Laje vista de cima; `n` colunas inteiras, o resto já caiu.
 D.laje = function (x0, y0, cols, rows, n) { const g = this.g; for (let r = 0; r < rows; r++) for (let c = 0; c < Math.min(cols, n); c++) { g.fillStyle = (r + c) % 2 ? '#c0573f' : '#cc6549'; g.fillRect(x0 + c * 16, y0 + r * 16, 16, 16); g.fillStyle = '#e08a62'; g.fillRect(x0 + c * 16, y0 + r * 16, 16, 1); } };
 
 const REGRA = {
-  atual() { const m = game.side ? game.mode : game; return { id: m.id, nome: m.name, tip: m.tip, ...REGRAS[m.id] }; },
+  atual() { const m = game.mode; return { id: m.id, nome: m.name, tip: m.tip, ...REGRAS[m.id] }; },
   // Texto que vai para o celular.
   ui(p, boss) {
     const r = this.atual(), falta = players.filter((q) => this.falta(q) && !q.bot);
@@ -172,7 +167,7 @@ const REGRA = {
   },
   draw() {
     REI.art();
-    const vez = REI.playing && game.side ? REI.andamento() : ''; if ($('r-vez').textContent !== vez) $('r-vez').textContent = vez;
+    const vez = REI.playing ? REI.andamento() : ''; if ($('r-vez').textContent !== vez) $('r-vez').textContent = vez;
     const r = this.atual(), cv = $('demo'), g = D.g = cv.getContext('2d');
     if (this.key !== r.id) {
       this.key = r.id; $('r-nome').textContent = r.nome; $('r-tip').textContent = r.tip; $('r-dicas').textContent = '';

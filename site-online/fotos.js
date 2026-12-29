@@ -1,6 +1,7 @@
 'use strict';
 // Tira a foto de cada prova que aparece na seleção do celular (public/fotos/).
 // Rode quando criar uma prova nova. Precisa do Playwright e do jogo aberto:
+// A foto da Travessia sai grande (desenho liso): reduza para 256 cores (Pillow: quantize com method=1, kmeans=3) e confira as cores antes de publicar.
 //   node server.js   e, em outro terminal,   node site-online/fotos.js http://localhost:3000
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -11,7 +12,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
   await tv.goto(process.argv[2] || 'http://localhost:3000');
   await tv.waitForFunction(() => { try { return !!room; } catch { return false; } });
   const fotos = await tv.evaluate(() => {
-    window.requestAnimationFrame = () => 0; game = REI;
+    window.requestAnimationFrame = () => 0;
     const LW = 176, LH = 99, saida = {};
     // O que tem de aparecer em cada foto, em coordenadas da tela.
     const foco = {

@@ -54,7 +54,6 @@ button.sure, #quit.sure { background: #b52b3a; color: #fff3df; box-shadow: none;
 #dash { display: grid; place-items: center; background: var(--c, #ffd23f); color: #1d1430; font-size: 18px; box-shadow: inset 0 -12px 0 var(--d, #c98716); }
 #dash.on { box-shadow: none; background: var(--d, #c98716); }
 .dead #play { opacity: .4; }
-.king #dash { background: #ffd23f; box-shadow: inset 0 -12px 0 #c98716; }
 
 /* Setas em cruz: as diagonais acendem duas de uma vez. */
 #cross { position: absolute; left: 50%; top: 50%; width: 186px; height: 186px; margin: -93px; pointer-events: none; }

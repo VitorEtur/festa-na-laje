@@ -1,8 +1,6 @@
 'use strict';
-// Treta na Laje: empurre todo mundo; o piso vai caindo. Último em pé leva a rodada.
+// Treta na Laje: empurre todo mundo; o piso vai caindo. Último em pé leva a rodada. Vista de cima: o movimento e o desenho estão em tv.js.
 const TRETA = {
-  id: 'treta', name: 'Treta na Laje', tip: 'Empurre todo mundo da laje!',
-  winsNeeded: 3,
   crumbleStart: 5, crumbleSlow: 0.36, crumbleFast: 0.16, warnTime: 1.1,
 
   start() {
@@ -24,22 +22,6 @@ const TRETA = {
     this.next = phaseT + (this.order.length < 6 ? 0.9 : this.crumbleFast + (this.crumbleSlow - this.crumbleFast) * this.order.length / tiles.length);
     sfx('crack');
   },
-  after() {
-    let fell = false;
-    for (const p of players) {
-      if (!p.alive || solid(p.x, p.y + 3)) continue;
-      dropPlayer(p); fell = true;
-      const by = p.hitT > 0 ? p.hitBy : null;
-      say(by ? `${by.name} derrubou ${p.name}` : `${p.name} caiu da laje`);
-    }
-    const live = players.filter((p) => p.alive);
-    if (live.length > 1) { if (fell) refresh(); return; }
-    const w = live[0] || null;
-    if (w) w.score++;
-    if (w && w.score >= this.winsNeeded) return champion(w);
-    result = w; setPhase('end'); sfx('win');
-    if (w) toPhone(w, { t: 'buzz', ms: [80, 40, 160] });
-  },
   bot(p) {
     // Alvo de segurança: centro dos blocos que ainda estão firmes.
     let sx = 0, sy = 0, n = 0;
@@ -56,7 +38,6 @@ const TRETA = {
   },
 };
 
-// A mesma treta como prova do Rei da Laje: usa o movimento e o desenho dos jogos vistos de cima (tv.js), na tela larga.
 PROVAS.push({
   id: 'treta', name: 'TRETA NA LAJE', tip: 'Empurre todo mundo da laje!', last: true, larga: true, topo: true, maps: [ARENA_RETA],
   init() { TRETA.start(); for (const p of players) p.sobe = 18; },

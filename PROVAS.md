@@ -13,7 +13,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Voo de Pombo | Aprovada | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
 | Travessia | Aprovada | "A gameplay ficou gostosinha." Um bloco por toque, só setas, sem chegada: ganha quem for mais longe. Desenho liso, em resolução maior e com a câmera mais longe. |
-| Treta na Laje | Aprovada | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
+| Treta na Laje | Aprovada | A de empurrar, vista de cima. Era um jogo separado e virou prova. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
 | Guerra de Chinelo | Aprovada | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
@@ -36,7 +36,7 @@ O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`pu
 - Nada de prova de ida e volta: percurso tem largada e chegada.
 - Controle: o analógico é o padrão; as setas ficam no menu do celular.
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
-- Três modos: Rei da Laje (5 pedaços), Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. Treta e Pega a Coroa saíram do menu; a Treta continua como prova.
+- Três modos: Rei da Laje (5 pedaços), Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. O antigo jogo Pega a Coroa e a Treta separada foram removidos na 2.3.1 (estão no histórico do GitHub); a Treta continua como prova.
 - Quem manda pode pausar.
 - Nome, vida e pontos ficam só no placar de cima, não na cabeça do boneco.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.

@@ -126,13 +126,10 @@ function render() {
   }
   $('start').disabled = state.count < 2;
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
-  const coroa = state.game === 'coroa', dead = state.phase === 'play' && !state.alive;
-  $('info').textContent = lobby ? '' : dead ? (coroa ? 'já volta!' : 'fora! espera a próxima') : `${coroa ? 'coroas' : 'vitórias'}: ${state.score}`;
-  if (state.info && !lobby) $('info').textContent = state.info;
-  document.body.classList.toggle('king', !!state.crown);
-  $('dash').firstElementChild.textContent = state.crown ? 'CORRE PRA BASE!' : state.ammo ? `CHINELO x${state.ammo}` : 'TRANCO';
+  const dead = state.phase === 'play' && !state.alive;
+  $('info').textContent = lobby ? '' : state.info;
   $('jump').firstElementChild.textContent = state.pulo || 'PULO';
-  if (state.act && !lobby) $('dash').firstElementChild.textContent = state.act;
+  $('dash').firstElementChild.textContent = state.act || 'TRANCO';
   layout();
   $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
   const pode = ['count', 'play', 'end'].includes(state.phase); $('pausar').hidden = !pode || !state.leader; $('pausar').textContent = state.pausado ? 'continuar' : 'pausar';

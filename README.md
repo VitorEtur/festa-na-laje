@@ -8,10 +8,6 @@ Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão 
 
 **Modos:** Rei da Laje (primeiro a 5 pedaços), Todas as provas (cada uma uma vez; quem tiver mais coroas ganha) e Uma prova.
 
-**Vistos de cima**, fora do menu (também guardados na branch `visao-de-cima`)
-- **Treta na Laje**: empurre todo mundo; o piso vai caindo.
-- **Pega a Coroa**: leve a coroa 3 vezes até a sua base, desviando das armadilhas e das chineladas.
-
 ## Rodar
 1. Instale o Node.js (versão LTS) em https://nodejs.org
 2. Windows: dois cliques em `iniciar.bat`. Outros: `npm install` e depois `npm start` nesta pasta.
