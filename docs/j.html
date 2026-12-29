@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Festa na Laje">
 <title>Controle · Festa na Laje</title>
-<link rel="stylesheet" href="controle.css?v=de37c9d8">
+<link rel="stylesheet" href="controle.css?v=e3891e5c">
 </head>
 <body>
 <form id="enter">
@@ -46,7 +46,7 @@
       <div id="modos" role="group" aria-label="Modo de jogo"><button data-m="coroa"><b>REI DA LAJE</b>primeiro a juntar 5 pedaços</button><button data-m="todas"><b>TODAS AS PROVAS</b>quem tiver mais coroas ganha</button><button data-m="uma"><b>UMA PROVA</b>você escolhe qual</button></div>
       <div id="rei"><label id="l-prova">Prova <select id="prova"></select></label><img id="foto" alt="" hidden><button id="escolher" aria-expanded="false"></button><div id="lista" hidden></div><button id="rounds" data-c="rounds"></button></div>
       <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
-      <button id="music" data-c="music">música</button>
+      <label class="musica">Música <select></select></label>
       <button id="start" data-c="start">COMEÇAR</button>
     </div>
   </section>
@@ -64,6 +64,7 @@
     <h2 id="d-titulo">PAUSADO</h2>
     <p id="d-txt"></p>
     <button id="d-ok" data-c="pausa">CONTINUAR</button>
+    <label class="musica">Música <select></select></label>
   </section>
   <section id="turma" role="dialog" aria-label="Jogadores" hidden>
     <h2 id="t-titulo"></h2>
@@ -73,9 +74,9 @@
 </main>
 <script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
 <script src="rede.js?v=abb872f0"></script>
-<script src="sprites.js?v=be8cfade"></script>
+<script src="sprites.js?v=44e4593f"></script>
 <script src="progresso.js?v=71be65cb"></script>
 <script src="leitor.js?v=17d73ee7"></script>
-<script src="controle.js?v=e0aa03f4"></script>
+<script src="controle.js?v=ee4a2d2c"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '2.0'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '2.1'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -332,6 +332,32 @@ const FANTASIAS = [
       R('#aab2c5', 11, 15, 12, 3); R('#6d7391', 11, 16, 12, 1); R(c, 10, 18, 14, 2); R(d, 10, 20, 14, 1); O('#fff3a0', 15, 18, 4, 3, 1);
     },
     nuca: ['#ffe27a', 9], costas({ R, O, c }) { O('#ffe27a', 9, 1, 16, 14, 4); O('#fff8cf', 11, 3, 12, 9, 3); R('#aab2c5', 11, 15, 12, 3); R('#6d7391', 11, 16, 12, 1); R(c, 10, 18, 14, 3); } },
+  // Papai Noel: gorro caído, barbona e saco de presente na cor do jogador.
+  { id: 'noel', nome: 'Papai Noel', pele: PELE[2], roupa: '#d8323c', perna: '#d8323c', pe: '#1d1430',
+    tras({ R, O, c, d, k }) { const y = k === 1 ? 1 : 0; O(c, 2, 11 - y, 10, 11, 3); R(d, 3, 19 - y, 8, 2); R('#ffd23f', 6, 11 - y, 2, 10); R('#ffd23f', 5, 9 - y, 4, 2); },
+    frente({ R, O, olhos }) {
+      O('#d8323c', 9, 16, 16, 6, 1); R('#1d1430', 9, 19, 16, 2); R('#ffd23f', 15, 19, 4, 2);
+      olhos(); O('#ffffff', 10, 14, 15, 6, 2); R('#ffffff', 10, 12, 2, 3); R('#ff9a8a', 17, 14, 3, 1); R('#c22436', 16, 16, 4, 1); R('#dfe6f2', 12, 18, 10, 1);
+      O('#d8323c', 10, 4, 14, 6, 2); R('#d8323c', 20, 4, 6, 3); R('#a8242e', 11, 8, 12, 1); O('#ffffff', 9, 8, 16, 3, 1); O('#ffffff', 24, 5, 4, 4, 1);
+    },
+    nuca: ['#d8323c', 5], costas({ R, O, c, d }) { O('#ffffff', 9, 8, 16, 3, 1); R('#d8323c', 10, 11, 14, 6); O(c, 11, 12, 12, 10, 3); R(d, 12, 20, 10, 1); R('#ffd23f', 16, 12, 2, 9); } },
+  // Duende: gorro em pé com guizo, orelhas compridas e roupa listrada.
+  { id: 'duende', nome: 'Duende', pele: PELE[2], roupa: '#2f9a4a', perna: '#f7f1e6', pe: '#d8323c',
+    frente({ R, O, c, d, olhos }) {
+      R('#1f7436', 10, 20, 14, 1); for (let x = 10; x < 24; x += 4) R('#d8323c', x, 17, 2, 2); R('#ffd23f', 16, 18, 2, 2); R('#d8323c', 12, 22, 3, 1); R('#d8323c', 19, 22, 3, 1);
+      for (const [x, s] of [[9, -1], [24, 1]]) { R(PELE[2], x, 12, 2, 3); R(PELE[2], x + s * 2, 11, 2, 3); R(PELE[2], x + s * 4, 10, 2, 2); R('#d98a72', x + s, 12, 2, 1); }
+      olhos(); R('#ff9a8a', 12, 15, 2, 1); R('#ff9a8a', 21, 15, 2, 1); R('#a8442a', 15, 16, 5, 1); R('#ffffff', 16, 16, 2, 1);
+      for (const [x, y, w] of [[10, 8, 14], [11, 6, 12], [13, 4, 9], [15, 2, 6], [17, 1, 4]]) R('#2f9a4a', x, y, w, 2); R('#1f7436', 12, 7, 2, 2); R(c, 9, 9, 16, 2); R(d, 9, 10, 16, 1); O('#ffd23f', 20, 0, 3, 3, 1);
+    },
+    nuca: ['#2f9a4a', 8], costas({ R, O, c }) { for (const [x, y, w] of [[11, 6, 12], [13, 4, 9], [15, 2, 6], [17, 1, 4]]) R('#2f9a4a', x, y, w, 2); R(c, 9, 9, 16, 2); O('#ffd23f', 20, 0, 3, 3, 1); R('#a8703a', 12, 11, 10, 5); R('#d8323c', 10, 19, 14, 2); } },
+  // Cria da laje: chapéu de pescador, camisa de time inventado e pipa nas costas.
+  { id: 'cria', nome: 'Cria da Laje', pele: PELE[0], roupa: '#4fe3dc', perna: '#ff9838', pe: '#f7f1e6',
+    tras({ R, c, d, k }) { const y = k === 1 ? 1 : 0; for (let i = 0; i < 11; i++) { const w = i < 6 ? i * 2 + 1 : (10 - i) * 2 + 1; R(i < 6 ? c : d, 6 - (w >> 1), 3 + i - y, w, 1); } R('#f7f1e6', 6, 3 - y, 1, 11); for (const [a, b] of [[5, 15], [7, 17], [5, 19]]) R(b === 17 ? c : '#ffd23f', a, b - y, 3, 1); },
+    frente({ R, O, c, olhos }) {
+      R('#1f8d95', 10, 17, 2, 5); R('#1f8d95', 22, 17, 2, 5); R('#ffffff', 15, 18, 1, 3); R('#ffffff', 17, 18, 3, 1); R('#ffffff', 19, 19, 1, 2); R(PELE[0], 15, 17, 4, 1);
+      olhos(); O('#f7f1e6', 11, 5, 12, 5, 1); O('#f7f1e6', 7, 9, 20, 2, 1); R('#cfc4b4', 8, 10, 18, 1); R(c, 11, 8, 12, 1); R('#ffffff', 15, 15, 6, 1); R(INK, 15, 16, 5, 1);
+    },
+    nuca: ['#f7f1e6', 5], costas({ R, O, c, d }) { O('#f7f1e6', 7, 9, 20, 2, 1); R(PELE[0], 11, 11, 12, 5); for (let i = 0; i < 9; i++) { const w = i < 5 ? i * 2 + 1 : (8 - i) * 2 + 1; R(i < 5 ? c : d, 17 - (w >> 1), 13 + i, w, 1); } } },
 ];
 
 // Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
@@ -385,6 +411,12 @@ const ELAS = [
   { nome: 'Super Marmitona', cabelo: ['longo', '#3a2418'], rosto: (k) => { cilios(k); k.R('#d8324f', 16, 15, 5, 1); } },
   { nome: 'Pé de Brisa', cabelo: ['rabo', '#8a5cff'], rosto: (k) => { k.R(INK, 13, 11, 5, 1); k.R(INK, 19, 11, 5, 1); k.R('#ff86c3', 16, 16, 4, 1); } },
   { nome: 'Capitã Lâmpada', rosto: (k) => { const { R } = k; R(INK, 13, 8, 3, 1); R(INK, 19, 8, 3, 1); R('#d8324f', 16, 13, 3, 1); laco(k, 8, 0); } },
+  { nome: 'Mamãe Noel', cabelo: ['cachos', '#f4f1ea'], frente: (k) => {
+    const { R, O, olhos } = k; O('#d8323c', 9, 18, 16, 4, 1); R('#ffffff', 11, 18, 12, 1); R('#1d1430', 9, 20, 16, 1); R('#ffd23f', 15, 20, 4, 1);
+    olhos(); cilios(k); boca(k); R('#ff9a8a', 12, 15, 2, 1); R('#ff9a8a', 21, 15, 2, 1);
+    O('#d8323c', 10, 4, 14, 6, 2); R('#d8323c', 20, 4, 6, 3); O('#ffffff', 9, 8, 16, 3, 1); O('#ffffff', 24, 5, 4, 4, 1); } },
+  { nome: 'Duendinha', cabelo: ['trancas', '#e0702a'], sem: ['15,16,5,1', '16,16,2,1'], rosto: (k) => { cilios(k); boca(k); } },
+  { nome: 'Cria da Laje', cabelo: ['trancas', '#1a1426'], sem: ['15,15,6,1', '15,16,5,1'], rosto: (k) => { cilios(k); boca(k); brinco(k); } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },

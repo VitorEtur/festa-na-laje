@@ -165,7 +165,8 @@ function command(c) {
   }
   if (c === 'ja') { if (phase === 'ready') setPhase('count'); return; } // o líder não quer mais esperar
   if (c === 'skip' && phase !== 'lobby' && phase !== 'champ' && game.side && !game.only) { game.series = null; return startRound(); }
-  if (c === 'music') { MUSICA.toggle(); return refresh(); }
+  if (c === 'music') { MUSICA.escolhe(MUSICA.on ? 'nada' : MUSICA.antes, phase); return refresh(); } // tecla M no PC
+  if (typeof c === 'string' && c.startsWith('musica:')) { MUSICA.escolhe(c.slice(7), phase); return refresh(); }
   if (c === 'stop' && phase !== 'lobby') return toLobby();
   if (phase !== 'lobby') return;
   if (c === 'bot+' && players.length < MAX) {
@@ -217,7 +218,7 @@ function refresh() {
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
-      music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,
+      musica: p === boss ? MUSICA.escolha : undefined, musicas: p === boss && (phase === 'lobby' || pausado) ? MUSICA.lista() : undefined, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,
       provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora] : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
@@ -270,10 +271,9 @@ function resetBody(p) { Object.assign(p, { alive: true, vx: 0, vy: 0, dash: 0, c
 const say = (t) => { $('feed').textContent = t; };
 const nearest = (p) => players.filter((q) => q !== p && q.alive).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
 function dropPlayer(p) { p.alive = false; p.fall = 0.001; sfx('fall'); toPhone(p, { t: 'buzz', ms: [60, 40, 220] }); }
-let songN = 0;
 function setPhase(ph) {
   if (pausado) pausar(false);
-  if (ph === 'count') MUSICA.play('abc'[songN++ % 3]); else if (ph === 'lobby' || ph === 'ready') MUSICA.play('lobby'); else if (ph === 'champ') MUSICA.play('rei');
+  if (ph === 'count' || ph === 'lobby' || ph === 'ready' || ph === 'champ') MUSICA.fase(ph, ph === 'count');
   MUSICA.fast = false;
   phase = ph; phaseT = 0; lastBig = null; refresh(); }
 function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; if (game.side) game.playing = false; setCanvas(); setPhase('lobby'); }
@@ -368,7 +368,21 @@ function confetti() {
 }
 
 let audio = null;
-const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} };
+// Botão HOME da TV: o navegador some, mas a página continua viva. Sem tela, o som para e a partida pausa.
+let fora = false;
+function saiu(on) {
+  if (fora === on) return;
+  fora = on;
+  if (audio) (on ? audio.suspend() : audio.resume()).catch(() => {});
+}
+const olhaTela = () => {
+  if (document.hidden) { if (!pausado && ['count', 'play', 'end'].includes(phase)) { pausar(true); refresh(); } saiu(true); } else { last = performance.now(); saiu(false); }
+};
+document.addEventListener('visibilitychange', olhaTela); addEventListener('pageshow', olhaTela);
+addEventListener('pagehide', () => saiu(true)); document.addEventListener('freeze', () => saiu(true));
+// Há navegador de TV que não avisa que saiu da tela. Aí a pista é outra: ele para de pedir quadros novos.
+setInterval(() => { if (!fora && performance.now() - last > 1500) saiu(true); }, 500);
+const wake = () => { if (fora) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} };
 addEventListener('keydown', wake); addEventListener('pointerdown', wake); wake();
 function tone(f0, f1, len, type, vol, at) {
   const t = audio.currentTime + (at || 0), o = audio.createOscillator(), g = audio.createGain();
@@ -530,6 +544,7 @@ const STEP = 1 / 60;
 let last = performance.now(), acc = 0;
 function frame(now) {
   acc = Math.min(.1, acc + (now - last) / 1000); last = now;
+  if (fora && !document.hidden) saiu(false); // voltou a desenhar: voltou para a tela
   while (acc >= STEP) { step(STEP); acc -= STEP; }
   draw();
   requestAnimationFrame(frame);
@@ -537,4 +552,4 @@ function frame(now) {
 $('versao').textContent = 'versão ' + VERSAO;
 REI.fora.add('segura'); // guardada: só entra no sorteio se alguém ligar em "escolher provas"
 try { const f = JSON.parse(localStorage.getItem('fora')); if (f) REI.fora.clear(); for (const k of f || []) if (PROVAS.some((q) => q.id === k) && REI.fora.size < PROVAS.length - 1) REI.fora.add(k); } catch {}
-MUSICA.play('lobby'); refresh(); connect(); requestAnimationFrame(frame);
+MUSICA.fase('lobby'); refresh(); connect(); requestAnimationFrame(frame);

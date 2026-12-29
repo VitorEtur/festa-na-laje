@@ -118,7 +118,12 @@ function render() {
   $('visual').style.gridColumn = state.leader ? '' : '1 / -1';
   $('wait').textContent = state.leader ? 'Você manda na sala. Quando todo mundo entrar, começa!' : `Você está dentro! Esperando ${state.bossName} começar.`;
   $('bots').textContent = `robôs: ${state.bots}`;
-  $('music').textContent = `música: ${state.music === false ? 'desligada' : 'ligada'}`;
+  for (const l of document.querySelectorAll('.musica')) {
+    const q = l.querySelector('select'); l.hidden = !state.leader || !state.musicas; if (l.hidden) continue;
+    if (q.options.length !== state.musicas.length) q.replaceChildren(...state.musicas.map(([v, n]) => new Option(n, v)));
+    if (document.activeElement !== q) q.value = state.musica;
+    q.onchange = () => { tell({ t: 'cmd', c: 'musica:' + q.value }); q.blur(); };
+  }
   $('start').disabled = state.count < 2;
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
   const coroa = state.game === 'coroa', dead = state.phase === 'play' && !state.alive;

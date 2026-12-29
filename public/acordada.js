@@ -29,7 +29,7 @@ const ACORDADA = {
       if (this.lock) this.lock.release().catch(() => {});
       this.video.pause(); return;
     }
-    if (document.hidden) return;
+    if (document.hidden) { this.video.pause(); return; }
     if (this.video.paused) this.video.play().catch(() => {});
     if (!navigator.wakeLock || this.lock || this.asking) return;
     this.asking = true;

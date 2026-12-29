@@ -11,12 +11,34 @@ const MUSICA = {
     a: { bpm: 132, root: 45, bass: ['0..0..0.0.0.3...', '0..0..0.0.0.5.3.'], lead: ['12..12.15.12.10.', '12..12.15.17.15.', '19..17.15.12.10.', '12..10.7..7.....'] },
     b: { bpm: 136, root: 43, bass: ['0..0..0.8.8.7...', '0..0..0.5.5.7...'], lead: ['7..8..7..3..7...', '7..8..7..12.....', '12.11.12.8..7...', '3..5..7..0......'] },
     c: { bpm: 140, root: 48, bass: ['0..0..0.0.0.10..', '8..8..8.7.7.7...'], lead: ['0.12.0.12.10.12.', '15..12..10..7...', '0.12.0.12.15.17.', '19..15..12......'] },
+    // Jingle Bells (J. Pierpont, 1857, domínio público) em batida de funk. inteira: a melodia entra desde o começo.
+    natal: { bpm: 138, root: 48, inteira: true,
+      bass: ['0..0..0.0.0.7...', '0..0..0.7.7.0...', '0..0..0.7.7.7...', '0..0..0.0.0.3.4.', '5..5..5.5.5.0...', '0..0..0.0.0.2...', '2..2..2.2.2.2...', '7..7..7.7.7.7...', '0..0..0.0.0.7...', '0..0..0.7.7.0...', '0..0..0.7.7.7...', '0..0..0.0.0.3.4.', '5..5..5.5.5.0...', '0..0..0.0.0.7...', '7..7..7.7.7.7...', '0..0..0.7.7.0...'],
+      lead: ['4...4...4.......', '4...4...4.......', '4...7...0.....2.', '4...............', '5...5...5.....5.', '5...4...4...4.4.', '4...2...2...4...', '2.......7.......', '4...4...4.......', '4...4...4.......', '4...7...0.....2.', '4...............', '5...5...5.....5.', '5...4...4...4.4.', '7...7...5...2...', '0...............'] },
     rei: { bpm: 126, root: 48, bass: ['0..0..0.5.5.7...', '0..0..0.7.7.0...'], lead: ['12..16..19..16..', '17..16..14..12..', '12..16..19..24..', '19..19..24......'] },
   },
   // "12..15" vira [12, _, _, 15...]: número ocupa um passo só.
   notes(s) { return this.memo[s] || (this.memo[s] = (() => { const o = []; for (const m of s.matchAll(/\d+|\./g)) { o.push(m[0] === '.' ? null : +m[0]); } while (o.length < 16) o.push(null); return o.slice(0, 16); })()); },
   memo: {},
 
+  // De dezembro ao Dia de Reis, a sala de espera toca a de Natal.
+  sala(d = new Date()) { return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) ? 'natal' : 'lobby'; },
+  // Nomes no menu de quem manda. escolha: '' sorteia; 'nada' desliga; ou uma música, que toca na sala e nas partidas.
+  nomes: { lobby: 'Sala de Espera', a: 'Funk da Laje', b: 'Baile na Rua', c: 'Pancadão', natal: 'Dingo Béu (Natal)', rei: 'Rei da Laje' },
+  escolha: '', antes: '', n: 0,
+  lista() { return [['', 'Sortear'], ...Object.entries(this.nomes), ['nada', 'Sem música']]; },
+  escolhe(k, fase) {
+    if (!this.lista().some(([v]) => v === k)) return;
+    if (this.escolha !== 'nada') this.antes = this.escolha;
+    this.escolha = k; if ((k !== 'nada') !== this.on) this.toggle(); this.fase(fase);
+    try { localStorage.setItem('musica', k); } catch {}
+  },
+  // Música certa para cada momento. nova: começou outra rodada, pode trocar.
+  fase(f, nova) {
+    const fixa = this.nomes[this.escolha] && this.escolha;
+    if (f === 'champ') this.play('rei'); else if (fixa) this.play(fixa); else if (f === 'lobby' || f === 'ready') this.play(this.sala());
+    else if (nova || !this.rodada) { const v = this.sala() === 'natal' ? ['a', 'b', 'natal', 'c'] : ['a', 'b', 'c']; this.play(this.rodada = v[this.n++ % v.length]); } else this.play(this.rodada);
+  },
   play(name) { if (this.song !== name) { this.song = name; this.i = 0; } },
   toggle() { this.on = !this.on; if (this.out) this.out.gain.value = this.on ? this.volume : 0; },
   tick() {
@@ -41,7 +63,7 @@ const MUSICA = {
     if (drums.chi[k] === 'x' && !s.soft) this.hiss(t, .025, .05, 6000);
     const b = this.notes(s.bass[bar % s.bass.length])[k];
     if (b !== null) this.tone(hz(s.root + b), hz(s.root + b), t, .13, 'triangle', .3 * hush);
-    if (bar % 16 < 4 && !s.soft && s !== this.songs.rei) return; // começa só na batida
+    if (bar % 16 < 4 && !s.soft && !s.inteira && s !== this.songs.rei) return; // começa só na batida
     const l = this.notes(s.lead[bar % s.lead.length])[k];
     if (l !== null) { this.tone(hz(s.root + 12 + l), hz(s.root + 12 + l), t, .14, 'square', .075 * hush); this.tone(hz(s.root + 12 + l), hz(s.root + 12 + l), t + .18, .1, 'square', .025 * hush); }
   },
@@ -58,4 +80,5 @@ const MUSICA = {
     n.connect(f).connect(v).connect(this.out); n.start(t); n.stop(t + len);
   },
 };
+try { const k = localStorage.getItem('musica'); if (k && MUSICA.lista().some(([v]) => v === k)) { MUSICA.escolha = k; MUSICA.on = k !== 'nada'; } } catch {}
 setInterval(() => MUSICA.tick(), 60);
