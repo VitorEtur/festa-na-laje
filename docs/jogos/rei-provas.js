@@ -33,23 +33,6 @@ const PROVAS = [
     },
   },
   {
-    id: 'chinelo', name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 2 vidas', last: true, lives: 2, floodAt: 42, maps: arena,
-    init() { for (const p of players) p.ammo = 3; },
-    act(J, p) { if (!p.ammo || p.cool > .5) return false; p.cool = .75; J.throwShoe(p); return true; },
-    bot(J, p) {
-      const foe = perto(p, vivos().filter((q) => q !== p));
-      if (!foe) return;
-      const shoe = perto(p, J.shoes.filter((s) => s.stuck));
-      if (!p.ammo && shoe) J.goTo(p, shoe.x, shoe.y); else if (!p.ammo) J.flee(p, [foe]); else J.goTo(p, foe.x + (p.skin % 2 ? 40 : -40), foe.y);
-      const s = J.shoes.find((q) => !q.stuck && q.by !== p && Math.hypot(q.x - p.x, q.y - p.y) < 55);
-      if (s && Math.random() < .45) J.press(p);
-      if (!p.ammo || p.cool > 0) return;
-      const dx = foe.x - p.x, dy = foe.y - p.y;
-      if (Math.abs(dy) < 13 && Math.abs(dx) < 170 && Math.random() < .22) { p.ix = Math.sign(dx); p.iy = 0; p.wantDash = .1; }
-      else if (Math.abs(dx) < 11 && dy < 0 && dy > -110 && Math.random() < .2) { p.ix = 0; p.iy = -1; p.wantDash = .1; }
-    },
-  },
-  {
     id: 'enchente', name: 'ENCHENTE', tip: 'A água está subindo, suba! São 2 vidas', last: true, lives: 2, climb: true, maps: () => mapaSubida(420),
     step(J, dt) {
       // Quem volta aparece numa tábua acima da água.

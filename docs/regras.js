@@ -41,7 +41,7 @@ const REGRAS = {
     D.boneco('eu', eu, CHAO, { corre: durante(t, .5, 1.2) }); D.boneco('rival', 130, CHAO, { esq: true, some: entre(t, 3, 3.2) });
     D.bum(46, CHAO - 6, (t - 1.3) / .4); D.bum(130, CHAO - 10, (t - 3) / .4); if (t < 1.8) D.tabua(106, 36, 3); D.bum(130, 32, (t - 1.8) / .4); if (t > 3.3) D.coroa(eu, CHAO);
   } },
-  chinelo: { dura: 4.6, acao: 'joga chinelo', dicas: ['Dá para jogar para cima e na diagonal', 'Acabou? Pegue os que ficaram no chão'], cena(t) {
+  chinelo: { dura: 4.6, acao: 'joga chinelo', dicas: ['Caiu no buraco? Volta pelo céu. Os lados também se ligam', 'Acabou? Pegue do chão ou espere cair um do céu', 'O chinelão da vó atravessa tudo: corra para pegar'], cena(t) {
     D.chao(); const y = CHAO - pulo(t, 1.9, 2.6, 26);
     D.aperta('acao', durante(t, .5, .8) || durante(t, 3, 3.3)); D.aperta('pulo', durante(t, 1.9, 2.3));
     D.boneco('eu', 30, y); D.boneco('rival', 128, CHAO, { esq: true, some: entre(t, 3.6, 3.8) });

@@ -15,7 +15,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Travessia | Em teste (refeita) | Inspirada no Frogger. Era ida e volta; agora é só de ida, bem mais comprida, até a linha de chegada. |
 | Treta na Laje | Em teste | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
-| Guerra de Chinelo | Em teste | |
+| Guerra de Chinelo | Em teste | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
 | Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |

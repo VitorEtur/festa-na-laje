@@ -126,6 +126,7 @@ const REI = {
     for (const p of players) {
       if (!p.alive) { if (p.online && p.back > 0 && (p.back -= dt) <= 0) this.comeBack(p); continue; }
       if (!p.online) { this.kill(p, 'saiu de fininho'); continue; }
+      if (m.ceu && this.flood === null && p.y > this.H + 10) { p.y = -8; p.vy = Math.min(p.vy, 90); p.left = 1; } // caiu pelo buraco, volta pelo céu
       if (p.y > this.cam + this.H + 10) this.kill(p, 'caiu da laje');
       else if (this.flood !== null && p.y > this.flood) this.kill(p, 'se afogou na enchente');
       else if (p.safe <= 0 && this.saws.some((s) => Math.hypot(s.x - p.x, s.y - p.y) < 13)) this.kill(p, 'encontrou a maquita');
@@ -270,7 +271,9 @@ const REI = {
     sfx('throw'); refresh();
   },
   stepShoes(dt, play) {
+    const ceu = this.mode.ceu;
     this.shoes = this.shoes.filter((s) => {
+      if (ceu && (s.y > this.H + 8 || (this.flood !== null && s.y > this.flood))) Object.assign(s, CHINELO.cai(this)); // chinelo não se perde: volta do céu
       if (s.stuck) {
         if (this.at(s.x, s.y + 8) === '.' && this.at(s.x, s.y) === '.') { s.vy = Math.min(200, s.vy + 500 * dt); s.y += s.vy * dt; }
         const p = players.find((q) => q.alive && q.ammo < 3 && Math.abs(q.x - s.x) < 11 && Math.abs(q.y - s.y) < 12);
@@ -385,7 +388,7 @@ const REI = {
   // ---------- celular e placar ----------
   ui(p) {
     const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}`;
-    return { side: true, info, act: p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : 'PULO' };
+    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : 'PULO' };
   },
   hud(p) {
     if (!this.todas()) return this.coroaDe(p);
