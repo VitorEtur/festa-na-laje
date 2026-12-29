@@ -15,7 +15,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Travessia | Aprovada | "A gameplay ficou gostosinha." Um bloco por toque, só setas, sem chegada: ganha quem for mais longe. Desenho liso, em resolução maior e com a câmera mais longe. |
 | Treta na Laje | Aprovada | A de empurrar, vista de cima. Era um jogo separado e virou prova. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
-| Guerra de Chinelo | Aprovada | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
+| Guerra de Chinelo | Aprovada | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura Na 0.24 entrou o escudo: cai aos 15s, um por vez, e aguenta uma chinelada. |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
 | Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
@@ -43,7 +43,7 @@ O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`pu
 - A prova só começa quando todos leem a regra e dão PRONTO.
 - Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura (na Coroa na Base, cada um no seu canto, espelhado).
 - Personagem de filme, jogo ou anime não entra igual: vira um original da laje, com nome e visual próprios.
-- A versão do jogo aparece na tela inicial e no celular (`VERSAO` em `public/sprites.js`): aumentar a cada publicação.
+- A versão do jogo aparece na tela inicial e no celular (`VERSAO` em `public/sprites.js`): aumentar a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23).
 - O código da sala tem 6 letras. Todo mundo pode sair; quem manda pode expulsar (5 minutos fora).
 - Personagem: a bolota de sempre, sem parecer infantil. Sem borda clara, só o contorno escuro (`CONTORNO` em `public/sprites.js` volta com ela).
 - Os 5 pedaços se encaixam e formam uma coroa de verdade.

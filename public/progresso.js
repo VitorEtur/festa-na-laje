@@ -6,9 +6,9 @@ const GRUPOS = [
   ['Lendas da Resenha', WELLITOS.map((f) => f.id)],
   ['Originais da Laje', ['funkeiro', 'churrasqueiro', 'motoboy', 'seguranca', 'craque', 'cria', 'capivara', 'pedreiro', 'choque']],
   ['Fantasiados: Heróis', ['morcego', 'claudiovento', 'zecorreria', 'brutamontes', 'aranha', 'lataria', 'chiclete', 'marmita', 'vento', 'lampada']],
-  ['Fantasiados: Vilões', ['curinga', 'tita', 'entulhao', 'espeto', 'gosma']],
+  ['Fantasiados: Vilões', ['curinga', 'tita', 'entulhao', 'espeto', 'gosma', 'doutordesgraca']],
   ['Lendas', ['ninja', 'pirata', 'cangaceiro', 'lutador', 'astronauta', 'zeus', 'farao', 'dourado']],
-  ['Bichos e criaturas', ['dino', 'et', 'caveira', 'pombo', 'sapo', 'cofrinho', 'foguinho']],
+  ['Bichos e criaturas', ['gato', 'caramelo', 'dino', 'et', 'caveira', 'pombo', 'sapo', 'cofrinho', 'foguinho']],
   ['Clima de festa', ['palhaco', 'noel', 'duende', 'neve']],
 ];
 // Devolve [título, índices em FANTASIAS] de cada seção.

@@ -15,7 +15,7 @@ $('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0,
 $('name').value = store.get('nome') || '';
 document.querySelectorAll('.versao').forEach((p) => { p.textContent = 'versão ' + VERSAO; });
 
-const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const tell = (m) => { if (ws && ws.readyState === 1) { if (ws.manda) ws.manda(m); else ws.send(JSON.stringify(m)); } };
 
 // Tela cheia: o Android esconde as barras e deita a tela. O iPhone só permite pela Tela de Início.
 function goFull() {
@@ -56,7 +56,7 @@ function connect() {
   if (ws) { ws.onclose = null; ws.close(); }
   ws = new (PC ? PC.Socket : window.GameSocket || WebSocket)(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => tell({ t: 'join', id, ...wanted });
-  ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+  ws.onmessage = (e) => onMessage(typeof e.data === 'string' ? JSON.parse(e.data) : e.data);
   ws.onclose = (e) => {
     if (!wanted) return;
     if (e.code === 4000) return leave('Você abriu o controle em outra aba.');

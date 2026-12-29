@@ -23,8 +23,9 @@ let players = [], tiles = [], shake = 0, parts = [], result = null;
 // ---------- rede ----------
 let ws, room = null;
 try { room = JSON.parse(sessionStorage.getItem('sala')); } catch {}
-const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const tell = (m) => { if (ws && ws.readyState === 1) { if (ws.manda) ws.manda(m); else ws.send(JSON.stringify(m)); } };
 // Quem joga no teclado (pc.js) está na mesma janela e não passa pela rede.
+const contaPara = (p, m) => { const s = JSON.stringify(m); if (p.contei !== s) { p.contei = s; toPhone(p, m); } }; // a tela do celular só vai de novo se mudou
 const toPhone = (p, m) => { if (p.id === 'pc') { if (window.localPad) window.localPad(m); } else if (!p.bot) tell({ t: 'to', id: p.id, m }); };
 
 function connect() {
@@ -34,7 +35,7 @@ function connect() {
     for (const p of players) if (!p.bot && p.id !== 'pc') { p.online = false; p.ix = p.iy = 0; }
     tell({ t: 'host', code: room && room.code, key: room && room.key });
   };
-  ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+  ws.onmessage = (e) => onMessage(typeof e.data === 'string' ? JSON.parse(e.data) : e.data);
   ws.onclose = (e) => {
     $('offline').hidden = false;
     if (e.code === 4000) { $('offline').textContent = 'Essa sala foi aberta em outra tela.'; return; }
@@ -112,7 +113,7 @@ function playerJoin(m) {
   const ate = expulsos.get(m.id);
   if (ate > Date.now()) return tell({ t: 'fora', id: m.id, msg: `Você foi tirado desta sala. Tente de novo em ${Math.ceil((ate - Date.now()) / 60e3)} min.` });
   let p = players.find((q) => q.id === m.id);
-  if (p) { p.online = true; p.name = m.name; for (const e of p.feitos || []) toPhone(p, { t: 'feito', e }); } // caiu e voltou: recebe o que perdeu
+  if (p) { p.online = true; p.contei = ''; p.name = m.name; for (const e of p.feitos || []) toPhone(p, { t: 'feito', e }); } // caiu e voltou: recebe o que perdeu
   else {
     if (players.length >= MAX) {
       const b = players.find((q) => q.bot && !(q.alive && phase !== 'lobby')) || players.find((q) => q.bot) || players.find((q) => !q.online);
@@ -206,14 +207,21 @@ function refresh() {
   $('regra').hidden = phase !== 'ready';
   $('stage').classList.toggle('side', phase !== 'lobby');
   $('clock').hidden = phase === 'lobby' || !(game.mode && game.mode.clock);
-  const sc = $('score'); sc.textContent = '';
-  for (const p of players) {
-    const d = document.createElement('div');
-    const cara = document.createElement('div'), nome = document.createElement('p'), quem = document.createElement('span'), nota = document.createElement('b');
-    cara.append(rosto(p.fant, p.skin), game.hud(p)); quem.textContent = p.name; quem.style.color = COLORS[p.skin].c; nota.textContent = p.note || ''; nome.append(quem, nota); d.append(cara, nome); p.nota = nota;
-    d.className = p.alive || phase !== 'play' ? '' : 'out';
-    sc.append(d);
-    toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
+  const sc = $('score');
+  while (sc.children.length > players.length) sc.lastChild.remove();
+  while (sc.children.length < players.length) sc.append(document.createElement('div'));
+  for (const [i, p] of players.entries()) {
+    // Só refaz o cartão de quem mudou: redesenhar rosto e coroa dos 6 a cada chinelada travava a TV.
+    const d = sc.children[i], k = `${p.num}/${p.name}/${p.fant}/${p.skin}/${game.hudChave(p)}`;
+    if (d.dataset.k !== k) {
+      const cara = document.createElement('div'), nome = document.createElement('p'), quem = document.createElement('span'), nota = document.createElement('b');
+      cara.append(rosto(p.fant, p.skin), game.hud(p)); quem.textContent = p.name; quem.style.color = COLORS[p.skin].c; nome.append(quem, nota);
+      d.dataset.k = k; d.replaceChildren(cara, nome);
+    }
+    p.nota = d.lastChild.lastChild; if (p.nota.textContent !== (p.note || '')) p.nota.textContent = p.note || '';
+    const fica = p.alive || phase !== 'play' ? '' : 'out'; if (d.className !== fica) d.className = fica;
+    if (p.bot) continue;
+    contaPara(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       musica: p === boss ? MUSICA.escolha : undefined, musicas: p === boss && (phase === 'lobby' || pausado) ? MUSICA.lista() : undefined, game: game.id, ammo: p.ammo, pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,
@@ -275,7 +283,7 @@ function setPhase(ph) {
   if (ph === 'count' || ph === 'lobby' || ph === 'ready' || ph === 'champ') MUSICA.fase(ph, ph === 'count');
   MUSICA.fast = false;
   phase = ph; phaseT = 0; lastBig = null; refresh(); }
-function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; game.playing = false; setCanvas(); setPhase('lobby'); }
+function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; LAJE.troca(); game.playing = false; setCanvas(); setPhase('lobby'); }
 
 function champion(p) {
   for (const q of players) feito(q, { k: 'fim', jogo: game.id, venceu: q === p });
@@ -405,6 +413,15 @@ const cv = $('game'), g = cv.getContext('2d', { alpha: false });
 g.imageSmoothingEnabled = false;
 // Quadro certo do boneco: lado para onde olha e passo da corrida.
 const spriteOf = (p, passo = 0) => makeSprite(p.fant, p.skin, p.fx < 0, passo);
+// Desenha antes, um por quadro, as poses que a partida vai usar. Sem isso a primeira corrida de cada um engasga.
+function aquece() {
+  for (const p of players) for (const passo of [0, 1, 2]) for (const vira of [false, true]) {
+    const k = `${p.fant}/${p.skin}/${passo}/${vira}`; if (aquecidos.has(k)) continue;
+    aquecidos.add(k); makeSprite(p.fant, p.skin, vira, passo); return;
+  }
+  for (const [w, h] of [[384, 216], [480, 270]]) if (!REI.ceus || !REI.ceus[w]) return REI.artDe(w, h);
+}
+const aquecidos = new Set();
 const passoOf = (p) => 1 + Math.floor(clock * 9 + p.skin * .37) % 2;
 
 // Bairro visto de cima, no fim da tarde.
@@ -475,6 +492,22 @@ function pintaArena() {
   g.restore();
 }
 
+// Bolha de quem acabou de chegar e ainda não pode levar golpe. Ela vai sumindo quando a proteção acaba.
+const bolhas = new Map();
+function bolha(g, x, y, p, k = 1) {
+  let im = bolhas.get(p.skin);
+  if (!im) {
+    im = document.createElement('canvas'); im.width = im.height = 32; const s = im.getContext('2d');
+    for (let b = 0; b < 32; b++) for (let a = 0; a < 32; a++) {
+      const d = Math.hypot(a - 15.5, b - 15.5); if (d > 15.5) continue;
+      s.globalAlpha = d > 14.5 ? .95 : d > 13.5 ? .4 : .14; s.fillStyle = d > 14.5 ? '#ffffff' : COLORS[p.skin].c; s.fillRect(a, b, 1, 1);
+    }
+    s.globalAlpha = .9; s.fillStyle = '#ffffff'; for (const [a, b, w, h] of [[7, 7, 4, 1], [6, 8, 2, 3], [12, 6, 2, 1]]) s.fillRect(a, b, w, h);
+    bolhas.set(p.skin, im);
+  }
+  g.save(); g.globalAlpha = Math.min(1, p.safe / .5); g.drawImage(im, Math.round(x) - 16 * k, Math.round(y) - 16 * k, 32 * k, 32 * k); g.restore();
+}
+
 function drawPlayer(p) {
   const moving = !p.fall && Math.hypot(p.vx, p.vy) > 15, im = spriteOf(p, moving ? passoOf(p) : 0), x = Math.round(p.x), y = Math.round(p.y);
   if (p.fall) {
@@ -482,7 +515,6 @@ function drawPlayer(p) {
     g.drawImage(im, x - (w >> 1), y - Math.round(h * .7) + Math.round(p.fall * 20), w, h);
     return;
   }
-  if (p.safe > 0 && Math.floor(clock * 12) % 2) return; // piscando: protegido
   g.fillStyle = 'rgba(29,20,48,.35)'; g.fillRect(x - 13, y + 8, 26, 4);
   const hop = moving ? Math.abs(Math.round(Math.sin(clock * 16 + p.skin) * 2)) : 0;
   // Setinha mostrando para onde o tranco vai.
@@ -490,6 +522,7 @@ function drawPlayer(p) {
   if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - 34 - Math.round(p.fx * 11), y - 40 - Math.round(p.fy * 11), 68, 54); g.globalAlpha = 1; }
   const sq = p.stun > 0 ? 2 : 0;
   g.drawImage(im, x - 34 - sq, y - 40 - hop + sq, 68 + sq * 2, 54 - sq);
+  if (p.safe > 0) bolha(g, x, y - 13, p, 2);
 }
 
 const tagEls = new Map();
@@ -533,6 +566,7 @@ function frame(now) {
   acc = Math.min(.1, acc + (now - last) / 1000); last = now;
   if (fora && !document.hidden) saiu(false); // voltou a desenhar: voltou para a tela
   while (acc >= STEP) { step(STEP); acc -= STEP; }
+  if (phase === 'ready' || phase === 'count' || phase === 'lobby') aquece();
   draw();
   requestAnimationFrame(frame);
 }

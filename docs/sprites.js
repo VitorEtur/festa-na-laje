@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '2.3.2'; // aparece na tela inicial da TV e no celular; aumente a cada publicação
+const VERSAO = '0.24'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -547,6 +547,26 @@ const FANTASIAS = [
       R(c, 15, 20, 4, 1); R(c, 13, 21, 8, 1);
     } },
   ...WELLITOS,
+  { id: 'gato', nome: 'Gatonet', pele: '#8d93ab', roupa: '#8d93ab', perna: '#8d93ab', pe: '#ffffff',
+    tras({ R, O, k }) { const y = k === 1 ? 1 : 0; R('#8d93ab', 7, 18, 4, 3); R('#8d93ab', 5, 12 - y, 3, 8); R('#5d6380', 5, 14 - y, 3, 1); R('#5d6380', 5, 17 - y, 3, 1); R('#ffffff', 4, 10 - y, 3, 3); },
+    frente({ R, O, c, d }) {
+      for (const [x, s] of [[10, 1], [20, -1]]) { R('#8d93ab', x, 7, 4, 3); R('#8d93ab', s > 0 ? x : x + 1, 5, 3, 2); R('#8d93ab', s > 0 ? x : x + 3, 4, 1, 1); R('#ff9ab0', x + 1, 7, 2, 2); }
+      for (const x of [14, 17, 20]) R('#5d6380', x - (x > 17 ? 1 : 0), 9, 1, 2); R('#5d6380', 10, 13, 2, 1); R('#5d6380', 22, 13, 2, 1);
+      for (const x of OLHOS) { R('#d8f25a', x - 1, 11, 3, 3); R(INK, x, 11, 1, 3); }
+      O('#ffffff', 14, 14, 8, 3, 1); R('#ff7f9c', 17, 14, 2, 1); R(INK, 16, 16, 1, 1); R(INK, 19, 16, 1, 1); R(INK, 17, 15, 2, 1);
+      R('#ffffff', 14, 18, 6, 3); R(c, 10, 17, 14, 1); R(d, 10, 18, 3, 1); R('#ffd23f', 16, 18, 2, 2);
+    },
+    nuca: ['#8d93ab', 9], costas({ R, c }) { for (const x of [10, 21]) { R('#8d93ab', x, 6, 3, 3); R('#8d93ab', x + 1, 5, 1, 1); } for (const y of [11, 13]) R('#5d6380', 13, y, 8, 1); R('#5d6380', 14, 19, 6, 1); R(c, 10, 17, 14, 1); R('#8d93ab', 16, 18, 2, 4); R('#ffffff', 16, 17, 2, 1); } },
+  { id: 'caramelo', nome: 'Caramelo', pele: '#dc9b4a', roupa: '#dc9b4a', perna: '#dc9b4a', pe: '#fff3df',
+    tras({ R, k }) { const y = k === 1 ? 1 : 0; R('#dc9b4a', 6, 18, 5, 2); R('#dc9b4a', 5, 15 - y, 3, 4); R('#fff3df', 4, 14 - y, 3, 2); },
+    frente({ R, O, c, d, olhos }) {
+      O('#dc9b4a', 11, 7, 12, 4, 1); R('#f0b766', 13, 8, 5, 1);
+      for (const x of [7, 23]) { O('#8f5a2a', x, 8, 4, 8, 1); R('#6f421c', x + (x < 9 ? 0 : 3), 10, 1, 4); }
+      olhos(); R('#8f5a2a', 14, 10, 2, 1); R('#8f5a2a', 19, 10, 2, 1);
+      O('#fff3df', 14, 15, 8, 2, 0); R(INK, 17, 14, 3, 1); R(INK, 15, 16, 6, 1); R('#ff6f8d', 18, 16, 2, 3);
+      R('#fff3df', 14, 19, 6, 2); R(c, 10, 17, 14, 1); R('#ff6f8d', 18, 17, 2, 1); R(d, 10, 18, 3, 1); R('#ffd23f', 14, 18, 2, 2);
+    },
+    nuca: ['#dc9b4a', 8], costas({ R, O, c }) { for (const x of [7, 23]) O('#8f5a2a', x, 8, 4, 8, 1); R(c, 10, 17, 14, 1); R('#dc9b4a', 16, 15, 3, 6); R('#fff3df', 16, 14, 3, 2); } },
 ];
 
 // Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
@@ -614,6 +634,8 @@ const ELAS = [
     R('#ffbf43', 14, 6, 6, 1); R(c, 16, 5, 2, 3);
   } },
   ...WELLITOS.map(() => ({})), // Mesmo visual nos dois modos do vestiário.
+  { nome: 'Gatinha', rosto: (k) => { laco(k, 18, 4); k.R(INK, 13, 10, 3, 1); k.R(INK, 19, 10, 3, 1); } },
+  { nome: 'Caramela', rosto: (k) => { cilios(k); flor(k, 12, 7); } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },

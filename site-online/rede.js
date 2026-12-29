@@ -6,7 +6,7 @@ window.GameSocket = class {
     this.readyState = 0; this.conns = new Map(); this.last = Date.now();
     setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen(); }, 0);
   }
-  give(m) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }
+  give(m) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: m }); }
   close() { this.end(false); }
   end(tell = true) {
     if (this.readyState > 1) return;
@@ -14,8 +14,9 @@ window.GameSocket = class {
     if (this.peer) this.peer.destroy();
     if (tell && this.onclose) this.onclose({ code: 1006 });
   }
-  send(text) {
-    const m = JSON.parse(text);
+  send(text) { this.manda(JSON.parse(text)); }
+  // Recebe o objeto direto: virar texto e voltar a cada toque custava caro na TV.
+  manda(m) {
     if (m.t === 'host') this.host(m);
     else if (m.t === 'to') { const c = this.conns.get(m.id); if (c && c.open) c.send(m.m); }
     else if (m.t === 'fora') { const c = this.conns.get(m.id); if (c) { this.conns.delete(m.id); if (c.open) c.send({ t: 'err', msg: m.msg }); setTimeout(() => c.close(), 500); } } // expulso

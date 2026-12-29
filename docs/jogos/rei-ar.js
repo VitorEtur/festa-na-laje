@@ -100,7 +100,7 @@ PROVAS.push({
     for (let i = 0; i < 3; i++) { const x = Math.round(i * W - m); if (x > W || x < -W) continue; if (i % 2) { g.save(); g.translate(x + W, 0); g.scale(-1, 1); g.drawImage(J.sky[J.theme], 0, 0); g.restore(); } else g.drawImage(J.sky[J.theme], x, 0); }
     for (const q of F.torres) AR.torre(g, q.x, q.y, q.alto, this.LARGO, this.CHAO);
     g.fillStyle = '#1d1430'; g.fillRect(0, this.CHAO - 1, W, 20); g.fillStyle = '#5d5170'; g.fillRect(0, this.CHAO, W, 16); g.fillStyle = '#ffd23f'; for (let x = -(F.dist % 32); x < W; x += 32) g.fillRect(Math.round(x), this.CHAO + 7, 16, 2);
-    for (const p of vivos()) { if (!(p.safe > 0 && Math.floor(clock * 12) % 2)) AR.asas(g, p.x, p.y, p.asa > 0 ? 1 : 0, 1 - p.asa / .24); J.drawBody(p); }
+    for (const p of vivos()) { AR.asas(g, p.x, p.y, p.asa > 0 ? 1 : 0, 1 - p.asa / .24); J.drawBody(p); }
     g.restore();
   },
 }, {
@@ -123,7 +123,7 @@ PROVAS.push({
     if (J.t > this.ESPINHO) J.teto = Math.min(this.FUNDO, J.teto ? J.teto + this.DESCE * dt : 34);
     for (const p of vivos()) if (J.teto && p.safe <= 0 && p.y - 8 < J.teto) J.kill(p, 'virou espetinho no teto');
   },
-  under(J) { for (const p of vivos()) if (!(p.safe > 0 && Math.floor(clock * 12) % 2)) AR.mochila(g, p.x, p.y, p.fx < 0 ? -1 : 1, p.jato); },
+  under(J) { for (const p of vivos()) AR.mochila(g, p.x, p.y, p.fx < 0 ? -1 : 1, p.jato); },
   over(J) {
     for (const p of vivos()) if (p.gas < .98) { const x = Math.round(p.x) - 8, y = Math.round(p.y) + 11; g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, 4); g.fillStyle = p.gas < .3 ? '#ff5a4e' : '#ffd23f'; g.fillRect(x, y, Math.max(0, Math.round(16 * p.gas)), 2); }
     if (J.teto) AR.espinhos(g, J.W, J.teto);

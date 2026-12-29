@@ -75,9 +75,9 @@ const FUGA = {
     for (const p of st.gente) fila.push({ z: this.ZP, pinta: () => {
       const [x, chao] = P(p.x, 0, this.ZP), y = chao - p.y * f / this.ZP, sombra = Math.max(8, 30 - p.y * 12) * e;
       g.fillStyle = 'rgba(29,20,48,.45)'; g.fillRect(Math.round(x - sombra / 2), Math.round(chao - 2 * e), Math.round(sombra), Math.max(1, Math.round(4 * e)));
-      if (p.some) return;
       const w = BW * 2 * e * (p.baixo ? 1.15 : 1), h = BH * 2 * e * (p.baixo ? .55 : 1);
       g.drawImage(makeSprite(p.f, p.c, false, p.passo, true), Math.round(x - w / 2), Math.round(y - h * 25 / 27), Math.round(w), Math.round(h));
+      if (p.bolha) bolha(g, x, y - h * .42, p.bolha, 2 * e);
       if (p.tonto) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.cos(clock * 9 + i * 2.1) * 15 | 0, y - 46 + Math.sin(clock * 9 + i * 2.1) * 4 | 0, 3, 3); }
     } });
     fila.sort((a, b) => b.z - a.z);
@@ -177,7 +177,7 @@ PROVAS.push({
   },
   pinta(J) {
     g.save(); if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), 0);
-    FUGA.cena(g, J.W, J.H, { ...J.fuga, tema: J.theme, gente: vivos().map((p) => ({ f: p.fant, c: p.skin, x: p.fx3, y: p.fy3, baixo: p.baixo, tonto: p.stun > 0, some: p.safe > 0 && Math.floor(clock * 12) % 2, passo: p.fy3 > 0 ? 1 : passoOf(p) })) });
+    FUGA.cena(g, J.W, J.H, { ...J.fuga, tema: J.theme, gente: vivos().map((p) => ({ f: p.fant, c: p.skin, x: p.fx3, y: p.fy3, baixo: p.baixo, tonto: p.stun > 0, bolha: p.safe > 0 ? p : null, passo: p.fy3 > 0 ? 1 : passoOf(p) })) });
     g.restore();
   },
 });

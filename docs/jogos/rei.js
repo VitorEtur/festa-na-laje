@@ -284,6 +284,7 @@ const REI = {
       s.x += s.vx * dt; s.y += s.vy * dt; if (this.wrap) s.x = (s.x + this.W) % this.W;
       if (play) {
         const q = players.find((o) => o.alive && o.safe <= 0 && (o !== s.by || s.t > .35) && Math.abs(o.x - s.x) < 9 && Math.abs(o.y - s.y) < 9);
+        if (q && this.mode.defende && this.mode.defende(this, q, s.by)) { Object.assign(s, { x: (s.x - Math.sign(s.vx) * 16 + this.W) % this.W, vx: 0, vy: -60, stuck: true, by: null }); return true; }
         if (q) { this.kill(q, 'tomou uma chinelada', s.by); return false; }
       }
       const ch = this.at(s.x, s.y);
@@ -311,25 +312,27 @@ const REI = {
   path(p, tx, ty) {
     const r0 = Math.max(0, Math.floor(this.cam / 16) - 3), rows = Math.min(this.grid.length, r0 + 18) - r0;
     const c0 = Math.max(0, Math.min(this.cols - 24, Math.floor(this.camX / 16) - 2)), n = Math.min(30, this.cols - c0), cN = c0 + n - 1; // só as colunas da tela
-    const id = (c, r) => (r - r0) * n + c - c0, dist = new Int16Array(rows * n).fill(-1);
+    const B = this.busca = this.busca || { dist: new Int16Array(0), cost: null, livre: null, fila: [] };
+    if (B.dist.length !== rows * n) { B.dist = new Int16Array(rows * n); B.cost = new Uint8Array(rows * n); B.livre = new Uint8Array(rows * n); }
+    const { dist, cost, livre, fila } = B, id = (c, r) => (r - r0) * n + c - c0; dist.fill(-1);
     const inside = (r) => r >= r0 && r < r0 + rows;
     const tc = Math.max(c0, Math.min(cN, Math.floor(tx / 16))), tr = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(ty / 16)));
     // Passar por cima de buraco, vidro ou alto demais custa caro: o caminho prefere onde há apoio embaixo.
-    const cost = new Uint8Array(rows * n);
     for (let c = c0; c <= cN; c++) for (let r = r0 + rows - 1, gap = 9; r >= r0; r--) {
-      const ch = this.grid[r][c]; gap = ch === '^' ? 9 : '#=B'.includes(ch) ? 0 : gap + 1;
-      cost[id(c, r)] = gap <= 4 ? 1 : 5;
+      const ch = this.grid[r][c], k = id(c, r); gap = ch === '^' ? 9 : ch === '#' || ch === '=' || ch === 'B' ? 0 : gap + 1;
+      cost[k] = gap <= 4 ? 1 : 5; livre[k] = ch === '#' || ch === '^' ? 0 : 1;
     }
-    const q = [[tc, tr]]; dist[id(tc, tr)] = 0;
-    for (let i = 0; i < q.length; i++) {
-      const [c, r] = q[i], d = dist[id(c, r)];
-      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        let nc = c + a; const nr = r + b;
-        if (this.wrap) nc = (nc + this.cols) % this.cols; else if (nc < c0 || nc > cN) continue;
-        if (!inside(nr)) continue;
-        if ('#^'.includes(this.grid[nr][nc])) continue;
-        const k = id(nc, nr), nd = d + cost[k]; if (dist[k] >= 0 && dist[k] <= nd) continue;
-        dist[k] = nd; q.push([nc, nr]);
+    // Uma lista só, reaproveitada, com o número de cada casa: isso roda várias vezes por segundo para cada robô.
+    const volta = this.wrap && n === this.cols; let fim = 0; fila[fim++] = id(tc, tr); dist[fila[0]] = 0;
+    for (let i = 0; i < fim; i++) {
+      const k0 = fila[i], x = k0 % n, y = (k0 - x) / n, d = dist[k0];
+      for (let z = 0; z < 4; z++) {
+        let nx = x + (z === 0 ? 1 : z === 1 ? -1 : 0); const ny = y + (z === 2 ? 1 : z === 3 ? -1 : 0);
+        if (nx < 0 || nx >= n) { if (!volta) continue; nx = (nx + n) % n; }
+        if (ny < 0 || ny >= rows) continue;
+        const k = ny * n + nx; if (!livre[k]) continue;
+        const nd = d + cost[k]; if (dist[k] >= 0 && dist[k] <= nd) continue;
+        dist[k] = nd; fila[fim++] = k;
       }
     }
     let c = Math.max(c0, Math.min(cN, Math.floor(p.x / 16))), r = Math.max(r0, Math.min(r0 + rows - 1, Math.floor(p.y / 16)));
@@ -391,12 +394,16 @@ const REI = {
     return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
   },
   hud(p) {
-    if (!this.todas()) return this.coroaDe(p);
-    const f = document.createDocumentFragment(), c = this.crown(5); c.className = 'mini'; f.append(c, 'x' + p.score); return f;
+    const copia = (o) => { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); return c; };
+    if (!this.todas()) return copia(this.coroaDe(p));
+    const f = document.createDocumentFragment(), c = copia(this.crown(5)); c.className = 'mini'; f.append(c, 'x' + p.score); return f;
   },
+  hudChave(p) { return this.todas() ? 't' + p.score : `${p.score}/${this.need}/${this.piece ? '' : p.wins || 0}`; }, // muda quando a coroa do placar precisa ser refeita
   coroaDe(p) { return this.crown(p.score, this.need > 1 && !this.piece ? p.wins || 0 : 0, this.need); },
   // Coroa de verdade, partida em 5 pedaços que se encaixam. n: quantos já tem; so: desenha só aquele pedaço.
+  coroas: new Map(),
   crown(n, wins = 0, need = 0, so = -1) {
+    const chave = `${n}/${wins}/${need}/${so}`, pronta = this.coroas.get(chave); if (pronta) return pronta;
     const cv = document.createElement('canvas'); cv.width = 27; cv.height = need > 1 ? 20 : 16; const s = cv.getContext('2d');
     const pontas = [[2, 5], [7, 3], [13, 1], [19, 3], [24, 5]], de = (x) => (x < 5 ? 0 : x < 10 ? 1 : x < 17 ? 2 : x < 22 ? 3 : 4), cheio = new Map();
     for (let y = 1; y < 15; y++) for (let x = 1; x < 26; x++) {
@@ -411,7 +418,7 @@ const REI = {
     }
     // Bolinhas: rodadas vencidas nesta prova.
     if (need > 1) for (let i = 0; i < need; i++) { const x = 14 - need * 3 + i * 6; s.fillStyle = '#1d1430'; s.fillRect(x, 16, 5, 4); s.fillStyle = i < wins ? '#7dff8a' : '#5d5170'; s.fillRect(x + 1, 17, 3, 2); }
-    return cv;
+    this.coroas.set(chave, cv); return cv;
   },
   big() {
     const m = this.mode;
@@ -477,6 +484,40 @@ const REI = {
     this.rocket = pixels(['..kk..', '.krrk.', 'krrrrk', 'kwwwwk', 'krrrrk', 'kwwwwk', 'krrrrk', '.kkkk.'], { k: '#1d1430', r: '#ff5a4e', w: '#fff3df' });
     this.disc = [0, 1].map((k) => cvs(22, 22, (s) => { s.translate(11, 11); for (let i = 0; i < 10; i++) { s.save(); s.rotate((i + k / 2) * .628); s.fillStyle = '#1d1430'; s.fillRect(-2, -11, 5, 6); s.fillStyle = '#e8ecf5'; s.fillRect(-1, -10, 3, 5); s.restore(); } for (let y = -8; y <= 8; y++) { const w = Math.floor(Math.sqrt(64 - y * y)); s.fillStyle = '#aab2c5'; s.fillRect(-w, y, w * 2, 1); } s.fillStyle = '#ff5a4e'; s.fillRect(-3, -3, 6, 6); }));
   },
+  casa(g, c, r, ch, dx = 0) {
+    const isopor = this.mode.isopor, im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch === '=' && isopor ? 'I' : ch], x = c * 16 + dx, y = r * 16;
+    if (ch === '#') { // contorno só nas bordas expostas
+      g.fillStyle = '#1d1430';
+      if (this.cell(c - 1, r) !== '#') g.fillRect(x - 1, y - 1, 1, 18); if (this.cell(c + 1, r) !== '#') g.fillRect(x + 16, y - 1, 1, 18);
+      if (this.cell(c, r - 1) !== '#') g.fillRect(x, y - 1, 16, 1); if (this.cell(c, r + 1) !== '#') g.fillRect(x, y + 16, 16, 1);
+    } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, isopor ? 8 : 7); }
+    g.drawImage(im, x, y);
+  },
+  tremendo: [],
+  camada() {
+    const L = this.mapa = this.mapa || { cv: document.createElement('canvas'), casas: [], modo: null }, G = this.grid, treme = this.mode.shaking, troca = []; let i = 0, tudo = L.modo !== this.mode || L.de !== G || L.casas.length !== G.length * this.cols;
+    this.tremendo.length = 0;
+    for (let r = 0; r < G.length; r++) for (let c = 0; c < this.cols; c++, i++) {
+      let ch = G[r][c]; if (treme && ch !== '.' && treme.call(this.mode, this, c, r)) { this.tremendo.push([c, r, ch]); ch = '.'; }
+      if (L.casas[i] !== ch) { L.casas[i] = ch; if (tudo) continue; troca.push(c, r); if (troca.length > 60 || (this.wrap && (c === 0 || c === this.cols - 1))) tudo = true; }
+    }
+    if (!tudo && !troca.length) return L.cv;
+    if (troca.length && L.de === G) this.quebrou = G;
+    L.casas.length = i; L.modo = this.mode; L.de = G; const w = this.cols * 16 + 2, h = G.length * 16 + 2, s = L.cv.getContext('2d');
+    const poe = (c, r) => { const ch = c >= 0 && c < this.cols && r >= 0 && L.casas[r * this.cols + c]; if (ch && ch !== '.') this.casa(s, c, r, ch); };
+    if (tudo) {
+      if (L.cv.width !== w || L.cv.height !== h) { L.cv.width = w; L.cv.height = h; } else s.clearRect(0, 0, w, h);
+      s.save(); s.translate(1, 1); for (let k = 0; k < i; k++) poe(k % this.cols, k / this.cols | 0); s.restore(); return L.cv;
+    }
+    // Quebrou só um pedaço: refaz aquela casa e a de baixo (que pode ganhar o acabamento de cima).
+    for (let t = 0; t < troca.length; t += 2) for (const r of [troca[t + 1], troca[t + 1] + 1]) {
+      const c = troca[t]; s.save(); s.translate(1, 1); s.beginPath(); s.rect(c * 16 - 1, r * 16 - 1, 18, 18); s.clip(); s.clearRect(c * 16 - 1, r * 16 - 1, 18, 18);
+      for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) poe(x, y); s.restore();
+    }
+    return L.cv;
+  },
+  // Deixa prontos os fundos de uma largura sem mexer na prova atual.
+  artDe(w, h) { const a = this.W, b = this.H; this.W = w; this.H = h; this.art(); this.W = a; this.H = b; this.art(); },
   img(im, x, y) { g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); },
   spin(im, x, y, a) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); g.drawImage(im, -im.width / 2 | 0, -im.height / 2 | 0); g.restore(); },
   draw() {
@@ -495,21 +536,15 @@ const REI = {
     g.save();
     const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
     g.translate(sx - cx, -cam);
-    const c0 = Math.floor(cx / 16), c1 = Math.min(this.cols, c0 + Math.ceil(this.W / 16) + 1);
-    const r0 = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r0 + Math.ceil(this.H / 16) + 1);
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
-      const ch = this.grid[r][c];
-      if (ch === '.') continue;
-      const im = ch === '#' ? (this.cell(c, r - 1) !== '#' ? this.tile.top : this.tile.in)[(c * 7 + r * 5) % 3] : this.tile[ch === '=' && this.mode.isopor ? 'I' : ch];
-      let x = c * 16; if (this.mode.shaking && this.mode.shaking(this, c, r)) x += Math.round(Math.sin(clock * 60 + c));
-      const y = r * 16;
-      if (ch === '#') { // contorno só nas bordas expostas
-        g.fillStyle = '#1d1430';
-        if (this.cell(c - 1, r) !== '#') g.fillRect(x - 1, y - 1, 1, 18); if (this.cell(c + 1, r) !== '#') g.fillRect(x + 16, y - 1, 1, 18);
-        if (this.cell(c, r - 1) !== '#') g.fillRect(x, y - 1, 16, 1); if (this.cell(c, r + 1) !== '#') g.fillRect(x, y + 16, 16, 1);
-      } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, this.mode.isopor ? 8 : 7); }
-      g.drawImage(im, x, y);
+    // O mapa fica pronto numa imagem só; ela é refeita quando alguma casa muda. As casas tremendo vão por cima.
+    if (this.cols > 30 && this.quebrou === this.grid) { // mapa comprido que está quebrando: sai mais barato desenhar só o que aparece
+      this.tremendo.length = 0;
+      for (let r = Math.max(0, Math.floor(cam / 16)), r1 = Math.min(this.grid.length, r + Math.ceil(this.H / 16) + 1); r < r1; r++) for (let c = Math.floor(cx / 16), c1 = Math.min(this.cols, c + Math.ceil(this.W / 16) + 1); c < c1; c++) if (this.grid[r][c] !== '.') this.casa(g, c, r, this.grid[r][c]);
+    } else {
+      const mapa = this.camada(), mx = Math.max(0, cx - 1), my = Math.max(0, cam - 1), mw = Math.min(mapa.width - mx, this.W + 3), mh = Math.min(mapa.height - my, this.H + 3);
+      g.drawImage(mapa, mx, my, mw, mh, mx - 1, my - 1, mw, mh);
     }
+    for (const [c, r, ch] of this.tremendo) this.casa(g, c, r, ch, Math.round(Math.sin(clock * 60 + c)));
     for (const c of this.crumbs) g.drawImage(this.mode.isopor ? this.tile.I : c.ch === '=' ? this.tile['='] : this.tile.in[0], c.x, c.y | 0);
     for (const s of this.saws) {
       g.strokeStyle = 'rgba(29,20,48,.5)'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke();
@@ -531,12 +566,12 @@ const REI = {
     if (phase === 'champ') this.showKing();
   },
   drawBody(p) {
-    if (p.safe > 0 && Math.floor(clock * 12) % 2) return;
     const running = p.grounded && Math.abs(p.vx) > 20, im = spriteOf(p, running ? passoOf(p) : p.grounded ? 0 : 1), x = Math.round(p.x), y = Math.round(p.y);
     let w = BW, h = BH;
     if (p.squash > 0) { w += 5; h -= 5; } else if (!p.grounded && p.vy < -60) { w -= 4; h += 2; }
     if (p.dash > 0) { g.globalAlpha = .4; g.drawImage(im, x - BW / 2 - Math.sign(p.vx) * 8, y + 8 - BH); g.globalAlpha = 1; }
     for (const ox of this.wrap && (x < 17 || x > this.W - 17) ? [0, x < 17 ? this.W : -this.W] : [0]) g.drawImage(im, x - (w >> 1) + ox, y + 8 - h, w, h);
+    if (p.safe > 0) bolha(g, x, y - 4, p);
     if (p.stun > 0) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.round(Math.cos(clock * 9 + i * 2.1) * 8), y - 15 + Math.round(Math.sin(clock * 9 + i * 2.1) * 2), 2, 2); }
   },
   showPiece() {
