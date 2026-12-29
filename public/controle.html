@@ -14,7 +14,7 @@
 <body>
 <form id="enter">
   <h1>FESTA <span>NA LAJE</span></h1>
-  <label>Sala <input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" required></label>
+  <label>Sala <input id="room" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDEF" required></label>
   <label>Seu nome <input id="name" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Até 10 letras" required></label>
   <button>ENTRAR</button>
   <p id="err" role="alert"></p>
@@ -27,7 +27,7 @@
 </section>
 <div id="aviso-novo" role="status" hidden></div>
 <main id="pad" hidden>
-  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>sair</button></div></header>
+  <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>encerrar</button><button id="galera" aria-haspopup="dialog"></button></div></header>
   <section id="lobby">
     <p id="wait"></p>
     <p id="ios" hidden>No iPhone, para tela cheia: Compartilhar, depois Adicionar à Tela de Início, e abra por lá.</p>
@@ -51,6 +51,11 @@
       <div id="cross"><i data-d="u"></i><i data-d="d"></i><i data-d="l"></i><i data-d="r"></i></div></div>
     <div id="dash"><span>TRANCO</span></div>
     <div id="jump"><span>PULO</span></div>
+  </section>
+  <section id="turma" role="dialog" aria-label="Jogadores" hidden>
+    <h2 id="t-titulo"></h2>
+    <div id="t-lista"></div>
+    <div id="t-fim"><button id="sair">SAIR DA SALA</button><button id="t-ok">VOLTAR</button></div>
   </section>
 </main>
 <script src="sprites.js"></script>

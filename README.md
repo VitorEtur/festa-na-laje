@@ -4,7 +4,7 @@ Party game para TV com o celular de controle.
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
 As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só, tirar provas do sorteio e pular.
-Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico Fuga na Viela (em 3D), Voo de Pombo e Pisão 2.0. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
+Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico, Fuga na Viela (em 3D), Voo de Pombo, Pisão 2.0, Travessia, Treta na Laje e Trator na Laje. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
 
 **Vistos de cima** (também guardados na branch `visao-de-cima`)
 - **Treta na Laje**: empurre todo mundo; o piso vai caindo.
@@ -15,6 +15,8 @@ Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão 
 2. Windows: dois cliques em `iniciar.bat`. Outros: `npm install` e depois `npm start` nesta pasta.
 3. Se o firewall do Windows perguntar, permita em **redes privadas**. Sem isso o celular não entra.
 4. Aponte a câmera do celular para o QR code da tela.
+
+No celular, `sair da sala` tira você do jogo; quem manda na sala também vê a lista de jogadores e pode expulsar.
 
 Para testar sozinho, use o `+` no celular para pôr robôs.
 
@@ -41,7 +43,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
 - `public/musica.js`: o funk em 8 bits, tocado na hora
 - `public/controle.js`: o controle do celular
 - `public/pc.html` e `public/pc.js`: a TV e o controle na mesma janela, para jogar com teclado
-- `public/progresso.js`: o progresso de cada jogador, guardado no aparelho dele. As condições de desbloqueio ficam em `sprites.js`, no campo `trava`
+- `public/progresso.js`: o progresso de cada jogador, guardado no aparelho dele. Hoje todos os personagens estão liberados (`tudo: true`); as condições ficam em `sprites.js`, no campo `trava`
 - `public/fotos/`: a foto de cada prova na seleção (tiradas por `site-online/fotos.js`)
 
 ## Versão de teste online

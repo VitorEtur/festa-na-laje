@@ -7,7 +7,7 @@ const relogio = (s) => { const t = String(Math.max(0, Math.ceil(s))); if ($('clo
 
 const PROVAS = [
   {
-    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O último em pé ganha', last: true, floodAt: 45, maps: arena,
+    id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O botijão arrebenta a laje', last: true, floodAt: 45, maps: arena,
     init(J) { J.rain = []; this.next = .6; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {
@@ -18,7 +18,7 @@ const PROVAS = [
       J.rain = J.rain.filter((b) => {
         if ((b.wait -= dt) > 0) return true;
         b.vy = Math.min(230, b.vy + 420 * dt); b.y += b.vy * dt;
-        if (players.some((p) => p.alive && p.safe <= 0 && Math.abs(p.x - b.x) < 10 && Math.abs(p.y - b.y) < 11) || (b.y > 0 && '#=B'.includes(J.at(b.x, b.y + 6)))) { J.boom(b.x, b.y, 19, 'explodiu com o botijão'); return false; }
+        if (players.some((p) => p.alive && p.safe <= 0 && Math.abs(p.x - b.x) < 10 && Math.abs(p.y - b.y) < 11) || (b.y > 0 && '#=B'.includes(J.at(b.x, b.y + 6)))) { J.boom(b.x, b.y, 19, 'explodiu com o botijão'); J.quebra(b.x, b.y + 8); return false; }
         return b.y < 240;
       });
     },
@@ -103,48 +103,71 @@ const PROVAS = [
     },
   },
   {
-    id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 8 segundos com ela. Tranco e pisão derrubam!', respawn: 1, maps: arena, clock: true,
+    id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 15 segundos com ela. Cuidado com as armadilhas!', respawn: 1.2, maps: salao,
+    META: 15, TEMPO: 75, // segundos com a coroa para ganhar / duração máxima clock: true,
     init(J) { J.prize = { x: 192, y: 40, vx: 0, vy: 0, by: null, lock: 0 }; },
+    // Churrasqueira: 0 apagada, 1 soltando fumaça (aviso), 2 pegando fogo.
+    fogo(J, i) { const t = (J.t + i * 2) % 4.4; return J.t < 2 ? 0 : t < 2.2 ? 0 : t < 3 ? 1 : 2; },
+    armadilhas(J) {
+      for (const p of vivos()) {
+        if (Math.abs(p.x - (p.antes ?? p.x)) > 200) { puff(p.antes, p.y, 6, '#4fe3dc'); puff(p.x, p.y, 8, '#4fe3dc'); sfx('dash'); } // atravessou o túnel
+        p.antes = p.x;
+        if (p.safe <= 0 && J.fogos.some(([c, r, n], i) => this.fogo(J, i) === 2 && p.x > c * 16 - 2 && p.x < (c + n) * 16 + 2 && p.y + 6 > r * 16 - 20 && p.y + 6 < r * 16 + 4)) J.kill(p, 'passou do ponto na grelha');
+      }
+    },
+    // Volta longe da coroa e das armadilhas.
+    home(J) {
+      const c = J.prize, s = J.spots.filter((q) => Math.hypot(q.x - c.x, q.y - c.y) > 110 && !J.fogos.some(([a, r, n]) => q.r === r - 1 && q.c >= a - 1 && q.c <= a + n));
+      return s.length ? J.freeSpotIn(s) : J.freeSpot();
+    },
     loose(J, vx) { const c = J.prize; Object.assign(c, { by: null, vx, vy: -170, lock: .35 }); },
     step(J, dt) {
-      const c = J.prize; relogio(45 - J.t);
+      const c = J.prize; relogio(this.TEMPO - J.t); this.armadilhas(J);
       if (c.by) {
         const p = c.by; c.x = p.x; c.y = p.y - 13; p.pts += dt; p.note = Math.floor(p.pts) + 's';
-        if (p.pts >= 8) return J.finish(p);
+        if (p.pts >= this.META) return J.finish(p);
       } else {
-        c.lock -= dt; c.vy = Math.min(260, c.vy + 600 * dt); c.x = (c.x + c.vx * dt + 384) % 384; c.vx *= 1 - dt;
+        c.lock -= dt; c.vy = Math.min(260, c.vy + 600 * dt); c.vx *= 1 - dt;
+        const x = (c.x + c.vx * dt + 384) % 384; if (J.at(x, c.y) === '#') c.vx *= -.6; else c.x = x; // bate na parede e volta
+        if (c.vy < 0 && J.at(c.x, c.y - 5) === '#') c.vy = 0;
         const y = c.y + c.vy * dt; if (c.vy > 0 && '#=B'.includes(J.at(c.x, y + 4))) { c.y = Math.floor((y + 4) / 16) * 16 - 4; c.vy = 0; c.vx *= .8; } else c.y = y;
         if (c.y > 225) Object.assign(c, { x: 192, y: 30, vx: (Math.random() - .5) * 80, vy: 0 });
         const p = c.lock <= 0 && vivos().find((q) => q.stun <= 0 && Math.abs(q.x - c.x) < 12 && Math.abs(q.y - c.y) < 13);
         if (p) { c.by = p; sfx('crown'); say(`${p.name} pegou a coroa!`); toPhone(p, { t: 'buzz', ms: 60 }); }
       }
-      if (J.t > 45) { const s = players.slice().sort((a, b) => b.pts - a.pts); if (s[0].pts > s[1].pts || J.t > 60) J.finish(s[0]); }
+      if (J.t > this.TEMPO) { const s = players.slice().sort((a, b) => b.pts - a.pts); if (s[0].pts > s[1].pts || J.t > this.TEMPO + 15) J.finish(s[0]); }
     },
     pushed(J, by, to) { if (J.prize.by === to) this.loose(J, Math.sign(to.vx) * 90); },
     stomped(J, up, down) { down.stun = .3; if (J.prize.by === down) this.loose(J, (Math.random() - .5) * 160); },
     died(J, p) { if (J.prize.by === p) { this.loose(J, 0); if (p.y > 205) Object.assign(J.prize, { x: 192, y: 30 }); } },
     speed(J, p) { return J.prize.by === p ? .9 : 1; },
+    under(J) {
+      // Túneis: boca escura com setas acesas apontando para fora.
+      for (const r of J.tuneis) for (const d of [-1, 1]) {
+        const y = (r - 1) * 16, x = d < 0 ? 0 : 384;
+        for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(29,20,48,${.7 - i * .16})`; g.fillRect(d < 0 ? i * 5 : 379 - i * 5, y, 5, 32); }
+        for (let k = 0; k < 2; k++) { g.fillStyle = (Math.floor(clock * 5) + k) % 2 ? '#4fe3dc' : '#1f8d95'; for (let i = 0; i < 5; i++) g.fillRect(d < 0 ? 4 + k * 8 + i : 379 - k * 8 - i, y + 15 - i, 1, 2 + i * 2); }
+      }
+      J.fogos.forEach(([c, r, n], i) => {
+        const x = c * 16, y = r * 16, w = n * 16, q = this.fogo(J, i);
+        g.fillStyle = '#1d1430'; g.fillRect(x, y - 2, w, 6); g.fillStyle = q === 2 ? '#ff5a2e' : q ? '#c9452e' : '#4a3348'; g.fillRect(x + 1, y, w - 2, 3);
+        g.fillStyle = '#aab2c5'; g.fillRect(x, y - 2, w, 1); for (let k = 2; k < w; k += 5) g.fillRect(x + k, y - 2, 2, 3);
+        if (q === 1) { g.fillStyle = 'rgba(240,235,245,.7)'; for (let k = 4; k < w; k += 9) { const h = (clock * 26 + k * 7) % 20; g.fillRect(x + k + Math.round(Math.sin(clock * 6 + k) * 2), y - 5 - h | 0, 4, 4); } }
+        if (q === 2) for (let k = 0; k < w; k += 6) { const h = 13 + Math.round(Math.sin(clock * 17 + k) * 4) + (k % 4); g.fillStyle = '#ff5a2e'; g.fillRect(x + k, y - h, 6, h - 2); g.fillStyle = '#ffb02e'; g.fillRect(x + k + 1, y - h + 5, 4, h - 7); g.fillStyle = '#fff3a0'; g.fillRect(x + k + 2, y - 7, 2, 5); }
+      });
+    },
     over(J) { J.img(J.gold, J.prize.x, J.prize.y); },
     bot(J, p) {
       const c = J.prize;
-      if (c.by === p) return J.flee(p, vivos().filter((q) => q !== p));
-      J.goTo(p, c.x, c.by ? c.by.y : c.y); if (c.by) J.botPush(p, c.by, .25);
+      if (c.by === p) J.flee(p, vivos().filter((q) => q !== p)); else { J.goTo(p, c.x, c.by ? c.by.y : c.y); if (c.by) J.botPush(p, c.by, .25); }
+      // Grelha quente no caminho: pula; se já está em cima, corre.
+      J.fogos.forEach(([a, r, n], i) => { if (this.fogo(J, i) && Math.abs(p.y + 6 - r * 16) < 8 && p.x > a * 16 - 22 && p.x < (a + n) * 16 + 22 && Math.random() < .7) { p.ix = p.ix || (p.x < (a + n / 2) * 16 ? -1 : 1); J.press(p); } });
     },
   },
   {
-    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Pule para subir de andar', last: true, lives: 3, isopor: true, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
+    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Pule para subir de andar', last: true, mais: 1, isopor: true, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
     FRAGIL: 1.15, VOLTA: 7, FINAL: 26, // segundos: até quebrar, até nascer de novo, e quando para de nascer
-    init(J) {
-      J.weak = new Map(); J.novo = new Map(); J.avisou = false;
-      // Todo mundo larga no andar de baixo, na mesma altura e bem espalhado. Lá em cima é de quem subir.
-      const n = players.length, largura = n <= 3 ? 288 : 384;
-      players.slice().sort(() => Math.random() - .5).forEach((p, i) => { p.x = 192 + (i - (n - 1) / 2) * largura / n; p.y = 11 * 16 + 10; p.fx = p.x < 192 ? 1 : -1; });
-    },
-    // Quem volta também começa por baixo: no andar mais baixo que ainda tem piso.
-    home(J) {
-      for (const r of [11, 8, 5, 2]) { const s = J.spots.filter((q) => q.r === r && !J.weak.has((r + 1) * 24 + q.c)); if (s.length > 3) return J.freeSpotIn(s); }
-      return J.freeSpot();
-    },
+    init(J) { J.weak = new Map(); J.novo = new Map(); J.avisou = false; },
     landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '=' && !J.weak.has(k)) { J.weak.set(k, this.FRAGIL); if (Math.random() < .3) sfx('crack'); } },
     step(J, dt) {
       if (J.t > this.FINAL && Math.random() < dt * (J.t - this.FINAL + 2) * .45) { const r = [3, 6, 9, 12][Math.random() * 4 | 0], c = Math.random() * 24 | 0; if (J.grid[r][c] === '=' && !J.weak.has(r * 24 + c)) J.weak.set(r * 24 + c, .6); }

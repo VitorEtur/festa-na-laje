@@ -19,8 +19,15 @@ header canvas { width: 28px; image-rendering: pixelated; }
 header b { font-weight: 400; }
 #info { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #ms { font-size: 9px; color: #b9aecb; }
 #lobby { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: 16px; text-align: center; }
-#quit, #mode, #skip { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
-#quit.sure { background: #b52b3a; }
+#quit, #mode, #skip, #galera { font-size: 10px; padding: 9px 12px; box-shadow: none; background: #5d5170; color: #fff3df; }
+button.sure, #quit.sure { background: #b52b3a; color: #fff3df; box-shadow: none; }
+#turma { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 18px; padding: 18px; overflow: auto; touch-action: pan-y; background: #1d1430; }
+#turma h2 { font-size: 16px; font-weight: 400; color: #ffd23f; text-align: center; }
+#t-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px; width: 100%; max-width: 620px; }
+#t-lista > div { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: #2a1c42; font-size: 13px; }
+#t-lista canvas { width: 44px; image-rendering: pixelated; } #t-lista b { flex: 1; font-weight: 400; }
+#t-lista button { font-size: 10px; padding: 12px; box-shadow: none; background: #5d5170; color: #fff3df; } #t-lista button.sure { background: #b52b3a; }
+#t-fim { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; } #t-fim button { font-size: 13px; } #sair { background: #5d5170; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
 #games { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 #games button { font-size: 12px; padding: 14px; background: #2a1c42; color: #fff3df; box-shadow: 0 5px 0 #43395a; }
 #games button[aria-pressed=true] { background: #4fe3dc; color: #1d1430; box-shadow: 0 5px 0 #1f8d95; }

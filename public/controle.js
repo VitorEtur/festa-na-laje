@@ -11,7 +11,7 @@ let PC = null;
 try { if (parent !== window) PC = parent.PC || null; } catch {}
 
 let ws = null, wanted = null, state = null, tvOn = true, retry = 0;
-$('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0, 4).toUpperCase();
+$('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0, 6).toUpperCase();
 $('name').value = store.get('nome') || '';
 
 const tell = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -57,7 +57,11 @@ function connect() {
     retry = setTimeout(connect, 1000);
   };
 }
-function leave(msg) { wanted = null; vestiario(false); $('pad').hidden = true; $('enter').hidden = false; $('err').textContent = msg; if (ws) ws.close(); }
+function leave(msg) {
+  wanted = null; clearTimeout(retry); vestiario(false); turma(false); $('pad').hidden = true; $('enter').hidden = false; $('err').textContent = msg; layout();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (ws) { const s = ws; s.onclose = s.onmessage = null; setTimeout(() => s.close(), 250); } // dá tempo de o aviso de saída chegar na TV
+}
 
 function onMessage(m) {
   if (m.t === 'err') leave(m.msg);
@@ -87,7 +91,7 @@ function render() {
   }
   if (lobby) document.querySelectorAll('#cores button').forEach((b, i) => { b.disabled = (state.cores || []).includes(i); b.setAttribute('aria-pressed', i === state.skin); });
   $('who').textContent = state.name;
-  if (lobby) { const n = PROGRESSO.s.novos.length; $('quantos').className = n ? 'novo' : ''; $('quantos').textContent = n ? `${n} NOVO${n > 1 ? 'S' : ''}! toque para ver` : `trocar (${PROGRESSO.total()} de ${FANTASIAS.length})`; }
+  if (lobby) { const n = PROGRESSO.tudo ? 0 : PROGRESSO.s.novos.length; $('quantos').className = n ? 'novo' : ''; $('quantos').textContent = n ? `${n} NOVO${n > 1 ? 'S' : ''}! toque para ver` : PROGRESSO.tudo ? 'trocar personagem' : `trocar (${PROGRESSO.total()} de ${FANTASIAS.length})`; }
   if (!lobby) vestiario(false); else if (!$('vest').hidden) pintaVest();
   $('visual').hidden = false;
   const regra = state.phase === 'ready' && state.regra;
@@ -118,6 +122,8 @@ function render() {
   layout();
   $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
   $('quit').hidden = lobby || !state.leader;
+  $('galera').hidden = !!PC && !(state.turma || []).length; $('galera').textContent = state.leader ? (PC ? 'jogadores' : 'jogadores / sair') : 'sair da sala';
+  if (!$('turma').hidden) pintaTurma();
   $('rei').hidden = !state.provas;
   if (state.provas) {
     const sel = $('prova');
@@ -175,17 +181,17 @@ function vestiario(on) {
 function pintaVest() {
   const F = fantasia(vendo + ela), ok = PROGRESSO.livre(vendo), t = F.trava;
   $('v-palco').classList.toggle('preso', !ok); $('v-nome').textContent = F.nome;
-  $('v-txt').textContent = ok ? (t ? `Conquistado: ${t.txt.toLowerCase()}` : 'Liberado') : `${t.txt} para desbloquear`;
+  $('v-txt').textContent = ok ? (t && !PROGRESSO.tudo ? `Conquistado: ${t.txt.toLowerCase()}` : 'Liberado') : `${t.txt} para desbloquear`;
   $('v-barra').hidden = ok || t.meta < 2; $('v-barra').firstElementChild.style.width = t ? PROGRESSO.quanto(vendo) / t.meta * 100 + '%' : 0;
   if (!ok && t.meta > 1) $('v-txt').textContent += ` (${PROGRESSO.quanto(vendo)} de ${t.meta})`;
   $('cores').hidden = !ok; document.querySelectorAll('[data-ela]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ela * ELA === ela));
   for (const b of $('v-grade').children) {
     const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}/${ela}`;
     if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i + ela, state.skin)); }
-    b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant % ELA ? 'usando' : ''} ${livre && PROGRESSO.novo(i) ? 'novo' : ''}`;
+    b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant % ELA ? 'usando' : ''} ${livre && !PROGRESSO.tudo && PROGRESSO.novo(i) ? 'novo' : ''}`;
     b.setAttribute('aria-label', fantasia(i + ela).nome + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant % ELA);
   }
-  const s = PROGRESSO.s; $('v-placar').textContent = `${PROGRESSO.total()} de ${FANTASIAS.length} | coroas: ${s.coroas} | vitórias: ${s.vitorias}`;
+  const s = PROGRESSO.s; $('v-placar').textContent = `${PROGRESSO.tudo ? '' : `${PROGRESSO.total()} de ${FANTASIAS.length} | `}coroas: ${s.coroas} | vitórias: ${s.vitorias}`;
 }
 $('abre').onclick = () => { if (state) vestiario(true); };
 $('v-ok').onclick = () => vestiario(false);
@@ -203,14 +209,25 @@ function abrirLista(on) { $('lista').hidden = !on; $('escolher').setAttribute('a
 $('escolher').onclick = () => { abrirLista($('lista').hidden); render(); };
 $('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
-// Sair pede um segundo toque para ninguém encerrar a partida sem querer.
-let sure = 0;
-$('quit').onclick = () => {
-  const b = $('quit');
-  if (sure) { clearTimeout(sure); sure = 0; tell({ t: 'cmd', c: 'stop' }); }
-  else sure = setTimeout(() => { sure = 0; b.textContent = 'sair'; b.className = ''; }, 2500);
-  b.textContent = sure ? 'certeza?' : 'sair'; b.className = sure ? 'sure' : '';
-};
+// Sair, encerrar e expulsar pedem um segundo toque, para ninguém fazer sem querer.
+function confirma(b, faz) {
+  let sure = 0; const nome = b.textContent, volta = () => { clearTimeout(sure); sure = 0; b.textContent = nome; b.classList.remove('sure'); };
+  b.onclick = () => { if (sure) { volta(); faz(); } else { sure = setTimeout(volta, 2500); b.textContent = 'certeza?'; b.classList.add('sure'); } };
+}
+confirma($('quit'), () => tell({ t: 'cmd', c: 'stop' }));
+confirma($('sair'), () => { tell({ t: 'cmd', c: 'sai' }); leave('Você saiu da sala.'); });
+let turmaVista = '';
+function turma(on) { $('turma').hidden = !on; turmaVista = ''; if (on) { release(); openMenu(false); pintaTurma(); } }
+function pintaTurma() {
+  const v = state.turma || [], k = JSON.stringify([v, state.leader]); if (k === turmaVista) return; // não troca os botões debaixo do dedo
+  turmaVista = k; $('t-titulo').textContent = !state.leader ? 'Quer sair da sala?' : v.length ? 'Quem está na sala' : 'Só tem você na sala'; $('sair').hidden = !!PC; $('t-lista').textContent = '';
+  for (const [num, nome, fant, cor] of v) {
+    const d = document.createElement('div'), n = document.createElement('b'), b = document.createElement('button'); n.textContent = nome; b.textContent = 'EXPULSAR'; b.setAttribute('aria-label', 'Expulsar ' + nome);
+    confirma(b, () => tell({ t: 'cmd', c: 'expulsa:' + num })); d.append(rosto(fant, cor), n, b); $('t-lista').append(d);
+  }
+}
+$('galera').onclick = () => { if (state) turma(true); };
+$('t-ok').onclick = () => turma(false);
 
 // ---------- analógico ou setas, em pé ou deitado ----------
 let turned = false, arrows = false;
@@ -315,5 +332,4 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release();
   else if (wanted && (!ws || ws.readyState > 1)) connect();
 });
-try { PROGRESSO.tudo = !!PC && new URLSearchParams(parent.location.search).has('tudo'); } catch {}
 if (PC) { wanted = { code: 'PC', name: store.get('nome') || 'PC' }; $('enter').hidden = true; $('ios').hidden = true; connect(); }

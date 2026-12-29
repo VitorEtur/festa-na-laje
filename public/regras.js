@@ -34,12 +34,12 @@ const REGRAS = {
     const carro = [72, () => RUA.carro(g, 'carro', 0, -30 + t * 110, 72)], moto = [60, () => RUA.carro(g, 'moto', 0, 80 + (2.15 - t) * 125, 60, true)]; [eu, carro, moto].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
     D.aperta('setas', corre); D.aperta('pulo', durante(t, 1.9, 2.2)); if (t > 4.6) D.texto('CHEGOU!', 116, 13, '#ffd23f');
   } },
-  chuva: { dura: 4.4, dicas: ['O aviso vermelho mostra onde vai cair', 'Depois de um tempo, a água sobe'], cena(t) {
+  chuva: { dura: 4.4, dicas: ['O aviso vermelho mostra onde vai cair', 'Ficar escondido embaixo não adianta: a laje quebra', 'Depois de um tempo, a água sobe'], cena(t) {
     D.chao();
     const eu = vai(t, .5, 1.2, 46, 92); D.aperta('setas', durante(t, .5, 1.2));
-    for (const [x, a] of [[46, .3], [130, 2]]) { if (durante(t, a - .3, a + .3) && Math.floor(t * 10) % 2) { D.g.fillStyle = '#ff5a4e'; D.g.fillRect(x - 1, 4, 3, 9); D.g.fillRect(x - 1, 15, 3, 3); } if (durante(t, a + .3, a + 1)) D.img(REI.gas, x, vai(t, a + .3, a + 1, -8, CHAO - 8)); }
+    for (const [x, a] of [[46, .3], [130, .8], [130, 2]]) { if (durante(t, a - .3, a + .3) && Math.floor(t * 10) % 2) { D.g.fillStyle = '#ff5a4e'; D.g.fillRect(x - 1, 4, 3, 9); D.g.fillRect(x - 1, 15, 3, 3); } if (durante(t, a + .3, a + 1)) D.img(REI.gas, x, vai(t, a + .3, a + 1, -8, a === .8 ? 28 : CHAO - 8)); }
     D.boneco('eu', eu, CHAO, { corre: durante(t, .5, 1.2) }); D.boneco('rival', 130, CHAO, { esq: true, some: entre(t, 3, 3.2) });
-    D.bum(46, CHAO - 6, (t - 1.3) / .4); D.bum(130, CHAO - 10, (t - 3) / .4); if (t > 3.3) D.coroa(eu, CHAO);
+    D.bum(46, CHAO - 6, (t - 1.3) / .4); D.bum(130, CHAO - 10, (t - 3) / .4); if (t < 1.8) D.tabua(106, 36, 3); D.bum(130, 32, (t - 1.8) / .4); if (t > 3.3) D.coroa(eu, CHAO);
   } },
   chinelo: { dura: 4.6, acao: 'joga chinelo', dicas: ['Dá para jogar para cima e na diagonal', 'Acabou? Pegue os que ficaram no chão'], cena(t) {
     D.chao(); const y = CHAO - pulo(t, 1.9, 2.6, 26);
@@ -78,17 +78,17 @@ const REGRAS = {
     if (t < 3.6) { D.img(REI.rocket, b, CHAO - 26); const h = 2 + Math.ceil((1 - t / 3.6) * 7); D.g.fillStyle = Math.floor(t * 20) % 2 ? '#ffd23f' : '#ff5a2e'; D.g.fillRect(b, CHAO - 30 - h, 1, h); D.g.fillRect(b - 1, CHAO - 32 - h, 3, 3); }
     D.bum(r, CHAO - 14, (t - 3.6) / .5); if (t > 4) D.coroa(x, CHAO);
   } },
-  segura: { dura: 5.4, dicas: ['O tempo soma mesmo se você perder a coroa', 'Pegou? Então foge!'], cena(t) {
+  segura: { dura: 5.4, dicas: ['O tempo soma mesmo se você perder a coroa', 'Saiu por um túnel, aparece do outro lado', 'Serra, vidro e churrasqueira derrubam'], cena(t) {
     D.chao(); const x = t < 2 ? vai(t, .6, 1.3, 20, 84) : vai(t, 2, 2.5, 84, 96) - vai(t, 2.8, 3.8, 0, 66), r = vai(t, 1.3, 1.6, 104, 140), tem = t > 2.5;
     D.boneco('rival', r, CHAO, { esq: true }); D.boneco('eu', x, CHAO, { esq: t > 2.8, corre: durante(t, .6, 1.3) || durante(t, 2.8, 3.8) }); D.aperta('setas', durante(t, .6, 1.1) || durante(t, 2, 3.8)); D.aperta('acao', durante(t, 1.1, 1.5));
     if (t < 1.3) D.coroa(r, CHAO); else if (tem) D.coroa(x, CHAO); else D.img(REI.gold, vai(t, 1.3, 1.9, 104, 100), CHAO - 5 - pulo(t, 1.3, 1.9, 34) - vai(t, 1.3, 1.9, 14, 0));
-    D.bum(100, CHAO - 10, (t - 1.3) / .25); D.texto((t < 1.3 ? 3 : 4) + 's', r, 34); D.texto((tem ? Math.min(8, Math.floor((t - 2.5) * 3.4)) : 0) + 's', x, 34, '#ffd23f');
+    D.bum(100, CHAO - 10, (t - 1.3) / .25); D.texto((t < 1.3 ? 6 : 7) + 's', r, 34); D.texto((tem ? Math.min(15, Math.floor((t - 2.5) * 6)) : 0) + 's', x, 34, '#ffd23f');
   } },
-  piso: { dura: 5, dicas: ['PULO duas vezes atravessa e sobe de andar', 'São 3 vidas. O piso treme antes de cair'], cena(t) {
+  piso: { dura: 5, dicas: ['PULO duas vezes atravessa e sobe de andar', 'O piso treme antes de cair', 'Caiu, já era: só volta na próxima rodada'], cena(t) {
     const ALTO = CHAO - 40, bloco = (c, y, q) => { const k = t - q; if (k < 0) D.g.drawImage(REI.tile.I, c * 16 + (k > -.4 && Math.floor(t * 24) % 2 ? 1 : 0), y); else if (k < .6) D.g.drawImage(REI.tile.I, c * 16, y + 220 * k * k); };
     for (let c = 0; c < 10; c++) bloco(c, CHAO, c < 4 ? 1 + c * .32 : c === 7 ? 2.6 : 99);
     for (let c = 3; c < 10; c++) bloco(c, ALTO, c > 3 && c < 9 ? 3.1 + (c - 3) * .28 : 99);
-    const cai = Math.max(0, t - 2.6); D.boneco('rival', 120, CHAO + 220 * cai * cai, { esq: true }); D.texto(t < 3.2 ? 'x3' : 'x2', 120, cai > .5 ? 78 : ALTO + 14);
+    const cai = Math.max(0, t - 2.6); D.boneco('rival', 120, CHAO + 220 * cai * cai, { esq: true }); if (cai > .5) D.texto('fora!', 120, 78);
     const x = vai(t, .3, 1.5, 12, 56) + vai(t, 1.5, 2.3, 0, 14) + vai(t, 2.5, 4.2, 0, 76), y = t < 1.5 ? CHAO : t < 1.9 ? vai(t, 1.5, 1.9, CHAO, CHAO - 28) : t < 2.1 ? vai(t, 1.9, 2.1, CHAO - 28, ALTO - 12) : vai(t, 2.1, 2.3, ALTO - 12, ALTO);
     D.boneco('eu', x, y, { corre: durante(t, .3, 1.5) || durante(t, 2.5, 4.2) }); D.aperta('setas', durante(t, .3, 1.5) || durante(t, 2.5, 4.2)); D.aperta('pulo', durante(t, 1.5, 1.7) || durante(t, 1.9, 2.1));
   } },

@@ -54,7 +54,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function newCode() {
   let code;
-  do code = Array.from({ length: 4 }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
+  do code = Array.from({ length: 6 }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
   while (rooms.has(code));
   return code;
 }
@@ -124,6 +124,10 @@ function joinRoom(ws, m) {
 
 function fromTv(ws, m) {
   if (m.t === 'to') send(ws.room.phones.get(m.id)?.ws, m.m);
+  else if (m.t === 'fora') { // expulso, ou tentando voltar depois de expulso
+    const p = ws.room.phones.get(m.id); if (!p) return;
+    ws.room.phones.delete(m.id); p.ws.role = 'fora'; send(p.ws, { t: 'err', msg: m.msg }); p.ws.close(4002, 'fora da sala');
+  }
   else if (m.t === 'all') for (const p of ws.room.phones.values()) send(p.ws, m.m);
 }
 

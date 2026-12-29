@@ -7,20 +7,20 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Prova | Situação | Anotações |
 |---|---|---|
 | **Varal Elétrico** | ✅ **Aprovada** | "É massa e vai vingar." Primeira a passar no conceito. Ajuste feito: mais contraste no mapa de dia. Não mudar as regras. |
-| Piso de Isopor | Em teste | Era injusta para quem nascia embaixo. Refeita: todos largam embaixo e sobem atravessando as placas. Falta testar de novo. |
+| **Piso de Isopor** | ✅ **Aprovada** | "Tá muito boa." Ajustes pedidos e feitos: sem voltar no meio da rodada (quem voltava caía no piso que sobrou e levava vantagem) e uma rodada a mais que as outras provas. |
 | Guerra de Pisão | Em teste | Gerou a versão 2.0. Falta comparar as duas e decidir se ficam ambas. |
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
 | Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
 | Travessia | Em teste (refeita) | Inspirada no Frogger. Era ida e volta; agora é só de ida, bem mais comprida, até a linha de chegada. |
 | Treta na Laje | Em teste | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
-| Chuva de Botijão | Em teste | |
+| Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
 | Guerra de Chinelo | Em teste | |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
 | Trator na Laje | Em teste (nova) | A tela anda e engole quem fica para trás. Corredores, alguns sem saída. |
 | Enchente | Em teste | Todos largam do mesmo chão, com o primeiro degrau igual para cada um. |
 | Rojão Aceso | Em teste | |
-| Segura a Coroa | Em teste | |
+| Segura a Coroa | Em teste (refeita) | Mapas próprios, com túneis que ligam um lado ao outro, serra, vidro e churrasqueira. 15 s com a coroa (eram 8). Todos largam à mesma distância. |
 | Caça ao Troco | Em teste | |
 
 ## Personagens de conquistar
@@ -28,7 +28,8 @@ Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Rei
 Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Segura a Coroa), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje).
 Todo personagem tem a versão masculina e a feminina; desbloqueou uma, ganhou as duas.
 
-Para ver todos liberados, só no PC e sem gravar: https://vitoretur.github.io/festa-na-laje/pc/?tudo
+**Hoje está tudo liberado** (pedido depois do primeiro teste). As conquistas continuam contando; para voltar a exigir, `tudo: false` em `public/progresso.js`.
+Personagens extras, já livres: Entulhão, Capitão Chiclete e Mestre do Espeto (originais da casa).
 
 ## Decisões que valem para o jogo todo
 - Nada de prova de ida e volta: percurso tem largada e chegada.
@@ -36,6 +37,8 @@ Para ver todos liberados, só no PC e sem gravar: https://vitoretur.github.io/fe
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.
-- Ninguém pode nascer em vantagem.
+- Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura.
+- Personagem de filme, jogo ou anime não entra igual: vira um original da laje, com nome e visual próprios.
+- O código da sala tem 6 letras. Todo mundo pode sair; quem manda pode expulsar (5 minutos fora).
 - Personagem: a bolota de sempre, sem parecer infantil. Contorno claro bem leve (`CONTORNO` em `public/sprites.js`).
 - Os 5 pedaços se encaixam e formam uma coroa de verdade.

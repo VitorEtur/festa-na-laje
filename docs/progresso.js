@@ -2,7 +2,7 @@
 // Progresso do jogador: fica guardado neste aparelho (localStorage). A TV manda o que aconteceu ("feito")
 // e aqui a gente soma e descobre o que desbloqueou. As condições estão em FANTASIAS (sprites.js), no campo "trava".
 const PROGRESSO = {
-  tudo: false, // só para testar: /pc?tudo mostra todos liberados, sem gravar nada
+  tudo: true, // todos os personagens liberados. false: volta a pedir as conquistas do campo "trava"
   s: null,
   ler() {
     let q = null; try { q = JSON.parse(localStorage.getItem('progresso')); } catch {}

@@ -73,7 +73,22 @@ function onMessage(m) {
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('novo:')) novidade(p, m.c.slice(5));
   else if (m.t === 'cmd' && m.c === 'pronto') { if (phase === 'ready') { p.pronto = true; sfx('join'); refresh(); } }
-  else if (m.t === 'cmd' && p === leader()) command(m.c);
+  else if (m.t === 'cmd' && m.c === 'sai') tira(p);
+  else if (m.t === 'cmd' && p === leader()) { if (typeof m.c === 'string' && m.c.startsWith('expulsa:')) expulsa(p, Number(m.c.slice(8))); else command(m.c); }
+}
+// ---------- sair e expulsar ----------
+const expulsos = new Map(), CASTIGO = 5; // id do aparelho -> até quando fica de fora (minutos de castigo)
+function tira(p) {
+  p.hold = false; p.jn = 0; p.online = false; p.ix = p.iy = 0;
+  if (phase !== 'lobby') return refresh(); // no meio da partida, a prova dá conta de quem saiu
+  players = players.filter((q) => q !== p); dropOffline();
+}
+function expulsa(chefe, num) {
+  const p = players.find((q) => q.num === num);
+  if (!p || p === chefe || p.id === 'pc') return;
+  if (p.bot) { if (phase === 'lobby') tira(p); return; }
+  expulsos.set(p.id, Date.now() + CASTIGO * 60e3);
+  tell({ t: 'fora', id: p.id, msg: 'Quem manda na sala tirou você do jogo.' }); tira(p);
 }
 
 const leader = () => players.find((p) => !p.bot && p.online);
@@ -82,16 +97,19 @@ function freeSlot() {
   for (let i = 0; i < COLORS.length; i++) if (!players.some((p) => p.skin === i)) return i;
   return -1;
 }
+let numeros = 0;
 function newPlayer(id, name, bot) {
   const skin = freeSlot();
   if (skin < 0 || players.length >= MAX) return null;
-  const livres = FANTASIAS.map((_, i) => i).filter((i) => !FANTASIAS[i].trava && !players.some((q) => q.fant % ELA === i));
-  const p = { id, name, bot, skin, fant: livres[Math.random() * livres.length | 0] + (Math.random() < .5 ? ELA : 0), online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
+  const livres = FANTASIAS.map((_, i) => i).filter((i) => !players.some((q) => q.fant % ELA === i));
+  const p = { id, num: ++numeros, name, bot, skin, fant: livres[Math.random() * livres.length | 0] + (Math.random() < .5 ? ELA : 0), online: true, score: 0, alive: false, x: 0, y: 0, vx: 0, vy: 0, ix: 0, iy: 0,
     fx: 0, fy: 1, dash: 0, cool: 0, stun: 0, fall: 0, wantDash: 0, hitBy: null, hitT: 0, think: 0, safe: 0, ammo: 0, jn: 0 };
   players.push(p);
   return p;
 }
 function playerJoin(m) {
+  const ate = expulsos.get(m.id);
+  if (ate > Date.now()) return tell({ t: 'fora', id: m.id, msg: `Você foi tirado desta sala. Tente de novo em ${Math.ceil((ate - Date.now()) / 60e3)} min.` });
   let p = players.find((q) => q.id === m.id);
   if (p) { p.online = true; p.name = m.name; for (const e of p.feitos || []) toPhone(p, { t: 'feito', e }); } // caiu e voltou: recebe o que perdeu
   else {
@@ -179,6 +197,7 @@ function refresh() {
     d.className = p.alive || phase !== 'play' || (!game.side && game.goal) ? '' : 'out';
     sc.append(d);
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
+      turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       music: MUSICA.on, game: game.id, ammo: p.ammo, crown: !!game.crown && !game.side && game.crown.by === p && phase === 'play', games: p === boss && phase === 'lobby' ? GAMES.map((q) => [q.id, q.name]) : undefined,
       provas: p === boss && phase === 'lobby' && game.side ? PROVAS.map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora] : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, only: REI.only || '', rounds: REI.rounds, ...(game.ui ? game.ui(p) : {}) });

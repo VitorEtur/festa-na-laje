@@ -27,6 +27,7 @@ window.GameSocket = class {
       if (m.m.t === 'state') p.s = m.m; else if (m.m.t === 'buzz') p.b = { n: ++this.n, ms: m.m.ms }; else if (m.m.t === 'pong') p.p = m.m.ts;
       this.put({ pads: this.pads });
     }
+    else if (m.t === 'fora') { (this.pads[m.id] || (this.pads[m.id] = {})).k = m.msg; this.put({ pads: this.pads }); }
     else if (m.t === 'join') { this.role = 'pad'; this.id = m.id; this.put({ role: 'pad', pid: m.id, name: m.name, x: 0, y: 0, n: 0, c: null, ping: 0 }); this.look(this.room.peers()); this.give({ t: 'joined', tv: this.tvOn }); }
     else if (m.t === 'in') this.put({ x: m.x, y: m.y, j: m.j, jn: m.jn });
     else if (m.t === 'btn') this.put({ n: ++this.n });
@@ -63,6 +64,7 @@ window.GameSocket = class {
     if (!!tv !== this.tvOn) { this.tvOn = !!tv; this.give({ t: 'tv', on: this.tvOn }); }
     const me = tv && tv.presence.pads && tv.presence.pads[this.id];
     if (!me) return;
+    if (me.k) { this.give({ t: 'err', msg: me.k }); return; }
     const s = JSON.stringify(me.s), o = this.mine;
     if (me.s && s !== o.s && COLORS[me.s.skin] && fantasia(me.s.fant)) this.give(me.s);
     if (me.b && o.s && (!o.b || o.b.n !== me.b.n)) this.give({ t: 'buzz', ms: me.b.ms });

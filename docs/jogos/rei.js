@@ -27,7 +27,7 @@ const REI = {
       for (const p of players) p.wins = 0;
     }
     const m = this.mode = this.series.mode;
-    this.series.round++; this.need = m.long ? 1 : this.rounds;
+    this.series.round++; this.need = m.long ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
     this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
@@ -36,6 +36,7 @@ const REI = {
     this.grid = map.linhas.map((l) => [...turn(l)]);
     this.saws = (map.serras || []).map(([a, b, c, d, v]) => ({ x0: (flip ? 23 - a : a) * 16 + 8, y0: b * 16 + 8, x1: (flip ? 23 - c : c) * 16 + 8, y1: d * 16 + 8, v, k: 0 }));
     this.wrap = !m.walls; this.cam = m.climb ? (this.grid.length - 14) * 16 : 0;
+    this.fogos = map.fogos || []; this.tuneis = map.tuneis || [];
     this.flood = null; this.shoes = []; this.booms = []; this.crumbs = []; this.t = 0;
     this.theme = Math.floor(Math.random() * 4);
     this.moveSaws(0);
@@ -43,9 +44,18 @@ const REI = {
     let from = null;
     this.grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === 'S') { from = { x: c * 16 + 8, y: r * 16 + 10 }; row[c] = '.'; } if (ch === 'F') { this.goal = { x: c * 16 + 8, y: r * 16 + 8 }; row[c] = '.'; } }));
     this.from = from;
-    const used = [];
-    for (const p of players) { this.body(p); const s = from || this.freeSpot(used); used.push(s); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.note = m.lives ? 'x' + p.lives : ''; }
+    const lugar = from ? null : this.largada(players.length).sort(() => Math.random() - .5);
+    for (const p of players) { this.body(p); const s = from || lugar.pop(); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.note = m.lives ? 'x' + p.lives : ''; }
     if (m.init) m.init(this);
+  },
+  // Largada justa: todo mundo na mesma altura (o andar mais baixo em que cabe a turma) e bem espalhado.
+  largada(n) {
+    if (this.tuneis.length) { // em volta do túnel de baixo, que liga os dois lados: todos à mesma distância do meio
+      const y = this.tuneis[this.tuneis.length - 1] * 16 + 10; return players.map((_, i) => ({ x: ((i - (n - 1) / 2) * 15 + this.W) % this.W, y }));
+    }
+    const andares = new Map(); for (const s of this.spots) { if (!andares.has(s.r)) andares.set(s.r, []); andares.get(s.r).push(s); }
+    const v = [...andares.values()], fila = v.filter((a) => a.length >= n * 2).sort((a, b) => b[0].r - a[0].r)[0] || v.sort((a, b) => b.length - a.length)[0];
+    return players.map((_, i) => fila[Math.floor((i + .5) * fila.length / n)]);
   },
   body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, goal: null, fy: 0 }); },
   cell(c, r) {
@@ -112,7 +122,7 @@ const REI = {
     this.piece = false;
     if (p) {
       p.wins = (p.wins || 0) + 1; toPhone(p, { t: 'buzz', ms: [80, 40, 160] });
-      if (p.wins >= this.need || this.series.round >= this.maxRounds) { p.score++; this.piece = true; this.series = null; }
+      if (p.wins >= this.need || this.series.round >= this.limite) { p.score++; this.piece = true; this.series = null; }
     }
     for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: q === p, pedaco: q === p && this.piece, abates: q.abates || 0 }); q.abates = 0; }
     if (p && p.score >= this.pieces) { this.playing = false; return champion(p); }
@@ -264,6 +274,16 @@ const REI = {
     for (const p of players) if (p !== skip && p.alive && p.safe <= 0 && Math.hypot(p.x - x, p.y - y) < r + 4) this.kill(p, how);
   },
 
+  // Arranca pedaços da laje em volta do ponto: tábua perde 3 casas; tijolo, 2.
+  quebra(x, y) {
+    const r = Math.floor(y / 16), c = Math.floor(x / 16), lado = x % 16 < 8 ? -1 : 1; let foi = false;
+    for (const d of this.cell(c, r) === '#' ? [0, lado] : [0, -1, 1]) {
+      const k = c + d, ch = k >= 0 && k < this.cols && this.grid[r] ? this.grid[r][k] : '.'; if (ch === '.') continue;
+      this.grid[r][k] = '.'; this.crumbs.push({ x: k * 16, y: r * 16, vy: -70 - Math.random() * 70, ch }); foi = true;
+    }
+    if (foi) { const s = this.standing(); if (s.length) this.spots = s; }
+  },
+
   // ---------- robôs ----------
   // Procura o caminho pelas casas livres e devolve um ponto alguns passos à frente.
   path(p, tx, ty) {
@@ -369,7 +389,7 @@ const REI = {
   },
   big() {
     const m = this.mode;
-    if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.maxRounds ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.limite ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
     if (phase === 'end') return !result ? ['NINGUÉM!', 'Essa rodada não valeu'] : this.piece ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : [result.name, `venceu a rodada: ${result.wins} de ${this.need}`];
     if (phase === 'champ') return [result.name, 'VIROU O REI DA LAJE!'];
     return ['', ''];
@@ -458,7 +478,7 @@ const REI = {
       } else if (ch === '=') { g.fillStyle = '#1d1430'; g.fillRect(x - 1, y - 1, 18, this.mode.isopor ? 8 : 7); }
       g.drawImage(im, x, y);
     }
-    for (const c of this.crumbs) g.drawImage(this.mode.isopor ? this.tile.I : this.tile.in[0], c.x, c.y | 0);
+    for (const c of this.crumbs) g.drawImage(this.mode.isopor ? this.tile.I : c.ch === '=' ? this.tile['='] : this.tile.in[0], c.x, c.y | 0);
     for (const s of this.saws) {
       g.strokeStyle = 'rgba(29,20,48,.5)'; g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke();
       this.img(this.disc[Math.floor(clock * 20) % 2], s.x, s.y);

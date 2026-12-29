@@ -18,6 +18,7 @@ window.GameSocket = class {
     const m = JSON.parse(text);
     if (m.t === 'host') this.host(m);
     else if (m.t === 'to') { const c = this.conns.get(m.id); if (c && c.open) c.send(m.m); }
+    else if (m.t === 'fora') { const c = this.conns.get(m.id); if (c) { this.conns.delete(m.id); if (c.open) c.send({ t: 'err', msg: m.msg }); setTimeout(() => c.close(), 500); } } // expulso
     else if (m.t === 'join') this.join(m);
     else if (this.conn && this.conn.open) this.conn.send(m);
   }
@@ -25,8 +26,8 @@ window.GameSocket = class {
   // ---------- TV ----------
   host(m, tries = 0) {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    const code = tries < 4 && /^[A-Z]{4}$/.test(m.code || '') ? m.code
-      : Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => abc[b % abc.length]).join('');
+    const code = tries < 4 && /^[A-Z]{6}$/.test(m.code || '') ? m.code
+      : Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => abc[b % abc.length]).join('');
     const peer = this.peer = new Peer('festa-na-laje-' + code, window.PEER_OPTS);
     let opened = false;
     peer.on('open', () => {
