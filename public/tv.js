@@ -67,6 +67,7 @@ function onMessage(m) {
     // jn conta os toques no pulo; j diz se o dedo ainda está no botão (segurar pula mais alto).
     if (m.jn && m.jn !== p.jn && game.press && !pausado && phase === 'play' && p.alive) game.press(p);
     p.jn = m.jn; p.hold = !!m.j;
+    if (game.side && game.mode && game.mode.seta && !pausado && phase === 'play' && p.alive) game.mode.seta(p); // toque curto também conta
   }
   else if (m.t === 'btn') { if (phase === 'play' && !pausado && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
@@ -209,7 +210,8 @@ function refresh() {
   const sc = $('score'); sc.textContent = '';
   for (const p of players) {
     const d = document.createElement('div');
-    d.append(rosto(p.fant, p.skin), game.hud ? game.hud(p) : String(p.score));
+    const cara = document.createElement('div'), nome = document.createElement('p'), quem = document.createElement('span'), nota = document.createElement('b');
+    cara.append(rosto(p.fant, p.skin), game.hud ? game.hud(p) : String(p.score)); quem.textContent = p.name; quem.style.color = COLORS[p.skin].c; nota.textContent = p.note || ''; nome.append(quem, nota); d.append(cara, nome); p.nota = nota;
     d.className = p.alive || phase !== 'play' || (!game.side && game.goal) ? '' : 'out';
     sc.append(d);
     toPhone(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
@@ -492,18 +494,17 @@ function drawPlayer(p) {
 const tagEls = new Map();
 function drawTags() {
   for (const [p, el] of tagEls) if (!players.includes(p)) { el.remove(); tagEls.delete(p); }
-  const u = cv.clientWidth / cv.width, cam = game.side ? game.cam || 0 : 0, camX = game.side ? game.camX || 0 : 0, up = game.side ? 27 : 45;
+  const u = cv.clientWidth / cv.width;
   for (const p of players) {
     let el = tagEls.get(p);
     if (!el) { el = document.createElement('div'); el.append(document.createElement('span')); $('tags').append(el); tagEls.set(p, el); }
-    const sala = phase === 'lobby' && LAJE.nome(p), show = !!sala || (p.alive && phase !== 'lobby' && !(game.side && phase === 'champ'));
+    const sala = phase === 'lobby' && LAJE.nome(p), show = !!sala; // na partida, nome e pontos ficam no placar de cima
+    if (p.nota && p.nota.textContent !== (p.note || '')) p.nota.textContent = p.note || '';
     if (el.hidden === show) el.hidden = !show;
     if (!show) continue;
     const cor = sala ? COLORS[p.skin].c : ''; if (el.dataset.cor !== cor) { el.dataset.cor = cor; el.style.color = cor; el.className = sala ? 'sala' : ''; }
-    const text = !sala && p.note ? `${p.name} ${p.note}` : p.name;
-    if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
-    if (sala) { el.style.transform = `translate(${(sala[0] * u).toFixed(1)}px,${(sala[1] * u).toFixed(1)}px)`; continue; }
-    el.style.transform = `translate(${((p.x - camX) * u).toFixed(1)}px,${((p.y - cam - (!game.side && game.crown && game.crown.by === p ? 52 : up + (game.mode && game.mode.pinta ? p.sobe : 0))) * u).toFixed(1)}px)`;
+    if (el.firstChild.textContent !== p.name) el.firstChild.textContent = p.name;
+    el.style.transform = `translate(${(sala[0] * u).toFixed(1)}px,${(sala[1] * u).toFixed(1)}px)`;
   }
 }
 

@@ -12,8 +12,8 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Pisão 2.0 | Em teste (nova) | Jetpack; depois de um tempo o teto ganha espinhos e vai descendo. |
 | Voo de Pombo | Em teste (nova) | Inspirada no Flappy Bird. |
 | Fuga na Viela (3D) | Em teste | Ver se roda lisa na TV e se a velocidade está boa. |
-| Travessia | Em teste (refeita) | Inspirada no Frogger. Era ida e volta; agora é só de ida, bem mais comprida, até a linha de chegada. |
-| Treta na Laje | Em teste | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
+| Travessia | Em teste (refeita 2 vezes) | Câmera inclinada em 3D, percurso infinito, um bloco por toque, só setas. Sem chegada e sem voltar: ganha quem for mais longe. Trânsito e tábuas começam devagar. |
+| Treta na Laje | Aprovada | A de empurrar, vista de cima. Virou prova da coroa e continua como jogo separado. |
 | Chuva de Botijão | Em teste (ajustada) | O botijão agora arrebenta a laje: ficar escondido embaixo era fácil demais. |
 | Guerra de Chinelo | Em teste | Refeita: mapa maior, lados ligados, buraco volta pelo céu, 3 vidas, chinelo não some, chinelão da vó, cada um nasce numa altura |
 | Corrida na Laje | Em teste (refeita) | Era ida e volta e não agradou. Agora é um circuito só de ida, com largada, chegada e a tela seguindo quem está na frente. |
@@ -39,6 +39,7 @@ O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`pu
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
 - Três modos: Rei da Laje (5 pedaços), Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. Treta e Pega a Coroa saíram do menu; a Treta continua como prova.
 - Quem manda pode pausar.
+- Nome, vida e pontos ficam só no placar de cima, não na cabeça do boneco.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
 - A prova só começa quando todos leem a regra e dão PRONTO.
 - Ninguém pode nascer em vantagem: em toda prova, a largada é na mesma altura (na Coroa na Base, cada um no seu canto, espelhado).

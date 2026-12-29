@@ -2,11 +2,17 @@
 // Provas pelo ar: Voo de Pombo (cada toque é uma batida de asa) e Pisão 2.0 (jetpack e teto de espinhos).
 const AR = {
   // Asa de pombo dos dois lados do boneco. k: 0 aberta em cima, 1 embaixo.
-  asas(g, x, y, k) {
-    for (const d of [-1, 1]) {
-      const px = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(Math.round(d > 0 ? x + a : x - a - w), Math.round(y + b), w, h); };
-      if (k) { px('#1d1430', 8, -1, 9, 7); px('#e4ecf7', 8, 0, 8, 3); px('#b4c2d8', 9, 3, 6, 2); } else { px('#1d1430', 8, -9, 10, 9); px('#ffffff', 9, -8, 8, 4); px('#e4ecf7', 8, -4, 7, 3); px('#b4c2d8', 14, -5, 2, 1); }
-    }
+  // Asa de pombo, pequena e colada nas costas: sobe aberta, desce batendo e fecha no fim. k: 0 parada, 1 batendo; fase: de 0 a 1 na batida.
+  // Cada letra é uma pena: b clara, c média, p ponta escura, k contorno.
+  penas: {
+    alta: ['....kk.', '...kbpk', '..kbbpk', '.kbbcpk', 'kbbccpk', 'kbccpk.', '.kkkk..'],
+    meio: ['.kkkkkk.', 'kbbbccpk', 'kbccccpk', '.kccppk.', '..kkkk..'],
+    baixa: ['.kkk...', 'kbbck..', 'kbccck.', '.kbccpk', '..kccpk', '...kppk', '....kk.'],
+  },
+  asas(g, x, y, k, fase = 0) {
+    if (!this.asa) { const cor = { k: '#1d1430', b: '#eef2fa', c: '#b9c4d9', p: '#6d7896' }; this.asa = {}; for (const [n, l] of Object.entries(this.penas)) this.asa[n] = [pixels(l, cor), pixels(l, cor, true)]; }
+    const n = !k ? 'meio' : fase < .3 ? 'alta' : fase < .5 ? 'meio' : 'baixa', dy = { alta: -7, meio: -3, baixa: -2 }[n];
+    for (const d of [0, 1]) { const im = this.asa[n][d]; g.drawImage(im, Math.round(x + (d ? -6 - im.width : 6)), Math.round(y + dy)); }
   },
   mochila(g, x, y, lado, fogo) {
     const X = Math.round(x - lado * 11), Y = Math.round(y);
@@ -58,11 +64,11 @@ PROVAS.push({
     for (const p of v) {
       for (const k of ['cool', 'stun', 'dash', 'hitT', 'wantDash', 'safe', 'jBuf', 'asa']) p[k] -= dt;
       p.grounded = false; p.fx = 1;
-      if (!play) { if (phase === 'count' || phase === 'ready') { p.y = 104 + Math.sin(clock * 4 + p.skin) * 5; p.asa = Math.sin(clock * 9 + p.skin) > 0 ? .1 : 0; p.vy = 0; } p.jBuf = 0; continue; }
+      if (!play) { if (phase === 'count' || phase === 'ready') { p.y = 104 + Math.sin(clock * 4 + p.skin) * 5; p.asa = Math.max(0, .24 - (clock * .9 + p.skin * .17) % .6); p.vy = 0; } p.jBuf = 0; continue; }
       if (p.bot && (p.think -= dt) <= 0) { p.think = .04 + Math.random() * .04; this.robo(J, p); }
       const dir = p.stun <= 0 && Math.abs(p.ix) > .35 ? Math.sign(p.ix) : 0;
       if (p.wantDash > 0 && p.cool <= 0) { p.wantDash = 0; p.cool = .9; p.dash = .15; p.vx = (dir || 1) * 230; sfx('dash'); }
-      if (p.jBuf > 0) { p.jBuf = 0; p.vy = -this.ASA; p.asa = .16; sfx('jump'); }
+      if (p.jBuf > 0) { p.jBuf = 0; p.vy = -this.ASA; p.asa = .24; sfx('jump'); }
       if (p.dash <= 0) p.vx += (dir * 70 - p.vx) * Math.min(1, (p.stun > 0 ? 2 : 10) * dt);
       p.vy = Math.min(260, p.vy + this.PESO * dt);
       p.x = Math.max(24, Math.min(270, p.x + p.vx * dt)); p.y += p.vy * dt;
@@ -94,7 +100,7 @@ PROVAS.push({
     for (let i = 0; i < 3; i++) { const x = Math.round(i * W - m); if (x > W || x < -W) continue; if (i % 2) { g.save(); g.translate(x + W, 0); g.scale(-1, 1); g.drawImage(J.sky[J.theme], 0, 0); g.restore(); } else g.drawImage(J.sky[J.theme], x, 0); }
     for (const q of F.torres) AR.torre(g, q.x, q.y, q.alto, this.LARGO, this.CHAO);
     g.fillStyle = '#1d1430'; g.fillRect(0, this.CHAO - 1, W, 20); g.fillStyle = '#5d5170'; g.fillRect(0, this.CHAO, W, 16); g.fillStyle = '#ffd23f'; for (let x = -(F.dist % 32); x < W; x += 32) g.fillRect(Math.round(x), this.CHAO + 7, 16, 2);
-    for (const p of vivos()) { if (!(p.safe > 0 && Math.floor(clock * 12) % 2)) AR.asas(g, p.x, p.y, p.asa > 0 ? 1 : 0); J.drawBody(p); }
+    for (const p of vivos()) { if (!(p.safe > 0 && Math.floor(clock * 12) % 2)) AR.asas(g, p.x, p.y, p.asa > 0 ? 1 : 0, 1 - p.asa / .24); J.drawBody(p); }
     g.restore();
   },
 }, {

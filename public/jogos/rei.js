@@ -388,7 +388,7 @@ const REI = {
   // ---------- celular e placar ----------
   ui(p) {
     const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}`;
-    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : 'PULO' };
+    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
   },
   hud(p) {
     if (!this.todas()) return this.coroaDe(p);

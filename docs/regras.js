@@ -25,14 +25,18 @@ const pulo = (t, a, b, h) => { const k = entre(t, a, b); return 4 * h * k * (1 -
 const durante = (t, a, b) => t >= a && t < b;
 
 const REGRAS = {
-  travessia: { dura: 5.6, pula: 'salta', dicas: ['Dá para pular as motos. Na água, só na tábua', 'Bateu? Volta para o último canteiro', 'TRANCO joga os outros na pista'], cena(t) {
-    const g = D.g, R = (q, y, h) => { g.fillStyle = q; g.fillRect(0, y, 160, h); }; R('#a89cae', 0, 16); RUA.agua(g, 0, 16, 160, 28, t); R('#4f8a4a', 44, 6); R('#4c4460', 50, 24); g.fillStyle = '#d8cfe0'; for (let x = 4; x < 160; x += 22) g.fillRect(x, 61, 11, 1); R('#a89cae', 74, 14); R('#e8dccb', 74, 2);
-    const t1 = 40 + (t * 14), t2 = 140 - t * 17; RUA.tabua(g, t2, 23, 52, 12); RUA.tabua(g, t1, 37, 52, 12);
-    // Espera o carro, pula a moto, pega as duas tábuas.
-    const x = t < 3 ? 80 : t < 3.6 ? 80 + (t - 3) * 14 : t < 4.2 ? 88.4 - (t - 3.6) * 17 : 78.2, y = t < 1.5 ? 84 : t < 1.9 ? vai(t, 1.5, 1.9, 84, 67) : t < 2.5 ? vai(t, 1.9, 2.4, 67, 49) : t < 3 ? vai(t, 2.8, 3, 49, 41) : t < 3.6 ? vai(t, 3.4, 3.6, 41, 27) : vai(t, 4.2, 4.5, 27, 12), h = pulo(t, 1.9, 2.4, 14);
-    const corre = durante(t, 1.5, 2.4) || durante(t, 2.8, 3) || durante(t, 3.4, 3.6) || durante(t, 4.2, 4.5), [f, c] = D.quem.eu, eu = [y, () => g.drawImage(makeSprite(f, c, false, h ? 1 : corre ? 1 + Math.floor(clock * 9) % 2 : 0, y < 84 && t < 4.6), Math.round(x) - 17, Math.round(y - h) - 25)];
-    const carro = [72, () => RUA.carro(g, 'carro', 0, -30 + t * 110, 72)], moto = [60, () => RUA.carro(g, 'moto', 0, 80 + (2.15 - t) * 125, 60, true)]; [eu, carro, moto].sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
-    D.aperta('setas', corre); D.aperta('pulo', durante(t, 1.9, 2.2)); if (t > 4.6) D.texto('CHEGOU!', 116, 13, '#ffd23f');
+  travessia: { dura: 5.4, pula: 'pula pra frente', seta: 'um bloco por toque', dicas: ['Cada toque na seta anda um bloco', 'Na água, só em cima da tábua. Ela leva você junto', 'Morreu, acabou: vale até onde você chegou'], cena(t) {
+    const g = D.g, O = [-62, 78], L = this.L || (this.L = [{ tipo: 'chao' }, { tipo: 'pista' }, { tipo: 'pista', risca: true }, { tipo: 'rio' }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }, { tipo: 'chao', grama: true }]), f = this.f || (this.f = RUA.chao([{ tipo: 'chao' }, { tipo: 'chao' }, ...L], -2)), [X, Y] = RUA.tela(RUA.C0, -2);
+    g.drawImage(f.cv, O[0] + X - 12, O[1] + Y - f.oy - 2);
+    // Pulos: [quando, coluna, fileira]. Na tábua, vai junto com ela.
+    const P = [[0, 5, 0], [1.1, 5, 1], [1.6, 5, 2], [2.4, 5, 3], [3.7, 6, 4], [4.2, 6, 5]], n = P.findLastIndex((p) => t >= p[0]), a = P[Math.max(0, n - 1)], b = P[n], k = n ? Math.min(1, (t - b[0]) / .16) : 1, leva = (q) => q[2] === 3 ? Math.max(0, Math.min(t, 3.7) - 2.4) * .75 : 0;
+    const c = a[1] + leva(a) + (b[1] + leva(b) - a[1] - leva(a)) * k, r = a[2] + (b[2] - a[2]) * k, z = [4, 0, 0, 2, 4, 4], eu = { fant: D.quem.eu[0], skin: D.quem.eu[1], fx: 1 }, fila = k < .5 ? a[2] : b[2];
+    for (let q = 6; q >= 0; q--) {
+      if (q === 4) RUA.poe(g, O, 'vaso', 0, 1, 4, 4, 4); if (q === 3) RUA.poe(g, O, 'tabua3', 0, 1, 5 + (t - 2.4) * .75, 3, -3);
+      if (q === 2) RUA.poe(g, O, 'kombi', 0, -1, 9.2 - t * 3.6 + (t > 2.6 ? 12 : 0), 2); if (q === 1) RUA.poe(g, O, 'carro', 0, 1, t < 3 ? 2.6 + t * 3.4 : -4 + (t - 3) * 3.4, 1);
+      if (q === fila) RUA.pessoa(g, O, eu, c, r, z[a[2]] + (z[b[2]] - z[a[2]]) * k, Math.sin(k * Math.PI) * 9, true, k < 1 ? 1 : 0);
+    }
+    D.aperta('setas', P.some(([q], i) => i && durante(t, q, q + .2))); D.texto(String(b[2]), 146, 14, '#ffd23f');
   } },
   chuva: { dura: 4.4, dicas: ['O aviso vermelho mostra onde vai cair', 'Ficar escondido embaixo não adianta: a laje quebra', 'Depois de um tempo, a água sobe'], cena(t) {
     D.chao();
@@ -121,8 +125,8 @@ const REGRAS = {
   pombo: { dura: 4.6, pula: 'bate asa', dicas: ['Toque várias vezes, no ritmo', 'São 3 vidas. O vão vai ficando apertado'], cena(t) {
     const T = [.5, .95, 1.4, 2.1, 2.55, 3.2, 3.65], G = D.g; let y = 44, v = -40, u = 0; for (let k = 0; k < t; k += 1 / 60) { while (u < T.length && T[u] <= k) { v = -66; u++; } v += 190 / 60; y += v / 60; }
     G.save(); for (const [a, c] of [[190, 40], [300, 50]]) AR.torre(G, a - t * 62, c, 46, 22, CHAO + 8); G.restore();
-    G.fillStyle = '#5d5170'; G.fillRect(0, CHAO + 8, 160, 10); const bate = T.some((q) => durante(t, q, q + .16));
-    AR.asas(G, 52, y, bate ? 1 : 0); D.boneco('eu', 52, y + 8); D.aperta('pulo', bate);
+    G.fillStyle = '#5d5170'; G.fillRect(0, CHAO + 8, 160, 10); const bateu = T.find((q) => durante(t, q, q + .24)), bate = bateu !== undefined;
+    AR.asas(G, 52, y, bate ? 1 : 0, bate ? (t - bateu) / .24 : 0); D.boneco('eu', 52, y + 8); D.aperta('pulo', bate);
   } },
   varal: { dura: 4, dicas: ['O aviso amarelo mostra o lado', 'Fio alto pede pulo duplo'], cena(t) {
     D.chao(); const w = 168 - Math.max(0, t - .7) * 80, y = CHAO - pulo(t, 1.75, 2.45, 34);

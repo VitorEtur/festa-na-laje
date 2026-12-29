@@ -235,16 +235,17 @@ $('galera').onclick = () => { if (state) turma(true); };
 $('t-ok').onclick = () => turma(false);
 
 // ---------- analógico ou setas, em pé ou deitado ----------
-let turned = false, arrows = false;
+let turned = false, arrows = false, cruz = false;
 function layout() {
   const playing = !!state && state.phase !== 'lobby' && !$('pad').hidden, side = playing && !!state.side;
-  arrows = store.get('direcional') === 'setas'; // o padrão é o analógico; as setas ficam no menu
+  cruz = side && !!state.cruz; // prova de um bloco por vez: só setas, sem diagonal
+  const antes = arrows; arrows = cruz || store.get('direcional') === 'setas'; if (antes !== arrows && finger !== null) release(); // o padrão é o analógico; as setas ficam no menu
   turned = side && innerHeight > innerWidth;
   const c = document.body.classList;
   c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows);
   c.toggle('full', playing && (side || innerWidth > innerHeight)); if (!playing) openMenu(false);
   lie();
-  $('mode').hidden = !playing; $('mode').textContent = arrows ? 'analógico' : 'setas';
+  $('mode').hidden = !playing || cruz; $('mode').textContent = arrows ? 'analógico' : 'setas';
 }
 function openMenu(on) { document.body.classList.toggle('open', on); $('menu').setAttribute('aria-expanded', on); }
 $('menu').onclick = () => openMenu(!document.body.classList.contains('open'));
@@ -282,7 +283,7 @@ function release() { finger = null; held = false; base.style.left = base.style.t
 function arrowDir(e) {
   const r = stick.getBoundingClientRect(), [dx, dy] = local(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
   if (Math.hypot(dx, dy) < 14) return setDir(0, 0);
-  const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+  const passo = cruz ? Math.PI / 2 : Math.PI / 4, a = Math.round(Math.atan2(dy, dx) / passo) * passo;
   setDir(Math.cos(a), Math.sin(a));
 }
 stick.onpointerdown = (e) => {
