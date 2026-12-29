@@ -437,6 +437,40 @@ const FANTASIAS = [
     nuca: ['#76c637', 8], costas({ R }) {
       R(INK, 10, 7, 14, 5); R(INK, 12, 12, 10, 1); R('#58368b', 11, 20, 12, 2);
     } },
+  // Oráculo da laje: máscara de coruja e ampulheta na capa.
+  { id: 'doutordesgraca', nome: 'Doutor Desgraça', pele: INK, roupa: '#362664', perna: '#433374', pe: '#aabada',
+    frente({ R, O, c, d, k }) {
+      const jade = '#087d70', luz = '#23c49e', sombra = '#074854', ouro = '#ffbf43';
+      // A capa acompanha o passo, inclusive quando vista por trás.
+      for (let i = 0; i < 8; i++) {
+        const x = 8 - (i >> 1) - (k === 1 && i > 4 ? 1 : 0);
+        R(sombra, x, 15 + i, 12 - x, 1); R(sombra, 22, 15 + i, 12 - x, 1);
+        R(jade, x, 15 + i, 1, 1); R(jade, 33 - x, 15 + i, 1, 1);
+      }
+      O(jade, 8, 4, 18, 13, 4); R(jade, 13, 3, 8, 2); R(jade, 17, 2, 5, 1);
+      R(luz, 13, 4, 5, 1); R(luz, 10, 6, 3, 1); R(luz, 9, 7, 1, 4);
+      O(INK, 10, 7, 14, 10, 3);
+      for (const x of [11, 18]) {
+        O('#8699bc', x, 9, 5, 6, 1); R(INK, x + 1, 11, 3, 3);
+        R('#8affeb', x + 1, 12, 3, 1); R('#8affeb', x === 11 ? 12 : 21, 11, 1, 1);
+      }
+      for (let i = 0; i < 3; i++) {
+        R('#edf3ff', 10 + i * 2, 8 + i, 3, 1); R('#edf3ff', 21 - i * 2, 8 + i, 3, 1);
+      }
+      R(ouro, 16, 12, 2, 3); R('#fff18b', 16, 12, 1, 2); R(ouro, 16, 15, 2, 1);
+      for (const x of [8, 22]) {
+        const y = k === (x === 8 ? 1 : 2) ? 17 : 18;
+        R(d, x, 16, 4, 2); R(c, x, 16, 4, 1);
+        R('#8593ba', x, y, 4, 3); R('#e0edff', x, y, 4, 1);
+      }
+      R(ouro, 14, 17, 6, 1); R(ouro, 14, 21, 6, 1);
+      R(c, 15, 18, 4, 1); R(c, 16, 19, 2, 1); R(c, 15, 20, 4, 1);
+    },
+    nuca: ['#087d70', 5], costas({ R, c }) {
+      R('#074854', 11, 15, 12, 2); R('#087d70', 10, 17, 14, 6);
+      R(c, 13, 17, 8, 1); R(c, 15, 18, 4, 1); R(c, 16, 19, 2, 1);
+      R(c, 15, 20, 4, 1); R(c, 13, 21, 8, 1);
+    } },
 ];
 
 // Versão feminina: mesma ordem de FANTASIAS. Só muda o que está aqui.
@@ -499,6 +533,10 @@ const ELAS = [
   { nome: 'Cláudia Vento', cabelo: ['chanel', INK], rosto: ({ R }) => { R(INK, 12, 10, 1, 1); R(INK, 21, 10, 1, 1); } },
   { nome: 'Zezinha Correria', cabelo: ['rabo', '#6b3022'], rosto: ({ R }) => { R(INK, 12, 9, 1, 1); R(INK, 21, 9, 1, 1); } },
   { nome: 'Brutamontes', cabelo: ['cachos', INK], rosto: ({ R, c }) => { R(c, 20, 6, 5, 1); R(c, 22, 5, 1, 3); } },
+  { nome: 'Doutora Desgraça', rosto: ({ R, c }) => {
+    for (const x of [8, 24]) { R('#ffbf43', x, 11, 2, 3); R(c, x, 14, 2, 2); }
+    R('#ffbf43', 14, 6, 6, 1); R(c, 16, 5, 2, 3);
+  } },
 ];
 const PENTEADOS = {
   longo({ R, O }, h) { O(h, 7, 8, 20, 13, 3); R(h, 7, 18, 4, 4); R(h, 23, 18, 4, 3); },
