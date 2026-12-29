@@ -3,6 +3,7 @@
 // e aqui a gente soma e descobre o que desbloqueou. As condições estão em FANTASIAS (sprites.js), no campo "trava".
 // Seções do vestiário, na ordem em que aparecem. Personagem novo que não estiver aqui cai em "Recém-chegados".
 const GRUPOS = [
+  ['Lendas da Resenha', WELLITOS.map((f) => f.id)],
   ['Originais da Laje', ['funkeiro', 'churrasqueiro', 'motoboy', 'seguranca', 'craque', 'cria', 'capivara', 'pedreiro', 'choque']],
   ['Fantasiados: Heróis', ['morcego', 'claudiovento', 'zecorreria', 'brutamontes', 'aranha', 'lataria', 'chiclete', 'marmita', 'vento', 'lampada']],
   ['Fantasiados: Vilões', ['curinga', 'tita', 'entulhao', 'espeto', 'gosma']],

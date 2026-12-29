@@ -192,6 +192,8 @@ function pintaVest() {
   const F = fantasia(vendo + ela), ok = PROGRESSO.livre(vendo), t = F.trava;
   $('v-palco').classList.toggle('preso', !ok); $('v-nome').textContent = F.nome;
   $('v-txt').textContent = ok ? (t && !PROGRESSO.tudo ? `Conquistado: ${t.txt.toLowerCase()}` : 'Liberado') : `${t.txt} para desbloquear`;
+  $('v-genero').hidden = !!F.variacao;
+  if (F.variacao) $('v-txt').textContent = F.variacao;
   $('v-barra').hidden = ok || t.meta < 2; $('v-barra').firstElementChild.style.width = t ? PROGRESSO.quanto(vendo) / t.meta * 100 + '%' : 0;
   if (!ok && t.meta > 1) $('v-txt').textContent += ` (${PROGRESSO.quanto(vendo)} de ${t.meta})`;
   $('cores').hidden = !ok; document.querySelectorAll('[data-ela]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ela * ELA === ela));
@@ -200,7 +202,8 @@ function pintaVest() {
     const i = Number(b.dataset.i), livre = PROGRESSO.livre(i), k = `${state.skin}/${ela}`;
     if (b.dataset.k !== k) { b.dataset.k = k; b.textContent = ''; b.append(corpo(i + ela, state.skin)); }
     b.className = `${livre ? '' : 'preso'} ${i === vendo ? 'vendo' : ''} ${i === state.fant % ELA ? 'usando' : ''} ${livre && !PROGRESSO.tudo && PROGRESSO.novo(i) ? 'novo' : ''}`;
-    b.setAttribute('aria-label', fantasia(i + ela).nome + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant % ELA);
+    const opcao = fantasia(i + ela);
+    b.setAttribute('aria-label', [opcao.nome, opcao.variacao].filter(Boolean).join(' · ') + (livre ? '' : ', bloqueado')); b.setAttribute('aria-pressed', i === state.fant % ELA);
   }
   const s = PROGRESSO.s; $('v-placar').textContent = `${PROGRESSO.tudo ? '' : `${PROGRESSO.total()} de ${FANTASIAS.length} | `}coroas: ${s.coroas} | vitórias: ${s.vitorias}`;
 }
