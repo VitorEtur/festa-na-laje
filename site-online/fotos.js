@@ -24,6 +24,7 @@ const out = path.join(__dirname, '..', 'public', 'fotos');
       piso: (J) => J.crumbs.filter((c) => c.vy < 160 && c.vy > 40), moedas: (J) => J.coins.filter((c) => J.coins.some((d) => d !== c && Math.hypot(c.x - d.x, c.y - d.y) < 80)),
       pombo: (J) => J.voo.torres.filter((q) => q.x > 90 && q.x < 200).map((q) => ({ x: q.x + 12, y: q.y + q.alto / 2 - 18 })), jato: (J) => (J.teto > 40 ? vivos().filter((p) => p.jato).map((p) => ({ x: p.x, y: J.teto + 24 })) : []),
       travessia: (J) => (J.rua.cam > 5 ? [{ x: 240, y: 150 }] : []),
+      pinta: (J) => (J.tinta.size > 24 ? vivos() : []), baile: (J) => (J.som.faz === 'parou' ? [{ x: 150, y: 206 }] : []), pipa: () => vivos().filter((p) => p.dash > 0).map((p) => ({ x: p.x, y: 130 })), gol: (J) => J.bolas.filter((q) => q.espera <= 0 && q.y > 170 && (q.x < 130 || q.x > 350)).map((q) => ({ x: q.x, y: 200 })),
       treta: () => (tiles.some((t) => t.s === 2) ? vivos() : []),
       pisao: () => vivos().filter((p) => p.squash > .05), varal: (J) => J.wires.filter((w) => w.wait <= 0).map((w) => ({ x: w.x, y: w.floor - 40 })),
     };

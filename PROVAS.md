@@ -23,6 +23,10 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Coroa na Base | Em teste (nova) | Cada um com a base num canto e um machado girando no meio. Pegar a coroa e levar para casa 2 vezes. Espinhos perto da base, túneis dos lados, caveirinha onde alguém morreu e volta em lugar sorteado. |
 | Segura a Coroa | Guardada | Fora do sorteio enquanto a Coroa na Base é testada; dá para ligar em "escolher provas". Mapas com túneis, serra, vidro e churrasqueira; 15 s com a coroa. |
 | Caça ao Troco | Em teste | |
+| Pinta a Laje | Em teste (nova) | 0.25. Cada um pinta o chão onde pisa, por cima da cor dos outros. 40 s, ganha quem tiver mais. A lata que cai e o pisão espalham tinta. |
+| Parou o Baile | Em teste (nova) | 0.25. Anda enquanto o som toca; parou, quem se mexe volta ao começo do andar. Dá para empurrar os outros na hora da parada. O primeiro no DJ vence. |
+| Guerra de Pipa | Em teste (nova) | 0.25. O bote corta a linha dos outros. 3 pipas; a avoada dá linha dupla; ficar baixo demais perde o vento. |
+| Golzinho | Em teste (nova) | 0.25. Cada um por si, os dois gols valem para todos e o gol é de quem tocou por último. 3 gols ou 70 s; segunda bola aos 28 s. |
 
 ## Personagens de conquistar
 Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Gosma do Ralo (vencer 10 rodadas), Duende (terminar 2 partidas), Papai Noel (terminar 5 partidas), Rei Dourado (vencer 16 provas diferentes).

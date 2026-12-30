@@ -254,7 +254,7 @@ const solid = (x, y) => { const t = tileAt(x, y); return !!t && t.s < 2; };
 
 let leu = '';
 function startRound() {
-  players = players.filter((p) => p.bot || p.online);
+  MUSICA.quieta = pausado; players = players.filter((p) => p.bot || p.online);
   if (players.length < 2 || !leader()) return toLobby();
   if (game.acabou()) return;
   parts = []; result = null;
@@ -281,9 +281,9 @@ const nearest = (p) => players.filter((q) => q !== p && q.alive).sort((a, b) => 
 function setPhase(ph) {
   if (pausado) pausar(false);
   if (ph === 'count' || ph === 'lobby' || ph === 'ready' || ph === 'champ') MUSICA.fase(ph, ph === 'count');
-  MUSICA.fast = false;
+  MUSICA.fast = false; MUSICA.quieta = false; // o Parou o Baile cala a música no meio da prova
   phase = ph; phaseT = 0; lastBig = null; refresh(); }
-function toLobby() { players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; LAJE.troca(); game.playing = false; setCanvas(); setPhase('lobby'); }
+function toLobby() { MUSICA.quieta = pausado; players = players.filter((p) => p.bot || p.online); for (const p of players) p.alive = false; $('feed').textContent = ''; phase = 'lobby'; LAJE.troca(); game.playing = false; setCanvas(); setPhase('lobby'); }
 
 function champion(p) {
   for (const q of players) feito(q, { k: 'fim', jogo: game.id, venceu: q === p });

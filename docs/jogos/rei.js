@@ -391,7 +391,7 @@ const REI = {
   // ---------- celular e placar ----------
   ui(p) {
     const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}`;
-    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : 'TRANCO', pulo: m && m.topo ? 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
+    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'TRANCO', pulo: m && m.topo ? m.golpe || 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
   },
   hud(p) {
     const copia = (o) => { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); return c; };

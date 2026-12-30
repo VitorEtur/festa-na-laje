@@ -4,7 +4,7 @@ Party game para TV com o celular de controle.
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
 As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só, tirar provas do sorteio e pular.
-Provas: Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico, Fuga na Viela (em 3D), Voo de Pombo, Pisão 2.0, Travessia, Treta na Laje, Trator na Laje e Coroa na Base. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
+Provas: Pinta a Laje, Parou o Baile, Guerra de Pipa, Golzinho, Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico, Fuga na Viela (em 3D), Voo de Pombo, Pisão 2.0, Travessia, Treta na Laje, Trator na Laje e Coroa na Base. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
 
 **Modos:** Rei da Laje (primeiro a 5 pedaços), Todas as provas (cada uma uma vez; quem tiver mais coroas ganha) e Uma prova.
 
@@ -35,6 +35,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
   - `rei-fuga.js`: a prova em 3D, com motor e câmera próprios
   - `rei-ar.js`: Voo de Pombo e Pisão 2.0 (jetpack)
   - `rei-pista.js`: Corrida e Trator, com a tela andando
+  - `rei-festa.js`: Pinta a Laje, Parou o Baile, Guerra de Pipa e Golzinho
   - `rei-rua.js`: Travessia
   - `rei-base.js`: Coroa na Base
   - `rei.js`: pulo, tranco, colisão, robôs e desenho
