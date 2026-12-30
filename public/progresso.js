@@ -5,6 +5,7 @@
 const GRUPOS = [
   ['Lendas da Resenha', WELLITOS.map((f) => f.id)],
   ['Originais da Laje', ['funkeiro', 'churrasqueiro', 'motoboy', 'seguranca', 'craque', 'cria', 'capivara', 'pedreiro', 'choque']],
+  ['Procurados da Laje', ['cejota', 'tomasversatil', 'claudinhomudo']],
   ['Fantasiados: Heróis', ['morcego', 'claudiovento', 'zecorreria', 'brutamontes', 'aranha', 'lataria', 'chiclete', 'marmita', 'vento', 'lampada']],
   ['Fantasiados: Vilões', ['curinga', 'tita', 'entulhao', 'espeto', 'gosma', 'doutordesgraca']],
   ['Lendas', ['ninja', 'pirata', 'cangaceiro', 'lutador', 'astronauta', 'zeus', 'farao', 'dourado']],
