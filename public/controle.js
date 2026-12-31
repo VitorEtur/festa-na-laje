@@ -84,9 +84,10 @@ function onMessage(m) {
   }
   else if (m.t === 'feito') { for (const i of PROGRESSO.soma(m.e)) desbloqueou(i); if (state) render(); }
   else if (m.t === 'buzz') { if (navigator.vibrate) navigator.vibrate(m.ms); }
-  else if (m.t === 'pong') $('ms').textContent = Math.round(performance.now() - m.ts) + ' ms';
+  else if (m.t === 'pong') { demora = Math.round(performance.now() - m.ts); $('ms').textContent = demora + ' ms'; }
 }
 
+let demora = -1; // ida e volta até a TV, em ms: a TV desconta nas provas de reflexo
 let shownLook = '', wasPlaying = false, lookSent = false;
 function render() {
   if (!tvOn || !state) { $('info').textContent = tvOn ? '' : 'a TV desconectou'; $('visual').hidden = !state; if (!state) { $('ready').hidden = true; $('lobby').hidden = false; $('play').hidden = true; $('boss').hidden = true; $('wait').textContent = 'Conectando com a TV...'; } return; }
@@ -129,7 +130,7 @@ function render() {
   const dead = state.phase === 'play' && !state.alive;
   $('info').textContent = lobby ? '' : state.info;
   $('jump').firstElementChild.textContent = state.pulo || 'PULO';
-  $('dash').firstElementChild.textContent = state.act || 'TRANCO';
+  $('dash').firstElementChild.textContent = state.act || 'EMPURRÃO';
   layout();
   $('skip').hidden = lobby || !state.leader || !state.side || !!state.only;
   const pode = ['count', 'play', 'end'].includes(state.phase); $('pausar').hidden = !pode || !state.leader; $('pausar').textContent = state.pausado ? 'continuar' : 'pausar';
@@ -268,7 +269,7 @@ function layout() {
   const antes = arrows; arrows = cruz || store.get('direcional') === 'setas'; if (antes !== arrows && finger !== null) release(); // o padrão é o analógico; as setas ficam no menu
   turned = side && innerHeight > innerWidth;
   const c = document.body.classList;
-  c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows);
+  c.toggle('side', side); c.toggle('turn', turned); c.toggle('arrows', arrows); c.toggle('um', side && (!!state.um || state.so === 'botao')); c.toggle('sosetas', side && state.so === 'setas'); c.toggle('sobotao', side && state.so === 'botao');
   c.toggle('full', playing && (side || innerWidth > innerHeight)); if (!playing) openMenu(false);
   lie();
   $('mode').hidden = !playing || cruz; $('mode').textContent = arrows ? 'analógico' : 'setas';
@@ -300,7 +301,7 @@ function setDir(nx, ny) {
   knob.style.transform = `translate(${x * REACH}px,${y * REACH}px)`;
   for (const [d, on] of [['u', y < -.3], ['d', y > .3], ['l', x < -.3], ['r', x > .3]]) document.querySelector(`#cross [data-d=${d}]`).classList.toggle('on', on);
   const since = performance.now() - sentAt;
-  if ((!x && !y) || since > 16) { clearTimeout(timer); flush(); }
+  if ((!x && !y) || since > 16 || cruz) { clearTimeout(timer); flush(); } // em prova de seta cada toque conta: vai na hora
   else if (!timer) timer = setTimeout(flush, 16 - since);
 }
 function release() { finger = null; held = false; base.style.left = base.style.top = ''; setDir(0, 0); flush(); }
@@ -359,7 +360,7 @@ function key(e, on) {
 }
 addEventListener('keydown', (e) => key(e, true)); addEventListener('keyup', (e) => key(e, false));
 
-setInterval(() => { if (!$('pad').hidden) tell({ t: 'ping', ts: performance.now() }); }, 1000);
+setInterval(() => { if (!$('pad').hidden) tell({ t: 'ping', ts: performance.now(), r: demora }); }, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) release();
   else if (wanted && (!ws || ws.readyState > 1)) connect();

@@ -77,7 +77,7 @@ const REI = {
     const flip = this.cols === 24 && Math.random() < .5, turn = (s) => flip ? [...s].reverse().join('') : s;
     this.grid = map.linhas.map((l) => [...turn(l)]);
     this.saws = (map.serras || []).map(([a, b, c, d, v]) => ({ x0: (flip ? 23 - a : a) * 16 + 8, y0: b * 16 + 8, x1: (flip ? 23 - c : c) * 16 + 8, y1: d * 16 + 8, v, k: 0 }));
-    this.wrap = !m.walls; this.cam = m.climb ? (this.grid.length - 14) * 16 : 0;
+    this.wrap = !m.walls; this.cam = m.climb ? (this.grid.length - Math.ceil(this.H / 16)) * 16 : 0;
     this.fogos = map.fogos || []; this.tuneis = map.tuneis || [];
     this.flood = null; this.shoes = []; this.booms = []; this.crumbs = []; this.t = 0;
     this.theme = Math.floor(Math.random() * 4);
@@ -428,7 +428,8 @@ const REI = {
   // ---------- celular e placar ----------
   ui(p) {
     const m = this.mode, voa = FANTASMA.e(p), par = this.duplas() && p.par ? ` | dupla com ${p.par.name}` : '', info = voa ? 'virou fantasma!' : p.palpite && phase === 'play' ? `você apostou em ${p.palpite.name}` : phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}${par}`;
-    return { side: true, info, act: voa ? 'BANANA' : m && m.rotulo ? m.rotulo(p) : p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'TRANCO', pulo: m && m.topo ? m.golpe || 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
+    const act = voa ? 'BANANA' : m && m.rotulo ? m.rotulo(p) : p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'EMPURRÃO', pulo = voa ? act : m && m.topo ? m.golpe || 'EMPURRÃO' : m && m.botao || 'PULO';
+    return { side: true, info, act, pulo, um: act === pulo, so: m && m.so || '', cruz: !!(m && m.cruz) }; // um: os dois botões fariam a mesma coisa, então aparece um só
   },
   hud(p) {
     const copia = (o) => { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); return c; };

@@ -143,6 +143,11 @@ PROVAS.push({
     if (p.lives <= 1) return J.kill(p, how, by);
     p.lives--; p.note = 'x' + p.lives; toPhone(p, { t: 'buzz', ms: [60, 40, 160] }); say(by ? `${by.name} cortou ${p.name}!` : `${p.name} ${how}`); if (by) by.abates = (by.abates || 0) + 1; this.solta(p);
   },
+  // Linha mais perto ao alcance do bote: é nela que o corte vai, sem precisar mirar certinho.
+  ALCANCE: 78,
+  alvo(p) {
+    let m = null, melhor = this.ALCANCE; for (const q of vivos()) if (q !== p && q.safe <= 0) { const [hx, hy] = PIPA.mao(q), vx = q.x - hx, vy = q.y + 6 - hy, k = Math.max(.12, Math.min(.86, ((p.x - hx) * vx + (p.y - hy) * vy) / (vx * vx + vy * vy || 1))), x = hx + vx * k, y = hy + vy * k, d = Math.hypot(x - p.x, y - p.y); if (y < PIPA.BAIXO && d < melhor) { melhor = d; m = [x, y, q]; } } return m;
+  },
   passo(J, dt) {
     const play = phase === 'play'; if (play) relogio(this.TEMPO - J.t); J.vento = Math.sin(clock * .5) * (10 + Math.min(26, J.t * .5));
     for (const p of vivos()) {
@@ -151,13 +156,13 @@ PROVAS.push({
       if (p.jBuf > 0) { p.jBuf = 0; p.wantDash = .12; } // o outro botão também corta
       if (phase === 'count') { p.y += Math.sin(clock * 3 + p.skin) * .15; continue; }
       const l = Math.hypot(p.ix, p.iy); if (l > .2) { p.fx = p.ix / l; p.fy = p.iy / l; }
-      if (play && p.wantDash > 0 && p.cool <= 0 && p.stun <= 0) { p.wantDash = 0; p.dash = this.DURA; p.cool = this.ESPERA; p.safe = 0; const m = Math.hypot(p.fx, p.fy) || 1; p.vx = p.fx / m * this.BOTE; p.vy = p.fy / m * this.BOTE; sfx('throw'); }
+      if (play && p.wantDash > 0 && p.cool <= 0 && p.stun <= 0) { p.wantDash = 0; p.dash = this.DURA; p.cool = this.ESPERA; p.safe = 0; const A = this.alvo(p); if (A) { p.fx = A[0] - p.x; p.fy = A[1] - p.y; } const m = Math.hypot(p.fx, p.fy) || 1; p.fx /= m; p.fy /= m; p.vx = p.fx * this.BOTE; p.vy = p.fy * this.BOTE; sfx('throw'); }
       if (p.dash <= 0) { const k = Math.min(1, (p.stun > 0 ? 2 : 7) * dt); p.vx += ((p.stun > 0 ? 0 : p.ix * this.VEL) + J.vento - p.vx) * k; p.vy += ((p.stun > 0 ? 0 : p.iy * this.VEL) + 6 - p.vy) * k; }
       const x0 = p.x, y0 = p.y; p.x = Math.max(16, Math.min(464, p.x + p.vx * dt)); p.y = Math.max(PIPA.CEU, Math.min(PIPA.BAIXO, p.y + p.vy * dt));
       if (!play) continue;
       if (!p.online) { J.kill(p, 'saiu de fininho'); continue; }
       if (p.dash > 0) {
-        const m = Math.hypot(p.x - x0, p.y - y0) || 1, ex = (p.x - x0) / m * 9, ey = (p.y - y0) / m * 9;
+        const m = Math.hypot(p.x - x0, p.y - y0) || 1, ex = (p.x - x0) / m * 13, ey = (p.y - y0) / m * 13;
         for (const q of vivos()) {
           if (q === p || q.safe > 0 || !p.alive) continue; const [hx, hy] = PIPA.mao(q);
           if (PIPA.cruza(x0 - ex, y0 - ey, p.x + ex, p.y + ey, hx, hy, q.x, q.y + 6)) {
@@ -186,6 +191,10 @@ PROVAS.push({
     for (const p of players) if (p.alive || p.lives === 0) { const im = makeSprite(p.fant, p.skin, p.x < p.dono, 0, p.alive); g.globalAlpha = p.alive ? 1 : .45; g.drawImage(im, p.dono - 17, PIPA.LAJE - 29 - (p.alive && p.dash > 0 ? 2 : 0)); g.globalAlpha = 1; }
     for (const s of J.soltas) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(s.x, s.y); g.quadraticCurveTo(s.x + 8, s.y + 22, s.x - 6 + Math.sin(clock * 5) * 5, s.y + 34); g.stroke(); g.fillStyle = 'rgba(255,210,63,.25)'; g.beginPath(); g.arc(s.x, s.y, 18 + Math.sin(clock * 7) * 2, 0, 7); g.fill(); PIPA.pipa(g, s.x, s.y, s.skin, Math.sin(clock * 3 + s.t) * .7); }
     for (const p of vivos()) { const [hx, hy] = PIPA.mao(p); PIPA.linha(g, hx, hy, p.x, p.y, p.dupla); }
+    if (phase === 'play') for (const p of vivos()) { // tesoura na linha que dá para cortar agora, na cor de quem corta
+      const A = p.cool <= 0 && p.safe <= .9 && this.alvo(p); if (!A) continue; const c = COLORS[p.skin].c, z = 7 + Math.floor(clock * 8) % 2; g.fillStyle = '#1d1430'; for (let i = -z; i <= z; i++) for (const s of [1, -1]) g.fillRect(Math.round(A[0] + i) - 2, Math.round(A[1] + i * s) - 2, 5, 5); g.fillStyle = c; for (let i = -z; i <= z; i++) for (const s of [1, -1]) g.fillRect(Math.round(A[0] + i) - 1, Math.round(A[1] + i * s) - 1, 3, 3);
+      g.fillStyle = c; const d = Math.hypot(A[0] - p.x, A[1] - p.y); for (let i = 20; i < d - 8; i += 8) g.fillRect(Math.round(p.x + (A[0] - p.x) * i / d) - 1, Math.round(p.y + (A[1] - p.y) * i / d) - 1, 2, 2);
+    }
     for (const p of vivos()) {
       if (p.dash > 0) { g.strokeStyle = '#ffffff'; g.lineWidth = 2; for (const k of [-7, 0, 7]) { g.beginPath(); g.moveTo(p.x - p.vx * .03 + k * p.vy / 330, p.y - p.vy * .03 - k * p.vx / 330); g.lineTo(p.x - p.vx * .11 + k * p.vy / 330, p.y - p.vy * .11 - k * p.vx / 330); g.stroke(); } g.lineWidth = 1; }
       PIPA.pipa(g, p.x, p.y, p.skin, Math.max(-.7, Math.min(.7, p.vx / 260))); if (p.safe > 0) bolha(g, p.x, p.y, p, 1.3);
@@ -200,7 +209,7 @@ PROVAS.push({
     if (!p.goal || !p.goal.alive || p.goalT < clock) { p.goal = foes[Math.random() * foes.length | 0]; p.goalT = clock + 2.5; }
     if (p.cool > .15) { const dx = p.dono - p.x, dy = 62 + p.skin * 9 - p.y, l = Math.hypot(dx, dy) || 1; if (l > 14) { p.ix = dx / l; p.iy = dy / l; } else p.ix = p.iy = 0; return; } // depois do bote, volta para o seu canto
     const q = p.goal, [hx, hy] = PIPA.mao(q), y = Math.min(146, Math.max(q.y + 24, p.skin % 2 ? 112 : 134)), k = (y - hy) / (q.y - hy || 1), lx = hx + (q.x - hx) * k, lado = Math.sign(p.x - lx) || 1, dx = lx + lado * 38 - p.x, dy = y - p.y, l = Math.hypot(dx, dy) || 1;
-    if (Math.abs(lx - p.x) < 62 && Math.abs(dy) < 14 && p.y > q.y + 10 && p.cool <= 0 && Math.random() < .3) { p.ix = -lado; p.iy = 0; p.wantDash = .12; return; }
+    if (p.cool <= 0 && this.alvo(p) && Math.random() < .09) { p.ix = p.iy = 0; p.wantDash = .12; return; }
     p.ix = dx / l * .9; p.iy = dy / l * .9; if (p.y > 148) p.iy = -1;
     if (Math.random() < .12) { p.iy = -1; p.ix = Math.random() < .5 ? -1 : 1; }
   },

@@ -169,18 +169,18 @@ const ARENA_ANDARES = mapa({
   12: '========================',
 });
 
-// Subida sem fim: tábuas sorteadas a cada 3 linhas.
-function mapaSubida(linhas) {
+// Enchente: lajes sorteadas a cada 3 linhas, que vão descendo. Quanto mais alto (mais tarde), menos espaço para pisar.
+function mapaDesce(linhas) {
   const m = [];
   for (let r = 0; r < linhas; r++) {
-    const row = Array(24).fill('.');
+    const row = Array(30).fill('.'), alto = linhas - r;
     if (r >= linhas - 2) row.fill('#');
-    else if (r === linhas - 5) for (let c = 0; c < 24; c++) row[c] = c % 6 > 0 && c % 6 < 5 ? '=' : '.'; // primeiro degrau igual para todos
-    else if ((linhas - r) % 3 === 2) {
-      const n = 2 + Math.floor(Math.random() * 2);
+    else if (alto === 5) for (let c = 0; c < 30; c++) row[c] = c % 5 < 4 ? '=' : '.'; // primeiro degrau igual para todos
+    else if (alto % 3 === 2) {
+      const n = alto < 60 ? 3 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 2), extra = alto < 40 ? 2 : alto < 110 ? 1 : 0;
       for (let k = 0; k < n; k++) {
-        const len = 3 + Math.floor(Math.random() * 3), at = Math.floor(k * 24 / n + Math.random() * (24 / n - 2));
-        for (let i = 0; i < len; i++) row[(at + i) % 24] = '=';
+        const len = 2 + extra + Math.floor(Math.random() * 3), at = Math.floor(k * 30 / n + Math.random() * (30 / n - 2));
+        for (let i = 0; i < len; i++) row[(at + i) % 30] = '=';
       }
     }
     m.push(row.join(''));

@@ -71,7 +71,7 @@ function onMessage(m) {
     if (game.mode && game.mode.seta && !pausado && phase === 'play' && p.alive) game.mode.seta(p); // toque curto também conta
   }
   else if (m.t === 'btn') { if (phase === 'play' && !pausado && (p.alive || FANTASMA.e(p))) p.wantDash = 0.12; }
-  else if (m.t === 'ping') toPhone(p, { t: 'pong', ts: m.ts });
+  else if (m.t === 'ping') { toPhone(p, { t: 'pong', ts: m.ts }); if (m.r >= 0) p.lag = (p.lag || 0) * .6 + Math.min(300, m.r) / 2000 * .4; } // lag: demora do celular até aqui, em segundos
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('novo:')) novidade(p, m.c.slice(5));
   else if (m.t === 'cmd' && m.c === 'pronto') { if (phase === 'ready') { p.pronto = true; sfx('join'); refresh(); } }
@@ -409,6 +409,7 @@ function sfx(n) {
   if (!audio || audio.state !== 'running') return;
   if (n === 'join') { tone(520, 520, .07, 'square', .06); tone(780, 780, .1, 'square', .06, .07); }
   if (n === 'roda') tone(620, 560, .035, 'square', .05);
+  if (n.startsWith('seta')) { const f = { l: 392, d: 330, u: 659, r: 523 }[n[4]]; tone(f, f, .16, 'square', .08); }
   if (n === 'tick') tone(440, 440, .09, 'square', .07);
   if (n === 'go') tone(880, 880, .3, 'square', .07);
   if (n === 'dash') tone(300, 720, .1, 'triangle', .1);

@@ -99,7 +99,7 @@ PROVAS.push({
     telao({ 6: '............======............', 8: '.....=====..........=====.....', 11: '..=====......====......=====..', 14: '##############################', 15: '##############################', 16: '##############################' }),
   ],
   TEMPO: 45, DESCE: .42, L: 30, A: 17, VEL: 205, // tempo até a chinelada bater / meia largura e meia altura do golpe / velocidade da mira
-  rotulo: (p) => p.longe ? 'CHINELADA' : 'TRANCO',
+  rotulo: (p) => p.longe ? 'CHINELADA' : 'EMPURRÃO',
   init(J) {
     const min = Math.min(...players.map((p) => p.neides || 0)), v = players.filter((p) => (p.neides || 0) === min), n = J.neide = v[Math.random() * v.length | 0]; n.neides = (n.neides || 0) + 1;
     Object.assign(n, { longe: true, x: 240, y: 120, note: 'NEIDE', cool: 1.2 }); J.golpe = null; J.cacos = []; J.brava = 0; const vidas = players.length < 3 ? 4 : players.length < 4 ? 3 : players.length < 5 ? 2 : 1; J.desce = players.length < 4 ? .48 : this.DESCE; for (const p of players) if (p !== n) { p.lives = vidas; p.note = 'x' + vidas; p.y = 218; } toPhone(n, { t: 'buzz', ms: [120, 60, 120] });
@@ -136,7 +136,7 @@ PROVAS.push({
     g.globalAlpha = .35 + k * .3; bolota(g, '#1d1430', x, y + 10, this.L - 4 + k * 4 | 0, 6); g.globalAlpha = 1; g.fillStyle = pronta || G ? c : '#8f83a8'; for (const [a, b, w, h] of [[-this.L, -this.A, 9, 2], [this.L - 9, -this.A, 9, 2], [-this.L, this.A - 2, 9, 2], [this.L - 9, this.A - 2, 9, 2], [-this.L, -this.A, 2, 9], [this.L - 2, -this.A, 2, 9], [-this.L, this.A - 9, 2, 9], [this.L - 2, this.A - 9, 2, 9]]) g.fillRect(x + a, y + b, w, h);
     if (G) { const alto = Math.round((1 - k ** 3) * -130), volta = G.t > J.desce ? (G.t - J.desce) * -60 : 0; g.drawImage(NEIDE.chinelo(), x - 32, y - 14 + alto + volta); }
   },
-  regra: { dura: 5, golpe: 'TRANCO', acao: 'Neide: chinelada', seta: 'anda ou mira', dicas: ['A cada vez, uma pessoa diferente vira a Neide', 'No fim do tempo, ganha quem tiver mais cacos', 'Pegou todo mundo? Aí quem ganha é a Neide'], cena(t) {
+  regra: { dura: 5, golpe: 'EMPURRÃO', acao: 'Neide: chinelada', seta: 'anda ou mira', dicas: ['A cada vez, uma pessoa diferente vira a Neide', 'No fim do tempo, ganha quem tiver mais cacos', 'Pegou todo mundo? Aí quem ganha é a Neide'], cena(t) {
     const g = D.g, bate = t > 2.2, mx = vai(t, .2, 1.6, 150, 92), k = entre(t, 1.75, 2.2); NEIDE.cara(g, 80 + (mx - 80) * .2, 44, (mx - 80) / 70, .5, COLORS[0].c, durante(t, 1.7, 2.8)); g.fillStyle = 'rgba(29,20,48,.4)'; g.fillRect(0, 0, 160, 88); D.chao();
     const x = vai(t, .3, 1, 60, 92) - vai(t, 1.7, 2.1, 0, 46) - vai(t, 3, 3.5, 0, 22); if (t < 3.5) { g.fillStyle = '#1d1430'; g.fillRect(18, CHAO - 12, 12, 10); g.fillStyle = '#4fe3dc'; g.fillRect(19, CHAO - 11, 10, 8); g.fillStyle = '#fff3df'; g.fillRect(20, CHAO - 8, 8, 2); } else D.texto('+1', 24, 40, '#4fe3dc');
     D.boneco('outro', 92, CHAO, { esq: true, some: entre(t, 2.2, 2.35) }); D.boneco('eu', x, CHAO, { esq: t > 1.7, corre: durante(t, .3, 1) || durante(t, 1.7, 2.1) || durante(t, 3, 3.5) }); if (t < 2.9) { g.fillStyle = '#ff5a4e'; for (const a of [-28, 20]) { g.fillRect(mx + a, CHAO - 26, 8, 2); g.fillRect(mx + a, CHAO - 2, 8, 2); } } if (durante(t, 1.75, 2.7)) g.drawImage(NEIDE.chinelo(), mx - 32, CHAO - 28 - (1 - k ** 3) * 70); D.bum(92, CHAO - 6, (t - 2.2) / .3); D.aperta('setas', durante(t, .3, 1) || durante(t, 1.7, 2.1) || durante(t, 3, 3.5)); D.aperta('acao', durante(t, 1.7, 2.1));
@@ -184,7 +184,7 @@ PROVAS.push({
 // ---------- PUXADINHO ----------
 // O andar balança no guindaste. Solte na hora certa e suba a casa mais alta. Torta demais, ela desaba.
 PROVAS.push({
-  id: 'puxadinho', larga: true, name: 'PUXADINHO', tip: 'Solte o andar na hora certa. O primeiro com 10 andares ganha!', clock: true, golpe: 'SOLTA', botao: 'SOLTA', maps: [ARENA_RETA],
+  id: 'puxadinho', larga: true, name: 'PUXADINHO', tip: 'Solte o andar na hora certa. O primeiro com 10 andares ganha!', clock: true, golpe: 'SOLTA', botao: 'SOLTA', so: 'botao', maps: [ARENA_RETA],
   META: 10, TEMPO: 60, H: 16, CHAO: 250, GUINCHO: 62,
   init(J) {
     const n = players.length, w = 480 / n; J.larg = Math.min(56, w - 26) | 0; players.slice().sort(() => Math.random() - .5).forEach((p, i) => Object.assign(p, { cx: Math.round(w * (i + .5)), vao: Math.min(62, w / 2 - 4) - 8, casa: [0], bloco: null, ang: Math.random() * 6, espera: .3, vento: 0, treme: 0, seguidas: 0, note: '1' })); J.voando = [];
@@ -222,7 +222,7 @@ PROVAS.push({
     }
     for (const q of J.voando) { g.save(); g.translate(q.x, q.y + 8); g.rotate(q.a); this.andar(g, 0, -8, J.larg, q.c, q.i); g.restore(); } g.restore();
   },
-  regra: { dura: 5, golpe: 'SOLTA', acao: 'solta o andar', pula: 'solta também', seta: 'não usa', dicas: ['Muito torta, a casa desaba', 'Na mosca, você manda ventania para quem está na frente', 'Acabou o tempo? Ganha a casa mais alta'], cena(t) {
+  regra: { dura: 5, golpe: 'SOLTA', acao: 'solta o andar', so: 'botao', dicas: ['Muito torta, a casa desaba', 'Na mosca, você manda ventania para quem está na frente', 'Acabou o tempo? Ganha a casa mais alta'], cena(t) {
     const g = D.g, P = PROVAS.find((q) => q.id === 'puxadinho'), q = t < 2.4 ? 0 : 1, u = t - q * 2.4, cai = entre(u, 1.2, 1.55), x = u < 1.2 ? 80 + Math.sin(u * 3.4 - 1.2) * 44 : 80 + Math.sin(1.2 * 3.4 - 1.2) * 44 + (q ? 0 : 0), X = u < 1.2 ? x : x + (q ? 0 : 80 - x), base = CHAO - 16 * (q + 1), ok = !q; D.chao(); for (let i = 0; i <= q; i++) P.andar(g, 80, CHAO - 16 * (i + 1), 44, 1, i);
     const y = u < 1.2 ? 4 : vai(u, 1.2, 1.55, 4, ok ? base - 16 : 90); P.andar(g, ok ? (u < 1.2 ? x + (80 - x) * entre(u, .9, 1.2) : 80) : X, y, 44, 1, q + 1); D.boneco('eu', 28, CHAO); if (u > 1.55) D.texto(ok ? 'NA MOSCA!' : 'ERROU!', 118, 30, ok ? '#ffd23f' : '#ff5a4e'); D.aperta('acao', durante(u, 1.1, 1.5));
   } },

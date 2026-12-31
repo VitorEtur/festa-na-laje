@@ -33,20 +33,18 @@ const PROVAS = [
     },
   },
   {
-    id: 'enchente', name: 'ENCHENTE', tip: 'A água está subindo, suba! São 2 vidas', last: true, lives: 2, climb: true, maps: () => mapaSubida(420),
+    id: 'enchente', name: 'ENCHENTE', tip: 'As lajes estão descendo para a água. Vá subindo!', last: true, lives: 2, climb: true, larga: true, maps: () => mapaDesce(330),
+    DESCE: [17, .62, 66], // velocidade no começo / quanto ganha por segundo / máxima
     step(J, dt) {
-      // Quem volta aparece numa tábua acima da água.
-      const r = Math.floor(J.cam / 16), acima = J.standing(r + 3, r + 9); if (acima.length) J.spots = acima;
-      if (J.t < 2.5) return;
-      const v = vivos(), top = Math.min(...v.map((p) => p.y));
-      J.cam -= Math.min(62, 11 + J.t * .7) * dt;
-      if (top - J.cam < 60) J.cam += (top - 60 - J.cam) * Math.min(1, 3 * dt);
-      J.flood = J.cam + 212;
+      // A tela não segue ninguém: tudo desce no mesmo ritmo e a água fica parada embaixo. Quem volta aparece numa tábua do meio.
+      const r = Math.floor(J.cam / 16), acima = J.standing(r + 5, r + 10); if (acima.length) J.spots = acima;
+      const [a, b, max] = this.DESCE; J.cam -= Math.min(max, a + J.t * b) * Math.min(1, J.t / 1.5) * dt; J.flood = J.cam + J.H - 14;
+      for (const p of vivos()) if (p.y < J.cam + 40) { p.y = J.cam + 40; p.vy = Math.max(p.vy, 0); } // teto: ninguém dispara na frente
     },
     bot(J, p) {
       // Mira na tábua de cima e só escolhe outra depois de pousar.
       if (!p.goal || p.grounded || p.goal.y > p.y + 20) {
-        const r = Math.floor(p.y / 16), far = (a) => Math.min(Math.abs(a.x - p.x), 384 - Math.abs(a.x - p.x));
+        const r = Math.floor(p.y / 16), far = (a) => Math.min(Math.abs(a.x - p.x), J.W - Math.abs(a.x - p.x));
         p.goal = J.standing(r - 4, r - 1).sort((a, b) => far(a) - far(b))[0] || p.goal;
       }
       if (p.goal && Math.random() < .96) J.goTo(p, p.goal.x, p.goal.y);

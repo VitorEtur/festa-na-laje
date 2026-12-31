@@ -33,8 +33,8 @@ function teclas() {
   if (m.phase === 'lobby') t.push(['ENTER', 'começar'], ['WASD', 'andar'], ['ESPAÇO', m.side || m.game === 'rei' ? 'pular' : 'ação'], ['J', 'ação']);
   else if (m.aposta) t.push(...m.aposta.map((q, i) => [String(i + 1), 'apostar em ' + q[1]]));
   else if (m.carta) { if (m.carta.opcoes) t.push(['1 2 3', 'escolher a carta']); } else if (m.phase === 'ready') t.push(['ENTER', m.regra && m.regra.pronto ? 'começar já (libera em 12 s)' : 'PRONTO']);
-  else if (m.side) t.push(['WASD', 'andar'], ['ESPAÇO', 'pular'], ['J', (m.act || 'tranco').toLowerCase()]);
-  else t.push(['WASD', 'andar'], ['ESPAÇO ou J', m.ammo ? 'chinelo' : 'tranco']);
+  else if (m.side) { if (m.so !== 'botao') t.push(['WASD', m.so ? 'repetir os passos' : 'andar']); if (m.um) t.push(['ESPAÇO', m.act.toLowerCase()]); else if (m.so !== 'setas') t.push(['ESPAÇO', (m.pulo || 'pular').toLowerCase()], ['J', (m.act || 'empurrão').toLowerCase()]); }
+  else t.push(['WASD', 'andar'], ['ESPAÇO ou J', m.ammo ? 'chinelo' : 'empurrão']);
   if (['count', 'play', 'end'].includes(m.phase)) t.push(['ENTER', m.pausado ? 'continuar' : 'pausar']);
   if (m.phase !== 'lobby') { if (m.side && !m.only) t.push(['P', 'outra prova']); t.push(['ESC', saindo ? 'de novo para sair' : 'sair']); }
   t.push(['M', 'música'], ['F', 'tela cheia']);

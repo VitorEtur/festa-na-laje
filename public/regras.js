@@ -4,8 +4,13 @@
 const CHAO = 72;
 const D = {
   g: null, teclas: new Set(),
-  // Eu = azul, rival = vermelho, terceiro = verde.
-  quem: { eu: [1, 1], rival: [0, 0], outro: [5, 2] },
+  // Eu = azul, rival = vermelho, terceiro = verde. Só os Originais da Laje, revezando a cada regra (ele e ela).
+  quem: { eu: [1, 1], rival: [5, 0], outro: [6, 2] }, fila: [],
+  originais: ['funkeiro', 'churrasqueiro', 'motoboy', 'seguranca', 'craque', 'cria', 'capivara', 'pedreiro', 'choque'], // mesma seção do vestiário (progresso.js)
+  reveza() {
+    const tira = (fora) => { if (!this.fila.length) this.fila = this.originais.map((id) => FANTASIAS.findIndex((f) => f.id === id)).filter((i) => i >= 0).sort(() => Math.random() - .5); const k = Math.max(0, this.fila.findIndex((i) => !fora.includes(i))); return this.fila.splice(k, 1)[0]; };
+    const a = tira([]), b = tira([a]), c = tira([a, b]), v = (i) => i + (Math.random() < .5 ? ELA : 0); this.quem = { eu: [v(a), 1], rival: [v(b), 0], outro: [v(c), 2] };
+  },
   boneco(q, x, pe, { esq = false, corre = false, some = 0 } = {}) {
     const [f, c] = this.quem[q], g = this.g;
     if (some >= 1) return;
@@ -77,14 +82,12 @@ const REGRAS = {
     PISTA.trator(g, cam + 6, CHAO + 2, t); for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(214,190,170,.6)'; g.fillRect(cam + Math.sin(t * 6 + i) * 4 + (i % 3) * 5, 4 + (i * 23 + t * 30) % 66, 8, 8); }
     g.restore(); D.aperta('setas', true); D.aperta('pulo', durante(t, 1.1, 1.5));
   } },
-  enchente: { dura: 4.4, dicas: ['No ar, aperte PULO de novo para subir mais', 'Quem encostar na água está fora'], cena(t) {
-    D.chao(0, 64); D.tabua(52, 54, 3); D.tabua(108, 36, 3);
-    const p1 = entre(t, .8, 1.4), p2 = entre(t, 2, 2.6), x = p2 ? vai(t, 2, 2.6, 88, 130) : p1 ? vai(t, .8, 1.4, 42, 72) + vai(t, 1.5, 1.9, 0, 16) : vai(t, .2, .8, 18, 42);
-    const y = p2 ? vai(t, 2, 2.6, 54, 36) - pulo(t, 2, 2.6, 16) : vai(t, .8, 1.4, CHAO, 54) - pulo(t, .8, 1.4, 16);
-    D.boneco('rival', 14, CHAO, { some: entre(t, 2.4, 2.8) }); D.boneco('eu', x, y, { corre: !(p1 % 1) && t < 1.9 });
-    D.aperta('setas', durante(t, .2, 2.6)); D.aperta('pulo', durante(t, .8, 1.1) || durante(t, 2, 2.3));
-    const f = Math.round(88 - t * 10); D.g.fillStyle = 'rgba(63,150,230,.75)'; D.g.fillRect(0, f + 2, 160, 90); D.g.fillStyle = '#d8f0ff'; for (let i = 0; i < 160; i += 8) D.g.fillRect(i, f + Math.round(Math.sin(t * 5 + i / 14) * 2), 8, 2);
-    if (t > 3) D.coroa(x, y);
+  enchente: { dura: 4.8, dicas: ['As lajes descem sem parar: vá pulando para a de cima', 'No ar, aperte PULO de novo para subir mais', 'Encostou na água, perde uma vida. São 2', 'Vai ficando cada vez mais rápido'], cena(t) {
+    // Tudo desce; eu troco de tábua duas vezes e fico na mesma altura.
+    const v = 9, y0 = 62, T = [[8, 0], [66, 26], [104, 52], [30, 78]], y = (i) => y0 - T[i][1] + t * v; for (let i = 0; i < 4; i++) D.tabua(T[i][0], y(i), 3);
+    const p1 = entre(t, 1, 1.6), p2 = entre(t, 2.7, 3.3), x = p2 ? vai(t, 2.7, 3.3, 92, 124) : vai(t, .3, 1, 24, 42) + vai(t, 1, 1.6, 0, 38) + vai(t, 1.7, 2.2, 0, 12), h = p2 ? y(1) + (y(2) - y(1)) * p2 - pulo(t, 2.7, 3.3, 14) : y(0) + (y(1) - y(0)) * p1 - pulo(t, 1, 1.6, 14);
+    D.boneco('rival', 20, y(0), { some: entre(t, 2.2, 2.6) }); D.boneco('eu', x, h, { corre: durante(t, .3, 1) || durante(t, 1.7, 2.2) }); D.aperta('setas', durante(t, .3, 2.2) || durante(t, 2.7, 3.3)); D.aperta('pulo', durante(t, 1, 1.3) || durante(t, 2.7, 3));
+    D.g.fillStyle = 'rgba(63,150,230,.8)'; D.g.fillRect(0, 78, 160, 12); D.g.fillStyle = '#d8f0ff'; for (let i = 0; i < 160; i += 8) D.g.fillRect(i, 76 + Math.round(Math.sin(t * 5 + i / 14) * 2), 8, 2);
   } },
   rojao: { dura: 5, dicas: ['Quem está com ele corre mais', 'Quando o pavio acaba, BUM!'], cena(t) {
     D.chao(); const meu = t < 1.3, x = meu ? vai(t, .4, 1.3, 24, 90) : vai(t, 1.5, 2.3, 90, 24), r = t < 1.5 ? 104 : vai(t, 1.9, 3.4, 104, 62), b = meu ? x : r;
@@ -106,13 +109,13 @@ const REGRAS = {
     const x = vai(t, .3, 1.5, 12, 56) + vai(t, 1.5, 2.3, 0, 14) + vai(t, 2.5, 4.2, 0, 76), y = t < 1.5 ? CHAO : t < 1.9 ? vai(t, 1.5, 1.9, CHAO, CHAO - 28) : t < 2.1 ? vai(t, 1.9, 2.1, CHAO - 28, ALTO - 12) : vai(t, 2.1, 2.3, ALTO - 12, ALTO);
     D.boneco('eu', x, y, { corre: durante(t, .3, 1.5) || durante(t, 2.5, 4.2) }); D.aperta('setas', durante(t, .3, 1.5) || durante(t, 2.5, 4.2)); D.aperta('pulo', durante(t, 1.5, 1.7) || durante(t, 1.9, 2.1));
   } },
-  moedas: { dura: 4.8, dicas: ['Moeda grande vale 3', 'Um tranco rouba uma moeda do outro'], cena(t) {
+  moedas: { dura: 4.8, dicas: ['Moeda grande vale 3', 'Um empurrão rouba uma moeda do outro'], cena(t) {
     D.chao(); const x = vai(t, .3, 2.2, 14, 96) + vai(t, 2.8, 3.05, 0, 22), n = (x > 36) + (x > 62) * 3 + (x > 84) + (t > 3.05), y = CHAO - pulo(t, .95, 1.75, 28);
     for (const [cx, cy, v] of [[36, CHAO - 9, 1], [62, CHAO - 34, 3], [84, CHAO - 9, 1]]) if (x < cx) v > 1 ? D.g.drawImage(REI.coin, cx - 6, cy - 6, 12, 12) : D.img(REI.coin, cx, cy);
     const r = vai(t, 3.05, 3.35, 132, 150); D.boneco('rival', r, CHAO, { esq: true }); D.boneco('eu', x, y, { corre: durante(t, .3, 2.2) }); D.bum(124, CHAO - 10, (t - 3.05) / .25);
     D.aperta('setas', durante(t, .3, 2.2)); D.aperta('pulo', durante(t, .95, 1.35)); D.aperta('acao', durante(t, 2.8, 3.1)); D.texto(String(n), x, 30, '#ffd23f'); D.texto(t > 3.05 ? '3' : '4', Math.min(r, 146), 38);
   } },
-  pisao: { dura: 4, dicas: ['O tranco só empurra, não machuca', 'Quem pisa quica e pode emendar outro'], cena(t) {
+  pisao: { dura: 4, dicas: ['O empurrão não machuca', 'Quem pisa quica e pode emendar outro'], cena(t) {
     D.chao(); const c = t > 1.4, x = vai(t, .3, .7, 24, 40) + vai(t, .7, 1.4, 0, 60) + vai(t, 1.4, 2.1, 0, 34), y = c ? CHAO - 18 * (1 - entre(t, 1.4, 2.1)) - pulo(t, 1.4, 2.1, 22) : CHAO - vai(t, .7, 1.4, 0, 18) - pulo(t, .7, 1.4, 26);
     D.boneco('rival', 100, CHAO, { esq: true, some: entre(t, 1.5, 1.7) }); D.boneco('eu', x, y, { corre: durante(t, .3, .7) }); D.aperta('setas', durante(t, .3, 2.1)); D.aperta('pulo', durante(t, .7, 1.1));
     D.bum(100, CHAO - 10, (t - 1.4) / .4); if (c) D.texto('x2', 100, CHAO - 26 - (t - 1.4) * 6);
@@ -136,7 +139,7 @@ const REGRAS = {
     if (t > .7) { D.g.fillStyle = '#1d1430'; D.g.fillRect(w - 3, CHAO - 21, 6, 4); D.g.fillRect(w - 3, CHAO - 3, 6, 3); for (let i = 0; i < 18; i += 3) { D.g.fillStyle = (i + Math.floor(t * 30)) % 2 ? '#fff' : '#6ff0ff'; D.g.fillRect(w - 1 + Math.round(Math.sin(t * 40 + i) * 2), CHAO - 18 + i, 2, 3); } }
     if (durante(t, 1.3, 1.6)) D.texto('ZAP!', 118, 38, '#6ff0ff'); if (t > 2.9) D.coroa(60, CHAO);
   } },
-  fuga: { dura: 6, seta: 'lado e agacha', dicas: ['Segure PARA BAIXO para agachar', 'O tranco joga o vizinho no obstáculo'], cena(t) {
+  fuga: { dura: 6, seta: 'lado e agacha', dicas: ['Segure PARA BAIXO para agachar', 'O empurrão joga o vizinho no obstáculo'], cena(t) {
     const v = 10, z = (q) => FUGA.ZP + (q - t) * v, y = pulo(t, 1.05, 1.7, 1.15), baixo = durante(t, 2.7, 3.35), x = vai(t, 3.8, 4.5, -.9, .3), cai = t > 3 && t < 4;
     FUGA.cena(D.g, 160, 88, { dist: t * v, curva: 0, tema: 1, objs: [{ t: 'muro', z: z(1.4) }, { t: 'varal', z: z(3) }, { t: 'caixa', c: -2.2, z: z(4.8) }],
       gente: [{ f: D.quem.eu[0], c: D.quem.eu[1], x, y, baixo, passo: 1 + Math.floor(clock * 9) % 2 }, { f: D.quem.rival[0], c: D.quem.rival[1], x: 1.4, y: pulo(t, 1.1, 1.75, 1.15), some: cai && Math.floor(t * 12) % 2, passo: 1 + Math.floor(clock * 9 + .5) % 2 }] });
@@ -153,7 +156,7 @@ const REGRAS = {
     PROVAS.find((q) => q.id === 'baile').dj(g, 28, CHAO, par, .9); D.boneco('rival', r, CHAO, { esq: true, corre: durante(t, .3, 2.3) }); D.boneco('eu', x, CHAO, { esq: true, corre: durante(t, .3, 1.5) || durante(t, 3.3, 5) }); D.bum(74, CHAO - 10, (t - 2.3) / .35);
     const q = par ? '#ff5a4e' : av ? '#ffd23f' : '#58d05a'; g.fillStyle = q; for (const z of [[0, 0, 160, 3], [0, 85, 160, 3], [0, 0, 3, 88], [157, 0, 3, 88]]) g.fillRect(...z); D.texto(par ? 'PAROU!' : av ? 'FREIA!' : 'ANDA!', 90, 22, q); D.aperta('setas', durante(t, .3, 1.5) || durante(t, 3.3, 5)); if (t > 5) D.coroa(x, CHAO);
   } },
-  pipa: { dura: 4.6, topo: true, golpe: 'CORTA', acao: 'corta a linha', seta: 'move a pipa', dicas: ['Dê o bote atravessando a linha do outro', 'Pipa avoada dá linha dupla: aguenta um corte', 'Lá embaixo não tem vento: não fique parado'], cena(t) {
+  pipa: { dura: 4.6, topo: true, golpe: 'CORTA', acao: 'corta a linha', seta: 'move a pipa', dicas: ['Apareceu o X na linha? Aperte CORTA que a pipa vai sozinha', 'Pipa avoada dá linha dupla: aguenta um corte', 'Lá embaixo não tem vento: não fique parado'], cena(t) {
     const g = D.g; D.chao(); const x = vai(t, .3, 1.2, 40, 74) + vai(t, 1.5, 1.75, 0, 66), y = vai(t, .3, 1.2, 22, 44), c = t > 1.62, s = t - 1.62; D.boneco('eu', 34, CHAO); D.boneco('rival', 112, CHAO);
     PIPA.linha(g, 41, CHAO - 17, x, y); if (!c) PIPA.linha(g, 119, CHAO - 17, 112, 20); else { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(119, CHAO - 27, 1, 10); }
     PIPA.pipa(g, c ? 112 + s * 10 : 112, c ? 20 + s * 9 : 20 + Math.sin(t * 3) * 2, 0, c ? Math.sin(t * 4) * .6 : 0, 1); PIPA.pipa(g, x, y, 1, durante(t, 1.5, 1.75) ? .6 : 0, 1); D.bum(114, 44, (t - 1.6) / .3); D.texto(c ? 'x2' : 'x3', 142, 62); D.aperta('setas', durante(t, .3, 1.75)); D.aperta('acao', durante(t, 1.5, 1.9));
@@ -179,10 +182,15 @@ const REGRA = {
     return { nome: r.nome, tip: r.tip, dicas: r.dicas, dentro: p.alive, pronto: !!p.pronto, falta: falta.map((q) => q.name), forcar: p === boss && !!p.pronto && phaseT > 12 };
   },
   falta(p) { return p.alive && (p.bot ? phaseT < p.lendo : p.online && !p.pronto); },
-  start() { players.forEach((p, i) => { p.pronto = false; p.lendo = .5 + i * .25; toPhone(p, { t: 'buzz', ms: 60 }); }); this.avisou = false; this.key = ''; this.t0 = clock; },
+  start() { players.forEach((p, i) => { p.pronto = false; p.lendo = .5 + i * .25; toPhone(p, { t: 'buzz', ms: 60 }); }); this.avisou = false; this.key = ''; this.t0 = clock; D.reveza(); },
   step() {
     if (phaseT > 12 && !this.avisou) { this.avisou = true; refresh(); } // libera o "começar já"
     return phaseT > 1 && !players.some((p) => this.falta(p));
+  },
+  // Céu claro com o morro atrás: o contorno escuro dos bonecos aparece bem.
+  fundo(g, topo) {
+    for (const [c, y] of [['#5fb4e6', 0], ['#7cc6ec', 22], ['#9ad6f0', 42], ['#b9e4f2', 60]]) { g.fillStyle = c; g.fillRect(0, y, 160, 88 - y); }
+    for (let i = 0; i < 9; i++) { const h = 14 + i * 37 % 17; g.fillStyle = i % 2 ? '#7fb3cf' : '#8fc0d8'; g.fillRect(i * 19 - 4, 88 - h - (topo ? 0 : 14), 18, 60); }
   },
   draw() {
     REI.art();
@@ -191,10 +199,10 @@ const REGRA = {
     if (this.key !== r.id) {
       this.key = r.id; $('r-nome').textContent = r.nome; $('r-tip').textContent = r.tip; $('r-dicas').textContent = '';
       for (const d of r.dicas) { const li = document.createElement('li'); li.textContent = d; $('r-dicas').append(li); }
-      $('k-acao').lastElementChild.textContent = r.acao || 'empurra'; $('k-acao').firstElementChild.textContent = r.golpe || (r.acao ? 'CHINELO' : 'TRANCO'); $('k-pulo').hidden = !!r.topo; $('k-setas').lastElementChild.textContent = r.seta || 'anda'; $('k-pulo').lastElementChild.textContent = r.pula || (r.seta ? 'pula' : '2x no ar');
+      $('k-acao').lastElementChild.textContent = r.acao || 'avança e empurra'; $('k-acao').firstElementChild.textContent = r.golpe || (r.acao ? 'CHINELO' : 'EMPURRÃO'); $('k-pulo').hidden = !!r.topo || !!r.so; $('k-acao').hidden = r.so === 'setas'; $('k-setas').hidden = r.so === 'botao'; $('k-setas').lastElementChild.textContent = r.seta || 'anda'; $('k-pulo').lastElementChild.textContent = r.pula || (r.seta ? 'pula' : '2x no ar');
     }
     const k = r.fina ? 4 : 1; if (cv.width !== 160 * k) { cv.width = 160 * k; cv.height = 88 * k; g.scale(k, k); cv.classList.toggle('fina', k > 1); }
-    D.teclas.clear(); g.imageSmoothingEnabled = false; g.fillStyle = r.topo ? '#3a2350' : '#2b2350'; g.fillRect(0, 0, 160, 88);
+    D.teclas.clear(); g.imageSmoothingEnabled = false; this.fundo(g, r.topo);
     r.cena((clock - this.t0) % r.dura);
     for (const k of ['setas', 'pulo', 'acao']) $('k-' + k).classList.toggle('on', D.teclas.has(k));
     const box = $('r-turma'), st = players.map((p) => p.name + p.fant + p.skin + this.falta(p) + p.alive).join();

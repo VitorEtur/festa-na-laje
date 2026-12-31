@@ -85,7 +85,7 @@ const PREMIOS = {
   DURA: 9,
   lista: [
     ['abates', 'Mão Pesada', (n) => `derrubou ${n} vezes`], ['sozinho', 'Caiu Sozinho', (n) => `${n} vezes, sem ninguém encostar`], ['pisao', 'Rei do Pisão', (n) => `pisou em ${n} cabeças`],
-    ['banana', 'Assombração', (n) => `${n} escorregões de banana`], ['aposta', 'Vidente', (n) => `acertou ${n} apostas`], ['tranco', 'Sem Freio', (n) => `deu ${n} trancos`], ['quedas', 'Pé Frio', (n) => `morreu ${n} vezes`],
+    ['banana', 'Assombração', (n) => `${n} escorregões de banana`], ['aposta', 'Vidente', (n) => `acertou ${n} apostas`], ['tranco', 'Sem Freio', (n) => `deu ${n} empurrões`], ['quedas', 'Pé Frio', (n) => `morreu ${n} vezes`],
   ],
   // Até 4 prêmios, um por pessoa enquanto der. Só entra quem tem pelo menos 2.
   escolhe() {

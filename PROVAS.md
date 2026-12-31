@@ -34,6 +34,11 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Chinelão da Neide | Em teste (nova) | 0.28. Um contra todos. Com 2 ou 3 jogadores a Neide é mais lenta e os outros têm mais vidas. |
 | Blecaute | Em teste (nova) | 0.28. No escuro, com lanterna. |
 | Puxadinho | Em teste (nova) | 0.28. Empilhar andares; 2 vitórias levam o pedaço. |
+| Passinho | Em teste (nova) | 0.30. Pedido do dono: decorar e repetir as setas. Controle só de setas, 2 vidas; da 4ª rodada em diante o mais lento também perde. |
+| Guerra de Balão | Em teste (nova) | 0.30. Pedido do dono: 3 balões, voar e atirar. A mira ajuda de leve; balão dourado devolve um. |
+| Rouba-Monte | Em teste (nova) | 0.30. Pedido do dono: aperta primeiro e leva; bomba engessa o braço por 2,7 s. Controle de um botão só, com desconto do atraso do Wi-Fi de cada um (`p.lag`). |
+
+**Mudanças da 0.30:** Enchente refeita (as lajes descem e a tela não segue ninguém; antes "não era tão legal"). Pipa mais fácil de cortar: um X marca a linha ao alcance e o bote vai nela sozinho. "Tranco" virou **EMPURRÃO**. Quando os dois botões fariam a mesma coisa, o celular mostra um só (`um`/`so` em `REI.ui`). Tutorial com fundo claro e só com os Originais da Laje, revezando.
 
 ## Modos e extras (0.28)
 - **Duplas** é um modo à parte: parceiro fixo, coroa por dupla, provas de dupla alternadas com as normais (nas normais, a vitória de um vale para os dois). As provas de dupla (`dupla: true`) não saem nos outros modos. Robô completa até 4 e quando sobra alguém.

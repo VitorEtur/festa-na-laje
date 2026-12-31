@@ -120,7 +120,7 @@ PROVAS.push({
   },
   under(J) { SOFA.porta(g, ...this.PORTA); for (const p of vivos()) if (p.grounded) DUPLA.aro(p); },
   over(J) { for (const s of J.sofas) { SOFA.desenha(g, s.t, s.x, s.y - (s.leva ? 6 : 0), s.a); if (s.caiu > 0) { D.g = g; D.texto('SOLTOU!', s.x, s.y - 26, '#ff5a4e'); } } },
-  regra: { dura: 5.4, golpe: 'TRANCO', acao: 'derruba rival', dicas: ['Cada um numa ponta do sofá: ele sobe sozinho', 'Pulem juntos. Longe um do outro, o sofá cai', 'Dê um tranco nos rivais para eles soltarem'], cena(t) {
+  regra: { dura: 5.4, golpe: 'EMPURRÃO', acao: 'derruba rival', dicas: ['Cada um numa ponta do sofá: ele sobe sozinho', 'Pulem juntos. Longe um do outro, o sofá cai', 'Dê um empurrão nos rivais para eles soltarem'], cena(t) {
     const g = D.g; for (let c = 0; c < 7; c++) g.drawImage(REI.tile.top[c % 3], c * 16, CHAO); for (let c = 7; c < 10; c++) { g.drawImage(REI.tile.top[c % 3], c * 16, CHAO - 16); g.drawImage(REI.tile.in[c % 3], c * 16, CHAO); } SOFA.porta(g, 146, CHAO - 16);
     const x = vai(t, .6, 3.6, 40, 122), f = (q) => { const k = entre(q, 98, 112); return CHAO - 16 * k - pulo(q, 92, 116, 12); }, a = x - 21, b = x + 21, y1 = f(a), y2 = f(b), anda = durante(t, .6, 3.6);
     D.boneco('eu', a, y1, { corre: anda }); D.boneco('outro', b, y2, { corre: anda }); SOFA.desenha(g, 1, x, (y1 + y2) / 2 - 20, Math.atan2(y2 - y1, 42)); if (t > 3.8) D.texto('1/2', 80, 24, '#ffd23f'); else if (t < .6) D.texto('Pega aí!', 40, 26); D.aperta('setas', anda); D.aperta('pulo', durante(t, 2.5, 2.8) || durante(t, 1.2, 1.4));
