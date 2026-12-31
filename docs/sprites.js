@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '0.28'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
+const VERSAO = '0.29'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -101,16 +101,36 @@ function criarWellitos() {
 const WELLITOS = criarWellitos();
 
 const FANTASIAS = [
-  { id: 'morcego', nome: 'Morcego', pele: PELE[2], roupa: '#6d7391', perna: '#30345a', pe: '#1f2242',
-    tras({ R, c, d, k }) { for (let i = 0; i < 6; i++) R(i > 3 ? d : c, 8 - (i >> 1) - (k && i > 2 ? 1 : 0), 17 + i - (k === 1 ? 1 : 0), 6, 1); },
-    frente({ R, O }) {
-      R('#ffd23f', 10, 21, 14, 1); R(INK, 15, 18, 5, 1); R(INK, 16, 19, 3, 1);
-      O('#30345a', 10, 9, 14, 6, 2); R('#30345a', 10, 11, 3, 6);
-      for (const x of [11, 20]) { R('#30345a', x, 6, 3, 3); R('#30345a', x + 1, 4, 1, 2); }
-      for (const x of OLHOS) R('#ffffff', x - 1, 12, 2, 2);
-      R(INK, 15, 16, 3, 1);
+  { id: 'morcego', nome: 'Morcego', pele: '#ffc58f', roupa: '#838ba7', perna: '#555e80', pe: '#222341',
+    tras({ R, k, c, d }) {
+      // O forro acompanha o passo. A borda identifica o jogador.
+      for (let i = 0; i < 7; i++) {
+        const x = 9 - i - (k === 1 && i > 3 ? 1 : 0);
+        R('#222341', x, 16 + i, 27 - x, 1);
+        R(d, x + 1, 16 + i, 1, 1); R(c, x, 16 + i, 1, 1);
+      }
+      for (const x of [3, 7, 11, 21, 25]) R('#222341', x, 23, 2, 1);
     },
-    nuca: ['#30345a', 9], costas({ R, c, d }) { R(c, 10, 17, 14, 5); for (const x of [13, 16, 20]) R(d, x, 18, 1, 4); } },
+    frente({ R }) {
+      const capuz = '#222341', luz = '#33467d';
+      for (const x of [11, 21]) {
+        R(capuz, x + 1, 3, 1, 6); R(capuz, x, 6, 3, 5); R(luz, x, 6, 1, 3);
+      }
+      R(capuz, 10, 10, 14, 7); R(capuz, 11, 9, 12, 1);
+      R(luz, 11, 9, 8, 1); R(luz, 10, 10, 2, 4);
+      for (const x of [14, 19]) {
+        R(INK, x, 11, 3, 1); R('#fffef7', x, 12, 3, 1);
+        R('#fffef7', x === 14 ? 15 : 19, 13, 2, 1);
+      }
+      R('#ffc58f', 13, 14, 10, 2); R('#ffc58f', 14, 16, 8, 1);
+      R('#d9885e', 14, 16, 1, 1); R(INK, 17, 15, 3, 1);
+    },
+    nuca: ['#222341', 9], costas({ R, c, d }) {
+      R('#222341', 10, 9, 14, 14); R('#222341', 8, 17, 18, 6);
+      R(c, 11, 17, 12, 1);
+      for (const x of [12, 16, 20]) { R(d, x, 19, 2, 4); R(c, x, 21, 1, 2); }
+      for (const x of [9, 15, 23]) R('#222341', x, 23, 2, 1);
+    } },
   { id: 'funkeiro', nome: 'Funkeiro', pele: PELE[0], roupa: '#f7f1e6', perna: '#3b62a8', pe: '#f7f1e6',
     frente({ R, c, d, olhos }) {
       R('#ffc21a', 15, 17, 1, 2); R('#ffc21a', 19, 17, 1, 2); R('#ffc21a', 16, 19, 3, 2);
@@ -625,7 +645,11 @@ const cilios = ({ R }) => { R(INK, 13, 11, 3, 1); R(INK, 19, 11, 3, 1); R(INK, 1
 const boca = ({ R }) => R('#d8324f', 16, 16, 3, 1), brinco = ({ R }) => { for (const x of [9, 24]) R('#ffd23f', x, 15, 1, 3); };
 const flor = ({ R }, x, y, q = '#e63b5a') => { R(q, x, y - 1, 2, 4); R(q, x - 1, y, 4, 2); R('#ffd23f', x, y, 2, 2); };
 const ELAS = [
-  { nome: 'Morcega', cabelo: ['longo', '#b5432a'], rosto: boca },
+  { nome: 'Morcega', cabelo: ['longo', '#b5432a'], rosto({ R }) {
+    R(INK, 13, 11, 1, 1); R(INK, 22, 11, 1, 1);
+    R('#ffc58f', 16, 15, 5, 1); R('#af354c', 17, 15, 3, 1);
+    for (const x of [8, 24]) R('#ee8244', x, 11, 1, 5);
+  } },
   { nome: 'Funkeira', cabelo: ['longo', '#2a1716'], rosto: (k) => { brinco(k); k.R('#e0508a', 15, 16, 4, 1); } },
   { nome: 'Lutadora', roupa: 'c', cabelo: ['trancas', '#3a2418'], rosto: boca },
   { nome: 'Astronauta', cabelo: ['rabo', '#f2a03a'], rosto: ({ R }) => { R('#ff86a8', 17, 14, 3, 1); for (const x of OLHOS) R('#ffffff', x + (x > 16 ? 1 : -1), 11, 1, 1); } },
@@ -710,7 +734,14 @@ const CORPO = {
   // Acabamento feito à mão: manga, mão, comprimento da manga e detalhes da roupa.
   mao: {
     funkeiro: { manga: '#f7f1e6', mao: PELE[0], ate: 20, extra({ R, c }) { R('#d8cfbf', 12, 22, 10, 1); R(c, 9, 21, 2, 1); R('#ffc21a', 23, 21, 2, 1); R('#2c4a86', 16, 24, 2, 3); } },
-    morcego: { manga: '#6d7391', mao: '#30345a', ate: 21, extra({ R }) { R('#565c7c', 12, 21, 10, 1); R('#ffd23f', 16, 22, 2, 1); R('#4c5170', 13, 20, 1, 2); R('#4c5170', 20, 20, 1, 2); } },
+    morcego: { manga: '#838ba7', mao: '#33467d', ate: 20, extra({ R }) {
+      const ouro = '#ffcf32';
+      R('#555e80', 11, 22, 12, 1);
+      R(ouro, 14, 18, 7, 4); R(INK, 16, 18, 1, 1); R(INK, 18, 18, 1, 1);
+      R(INK, 13, 19, 2, 1); R(INK, 16, 19, 3, 1); R(INK, 20, 19, 2, 1);
+      R(INK, 13, 20, 9, 1); R(INK, 17, 21, 1, 1);
+      R(ouro, 11, 23, 12, 1); R('#cd7922', 11, 24, 12, 1); R(ouro, 16, 24, 3, 1);
+    } },
     cangaceiro: { manga: '#b9834a', mao: PELE[1], ate: 21, extra({ R }) { R('#8a5a30', 9, 21, 2, 1); R('#8a5a30', 23, 21, 2, 1); R('#ffd23f', 16, 23, 2, 1); R('#d9a566', 19, 20, 2, 2); } },
     capivara: { manga: '#a8703f', mao: '#7a4a28', ate: 22, extra({ R }) { R('#c08a55', 14, 19, 6, 4); } },
     ninja: { manga: '#34374f', mao: '#5b607f', ate: 21, extra({ R, c }) { R('#4a4e6c', 13, 18, 1, 4); R('#4a4e6c', 20, 18, 1, 4); R(c, 12, 23, 10, 1); } },
