@@ -67,7 +67,7 @@ const MALUCA = {
   tela() {
     const on = phase === 'play' && this.carta ? this.carta.id : '', cl = cv.classList;
     if (cl.contains('ponta') !== (on === 'ponta')) cl.toggle('ponta'); if (cl.contains('espelho') !== (on === 'espelho')) cl.toggle('espelho');
-    if (on === 'apagao') { const t = game.t % 5; if (t > 3.9 && (t < 4 || t > 4.12)) { g.fillStyle = 'rgba(8,5,20,.94)'; g.fillRect(0, 0, 480, 270); } }
+    if (on === 'apagao') { const t = game.t % 5; if (t > 3.9 && (t < 4 || t > 4.12)) { g.fillStyle = 'rgba(8,5,20,.94)'; g.fillRect(0, 0, game.W, game.H); } }
     const s = phase === 'play' && this.carta ? this.carta.nome + (this.alvo ? ': ' + this.alvo.name : '') : phase === 'replay' ? 'REPLAY' : ''; if ($('selo').textContent !== s) { $('selo').textContent = s; $('selo').hidden = !s; }
   },
   icones: new Map(),

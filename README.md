@@ -4,7 +4,7 @@ Party game para TV com o celular de controle.
 
 **Rei da Laje** (visto de lado): cada rodada sorteia uma prova e um mapa. Quem vence ganha um pedaço da coroa, e com 5 pedaços vira rei.
 As provas curtas pedem 2 vitórias. No celular de quem manda na sala dá para mudar isso, escolher uma prova só, tirar provas do sorteio e pular.
-Provas: Passinho, Guerra de Balão, Rouba-Monte, Quem Sou Eu, Chinelão da Neide, Blecaute, Puxadinho, Varal Humano, Dia de Mudança e Carrinho de Rolimã (as três só em Duplas), Pinta a Laje, Parou o Baile, Guerra de Pipa, Golzinho, Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico, Fuga na Viela (em 3D), Voo de Pombo, Pisão 2.0, Travessia, Treta na Laje, Trator na Laje e Coroa na Base. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
+Provas: Cobrinha, Passinho, Guerra de Balão, Rouba-Monte, Quem Sou Eu, Chinelão da Neide, Blecaute, Puxadinho, Varal Humano, Dia de Mudança e Carrinho de Rolimã (as três só em Duplas), Pinta a Laje, Parou o Baile, Guerra de Pipa, Golzinho, Chuva de Botijão, Guerra de Chinelo, Corrida na Laje, Enchente, Rojão Aceso, Segura a Coroa, Piso de Isopor, Caça ao Troco, Guerra de Pisão, Varal Elétrico, Fuga na Viela (em 3D), Voo de Pombo, Pisão 2.0, Travessia, Treta na Laje, Trator na Laje e Coroa na Base. O que já foi aprovado e o que falta testar está em [PROVAS.md](PROVAS.md).
 
 **Modos:** Rei da Laje (primeiro a 5 pedaços), Duplas (parceiro fixo, com provas próprias), Fase Maluca (quem está em último escolhe uma carta antes de cada prova), Todas as provas (cada uma uma vez; quem tiver mais coroas ganha) e Uma prova.
 
@@ -34,6 +34,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
   - `rei-provas.js`: as regras de cada prova
   - `rei-dupla.js` e `rei-malandra.js`: as provas de dupla e as da 0.28
   - `rei-cuca.js`: Passinho, Guerra de Balão e Rouba-Monte
+  - `rei-cobra.js`: Cobrinha
   - `sorteio.js`: a roleta e as cartas da Fase Maluca
   - `resenha.js`: fantasma, aposta, replay, prêmios e placar
   - `rei-fuga.js`: a prova em 3D, com motor e câmera próprios

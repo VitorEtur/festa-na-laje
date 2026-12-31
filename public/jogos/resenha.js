@@ -75,7 +75,7 @@ const REPLAY = {
   step() { return phaseT > this.total() / this.LENTO + .9; },
   pinta() {
     const t = this.total(), i = Math.min(t - 1, Math.floor(phaseT * this.LENTO)), c = this.quadros[(this.n - t + i) % this.N]; g.drawImage(c, 0, 0, game.W, game.H);
-    g.fillStyle = '#1d1430'; g.fillRect(0, 0, game.W, 27); g.fillRect(0, game.H - 22, game.W, 22);
+    g.fillStyle = '#1d1430'; g.fillRect(0, 0, game.W, game.H * .1); g.fillRect(0, game.H * .92, game.W, game.H * .08);
   },
 };
 

@@ -70,7 +70,7 @@ const REI = {
     // Prova em dupla precisa de 4 ou 6: robôs de reserva completam e vão embora depois.
     if (this.duplas()) { this.ajeitaDuplas(); for (const p of players) p.wins = p.wins || 0; } else if (!m.dupla) { for (const p of players.filter((q) => q.reserva)) if (players.length > 2) players.splice(players.indexOf(p), 1); } else while (players.length < 4 || players.length % 2) { const p = newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((q) => q.name === n)), true); if (!p) break; p.reserva = true; p.wins = 0; }
     this.series.round++; this.need = m.long || this.todas() || MALUCA.on() || this.duplas() ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
-    this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
+    this.countTime = 2.7; this.W = m.campo ? 640 : m.larga ? 480 : 384; this.H = m.campo ? 360 : m.larga ? 270 : 216; // campo: câmera mais longe
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
     this.cols = map.linhas[0].length; this.camX = 0; this.becos = map.becos || []; // pista comprida: mais de 24 colunas, com camX andando
@@ -478,7 +478,7 @@ const REI = {
 
   // ---------- desenho ----------
   art() {
-    this.ceus = this.ceus || {}; if (this.sky = this.ceus[this.W]) return; // um fundo para cada largura de tela
+    this.ceus = this.ceus || {}; if ((this.sky = this.ceus[this.W]) || this.W > 480 && this.tile) return; // um fundo para cada largura de tela
     const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
     const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // Entardecer, noite, manhã e chuva: morro com casas ao fundo.
@@ -567,8 +567,10 @@ const REI = {
     if (this.mode.pinta) {
       this.mode.pinta(this);
       for (const q of parts) { g.fillStyle = q.color; if (this.mode.fina) { g.beginPath(); g.arc(q.x, q.y, 1.6, 0, 6.29); g.fill(); } else g.fillRect(Math.round(q.x), Math.round(q.y - this.cam), 2, 2); }
+      const z = this.W / 480, W = this.W, H = this.H; if (z > 1) { g.save(); g.scale(z, z); this.W = 480; this.H = 270; } // coroa e campeão do mesmo tamanho em qualquer câmera
       if (phase === 'end' && result && this.piece) this.showPiece();
       if (phase === 'champ') this.showKing();
+      if (z > 1) { g.restore(); this.W = W; this.H = H; }
       return;
     }
     const cx = Math.round(this.camX), m = cx * .25 % (this.W * 2);
