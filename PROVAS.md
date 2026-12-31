@@ -37,7 +37,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Passinho | Em teste (nova) | 0.30. Pedido do dono: decorar e repetir as setas. Controle só de setas, 2 vidas; da 4ª rodada em diante o mais lento também perde. |
 | Guerra de Balão | Em teste (nova) | 0.30. Pedido do dono: 3 balões, voar e atirar. A mira ajuda de leve; balão dourado devolve um. |
 | Rouba-Monte | Em teste (nova) | 0.30. Pedido do dono: aperta primeiro e leva; bomba engessa o braço por 2,7 s. Controle de um botão só, com desconto do atraso do Wi-Fi de cada um (`p.lag`). |
-| Cobrinha | Em teste (nova) | 0.31. Pedido do dono: jogo da cobrinha com a cabeça do personagem e a câmera mais longe (`campo: true`, tela de 640x360). Bateu no corpo de outro: explode, vira comida e volta pequeno. Turbo gasta 2 gomos. 60 s, ganha o maior. |
+| Cobrinha | Em teste (nova) | 0.31. Pedido do dono: jogo da cobrinha com a cabeça do personagem e a câmera mais longe (`campo: true`, tela de 640x360). Turbo gasta 2 gomos. Desde a 0.32, a pedido do dono, bateu no corpo de outro está fora; ganha quem sobrar ou a maior aos 60 s. |
 
 **Mudanças da 0.30:** Enchente refeita (as lajes descem e a tela não segue ninguém; antes "não era tão legal"). Pipa mais fácil de cortar: um X marca a linha ao alcance e o bote vai nela sozinho. "Tranco" virou **EMPURRÃO**. Quando os dois botões fariam a mesma coisa, o celular mostra um só (`um`/`so` em `REI.ui`). Tutorial com fundo claro e só com os Originais da Laje, revezando.
 

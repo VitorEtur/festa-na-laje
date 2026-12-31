@@ -53,23 +53,22 @@ const COBRA = {
 };
 
 PROVAS.push({
-  id: 'cobra', long: true, larga: true, campo: true, topo: true, clock: true, golpe: 'TURBO', name: 'COBRINHA', tip: 'Coma tudo! Não bata no corpo dos outros', maps: [ARENA_RETA],
-  TEMPO: 60, VEL: 88, GIRO: 5.2, COMECA: 6, VOLTA: 1.8, COMIDAS: 24, CUSTO: 2, // CUSTO: gomos que o turbo gasta
+  id: 'cobra', long: true, larga: true, campo: true, topo: true, last: true, clock: true, golpe: 'TURBO', name: 'COBRINHA', tip: 'Coma, cresça e não bata em ninguém!', maps: [ARENA_RETA],
+  TEMPO: 60, VEL: 88, GIRO: 5.2, COMECA: 6, COMIDAS: 24, CUSTO: 2, // CUSTO: gomos que o turbo gasta
   init(J) {
     J.comida = []; const v = players.slice().sort(() => Math.random() - .5), n = v.length;
     v.forEach((p, i) => { const a = i / n * 6.283 + .4; p.comeu = 0; p.maior = 0; this.nasce(p, 320 + Math.cos(a) * 215, 187 + Math.sin(a) * 95, a + 1.57); p.safe = 1.5; });
     for (let i = 0; i < this.COMIDAS; i++) this.poe(J);
   },
-  nasce(p, x, y, ang) { Object.assign(p, { x, y, ang, quer: ang, tam: this.COMECA, morto: 0, turbo: 0, cool: 0, safe: 2, rastro: [], think: 0, goal: null }); for (let i = 0; i < 40; i++) p.rastro.push([x - Math.cos(ang) * i * COBRA.PONTO, y - Math.sin(ang) * i * COBRA.PONTO]); this.nota(p); },
+  nasce(p, x, y, ang) { Object.assign(p, { x, y, ang, quer: ang, tam: this.COMECA, turbo: 0, cool: 0, safe: 2, rastro: [], think: 0, goal: null }); for (let i = 0; i < 40; i++) p.rastro.push([x - Math.cos(ang) * i * COBRA.PONTO, y - Math.sin(ang) * i * COBRA.PONTO]); this.nota(p); },
   nota(p) { p.pts = p.tam; p.note = String(p.tam); p.maior = Math.max(p.maior, p.tam); },
   poe(J) { const r = Math.random(), [k, vale] = r < .1 ? ['espeto', 3] : [['coxinha', 'brigadeiro', 'latinha'][Math.random() * 3 | 0], 1]; J.comida.push({ k, vale, x: 24 + Math.random() * 592, y: 62 + Math.random() * 250, f: Math.random() * 6 }); },
   amigo: (p, q) => REI.duplas() && p.par === q,
   passo(J, dt) {
     if (phase !== 'play') return; const falta = this.TEMPO - J.t, C = COBRA; relogio(falta);
-    if (!players.some((p) => p.online)) return J.finish(null);
-    for (const p of players) {
+    for (const p of vivos()) {
+      if (!p.online) { J.kill(p, 'saiu de fininho'); continue; }
       for (const k of ['cool', 'safe', 'turbo', 'jBuf', 'wantDash']) p[k] -= dt;
-      if (p.morto > 0) { if ((p.morto -= dt) <= 0) { const [x, y] = this.livre(); this.nasce(p, x, y, Math.atan2(187 - y, 320 - x)); toPhone(p, { t: 'buzz', ms: 60 }); } continue; }
       if (p.bot && (p.think -= dt) <= 0) { p.think = .09 + Math.random() * .1; this.bot(J, p); }
       if (Math.hypot(p.ix, p.iy) > .3 && p.online) p.quer = Math.atan2(p.iy, p.ix);
       const d = Math.atan2(Math.sin(p.quer - p.ang), Math.cos(p.quer - p.ang)), giro = this.GIRO * dt; p.ang += Math.max(-giro, Math.min(giro, d));
@@ -80,44 +79,43 @@ PROVAS.push({
       const max = Math.ceil((C.comp(p.tam) + 2) * C.SEG / C.PONTO); if (p.rastro.length > max) p.rastro.length = max;
       const r = C.raio(p.tam) + 9; J.comida = J.comida.filter((c) => { if (Math.abs(c.x - p.x) > r || Math.abs(c.y - p.y) > r || Math.hypot(c.x - p.x, c.y - p.y) > r) return true; const antes = p.tam; p.tam += c.vale; p.comeu += c.vale; this.nota(p); sfx(c.vale > 1 ? 'crown' : 'coin'); puff(c.x, c.y, 4, c.cor || '#ffd23f'); if (Math.floor(antes / 20) < Math.floor(p.tam / 20)) say(`${p.name} já está com ${p.tam}!`); return false; });
     }
-    const morre = []; for (const p of players) if (p.morto <= 0 && p.safe <= 0) for (const q of players) {
-      if (q === p || q.morto > 0 || this.amigo(p, q) || q.safe > 0) continue; const r = C.raio(q.tam) + 5;
+    const morre = []; for (const p of vivos()) if (p.safe <= 0) for (const q of vivos()) {
+      if (q === p || this.amigo(p, q) || q.safe > 0) continue; const r = C.raio(q.tam) + 5;
       if (Math.hypot(p.x - q.x, p.y - q.y) < r + 4) { if (p.tam <= q.tam) morre.push([p, q]); break; } // cabeça com cabeça: o menor perde
       if (this.bate(q, p.x, p.y, r)) { morre.push([p, q]); break; }
     }
-    for (const [p, q] of morre) if (p.morto <= 0) this.explode(J, p, q);
+    for (const [p, q] of morre) if (p.alive) this.explode(J, p, q);
     if (J.comida.length < this.COMIDAS + (falta < 15 ? 16 : 0) && Math.random() < dt * (falta < 15 ? 12 : 8)) this.poe(J);
-    if (falta > 0) return; const total = (p) => p.tam * (p.morto > 0 ? 0 : 1) + (REI.duplas() && p.par ? p.par.tam * (p.par.morto > 0 ? 0 : 1) : 0);
-    J.finish(players.slice().sort((a, b) => total(b) - total(a) || b.maior - a.maior || b.comeu - a.comeu)[0]);
+    const v = vivos(), dupla = REI.duplas(), total = (p) => (p.alive ? p.tam : 0) + (dupla && p.par && p.par.alive ? p.par.tam : 0), maior = (l) => l.slice().sort((a, b) => total(b) - total(a) || b.maior - a.maior || b.comeu - a.comeu)[0];
+    if (!v.length) return J.finish(maior(morre.map(([p]) => p)) || null); // os últimos bateram de frente: leva quem chegou a ficar maior
+    if (v.length === 1 || falta <= 0 || (dupla && v.every((p) => p === v[0] || p === v[0].par))) J.finish(maior(v));
   },
   bate(q, x, y, r) { const n = Math.min(q.rastro.length, COBRA.comp(q.tam) * 2); for (let i = 2; i < n; i += 2) { const a = q.rastro[i]; if (Math.abs(a[0] - x) < r && Math.abs(a[1] - y) < r && Math.hypot(a[0] - x, a[1] - y) < r) return true; } return false; },
   explode(J, p, q) {
     COBRA.gomos(p).forEach(([x, y], i) => { if (i % 2) return puff(x, y, 2, COLORS[p.skin].c); J.comida.push({ k: '', cor: COLORS[p.skin].c, vale: 1, x: Math.max(16, Math.min(624, x + Math.random() * 8 - 4)), y: Math.max(54, Math.min(320, y + Math.random() * 8 - 4)), f: i }); });
-    puff(p.x, p.y, 16, '#fff3df'); shake = 4; sfx('boom'); p.morto = this.VOLTA; p.turbo = 0; p.tam = 0; p.pts = 0; p.note = '0'; q.abates = (q.abates || 0) + 1;
-    toPhone(p, { t: 'buzz', ms: [80, 40, 160] }); toPhone(q, { t: 'buzz', ms: 60 }); say(`${p.name} deu de cara em ${q.name}!`);
+    puff(p.x, p.y, 16, '#fff3df'); shake = 4; sfx('boom'); p.turbo = 0; toPhone(q, { t: 'buzz', ms: 60 }); J.kill(p, 'deu de cara na cobra', q);
   },
-  livre() { let m = null, k = -1; for (let i = 0; i < 16; i++) { const x = 60 + Math.random() * 520, y = 80 + Math.random() * 210; let d = 300; for (const q of players) if (!(q.morto > 0)) for (let j = 0; j < q.rastro.length; j += 6) d = Math.min(d, Math.hypot(q.rastro[j][0] - x, q.rastro[j][1] - y)); if (d > k) { k = d; m = [x, y]; } } return m; },
   bot(J, p) {
     let alvo = null, nota = 1e9; for (const c of J.comida) { const d = Math.hypot(c.x - p.x, c.y - p.y) / (c.vale + (c.k ? 0 : .6)); if (d < nota) { nota = d; alvo = c; } }
-    const quer = alvo ? Math.atan2(alvo.y - p.y, alvo.x - p.x) : p.ang, perigo = (a) => { let s = 0; for (const l of [14, 30, 50]) { const x = p.x + Math.cos(a) * l, y = p.y + Math.sin(a) * l; if (x < 12 || x > 628 || y < 50 || y > 324) s += .8; for (const q of players) if (q !== p && !(q.morto > 0) && !this.amigo(p, q) && (Math.hypot(q.x + q.vx * .15 - x, q.y + q.vy * .15 - y) < 22 || this.bate(q, x, y, COBRA.raio(q.tam) + 9))) s += 90 / l; } return s; };
+    const quer = alvo ? Math.atan2(alvo.y - p.y, alvo.x - p.x) : p.ang, perigo = (a) => { let s = 0; for (const l of [14, 30, 50]) { const x = p.x + Math.cos(a) * l, y = p.y + Math.sin(a) * l; if (x < 12 || x > 628 || y < 50 || y > 324) s += .8; for (const q of vivos()) if (q !== p && !this.amigo(p, q) && (Math.hypot(q.x + q.vx * .15 - x, q.y + q.vy * .15 - y) < 22 || this.bate(q, x, y, COBRA.raio(q.tam) + 9))) s += 90 / l; } return s; };
     let melhor = quer, m = 1e9; const cego = Math.random() < .16; for (const d of [0, .45, -.45, .9, -.9, 1.5, -1.5, 2.3, -2.3]) { const a = quer + d, dif = Math.abs(Math.atan2(Math.sin(a - p.ang), Math.cos(a - p.ang))), s = Math.abs(d) * .5 + dif * .25 + (cego ? 0 : perigo(a)); if (s < m) { m = s; melhor = a; } }
     p.ix = Math.cos(melhor); p.iy = Math.sin(melhor); if (p.tam > 14 && alvo && !alvo.k && nota < 90 && Math.random() < .06) p.wantDash = .1;
   },
   pinta(J) {
     const C = COBRA; g.save(); if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), Math.round((Math.random() - .5) * shake)); g.drawImage(C.piso(J.theme), 0, 0);
     for (const c of J.comida) { const y = c.y + Math.round(Math.sin(clock * 4 + c.f)); if (c.k) { const im = C.arte(c.k); if (c.vale > 1) J.img(C.bola('rgba(255,210,63,.35)', 11), c.x, y); else { g.fillStyle = 'rgba(29,20,48,.22)'; g.fillRect(Math.round(c.x) - 4, Math.round(c.y) + 5, 9, 3); } J.img(im, c.x, y); } else { J.img(C.bolinha(c.cor), c.x, y); } }
-    const v = players.filter((p) => !(p.morto > 0)).sort((a, b) => a.tam - b.tam), topo = v[v.length - 1];
+    const v = vivos().sort((a, b) => a.tam - b.tam), topo = v[v.length - 1];
     for (const p of v) { const pisca = p.safe > 0 && phase === 'play' && Math.floor(clock * 10) % 2; C.desenha(g, C.gomos(p), p.x, p.y, C.raio(p.tam), COLORS[p.skin], p.fant, p.skin, p.ang, pisca ? '#ffffff' : p.turbo > 0 ? '#fff3df' : ''); }
     if (topo && topo.tam > this.COMECA && phase === 'play') J.img(J.gold, topo.x, topo.y - 20 + Math.round(Math.sin(clock * 5)));
     if (J.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 60; i++) g.fillRect(((i * 53 - clock * 60) % 640 + 640) % 640 | 0, (i * 37 + clock * 330) % 366 | 0, 1, 6); }
     g.restore();
   },
-  regra: { dura: 5, topo: true, golpe: 'TURBO', acao: 'corre, mas gasta corpo', seta: 'vira a cobra', dicas: ['Comeu, cresceu. O espeto vale 3', 'Bateu no corpo de alguém? Explode e vira comida', 'No seu próprio corpo pode passar', 'A maior cobra no fim do tempo ganha'], cena(t) {
+  regra: { dura: 5, topo: true, golpe: 'TURBO', acao: 'corre, mas gasta corpo', seta: 'vira a cobra', dicas: ['Comeu, cresceu. O espeto vale 3', 'Bateu em alguém? Já era, virou comida', 'No seu próprio corpo pode passar', 'Ganha quem sobrar ou a maior aos 60 s'], cena(t) {
     const g = D.g, C = COBRA; g.drawImage(C.piso(2), 40, 60, 160, 88, 0, 0, 160, 88);
     const volta = (f, n) => Array.from({ length: n }, (_, i) => f(i * 7)), xa = 18 + Math.min(t, 3.3) * 34, n = t < 1 ? 4 : t < 1.6 ? 5 : t < 2.2 ? 6 : 9;
     for (const [x, q] of [[52, 1], [72, 1.6], [93, 2.2]]) if (t < q) D.img(C.arte(x === 93 ? 'espeto' : 'coxinha'), x, 26);
     const ya = (x) => 26 + Math.sin(x / 16) * 3, eu = volta((d) => [xa - d - 7, ya(xa - d)], n), [fe, ce] = D.quem.eu, [fr, cr] = D.quem.rival; C.desenha(g, eu, xa, ya(xa), 7, COLORS[1], fe, ce, 0);
     const yr = 104 - Math.max(0, t - .9) * 34, bate = 2.9; if (t < bate) C.desenha(g, volta((d) => [104, yr + d + 7], 5), 104, yr, 7, COLORS[0], fr, cr, -1.2); else { for (let i = 0; i < 4; i++) { bolota(g, '#1d1430', 104 + (i % 2) * 7 - 3, 50 + i * 10, 5); bolota(g, COLORS[0].c, 104 + (i % 2) * 7 - 3, 50 + i * 10, 4); } D.bum(104, 42, (t - bate) / .4); }
-    if (durante(t, 1, 2.8)) D.texto('+' + (t < 1.6 ? 1 : t < 2.2 ? 1 : 3), xa, 10, '#7dff8a'); if (t > 3.2) D.texto('MAIOR GANHA!', 80, 82, '#ffd23f'); D.aperta('setas', durante(t, .2, 2.6)); D.aperta('acao', durante(t, 2.9, 3.3));
+    if (durante(t, 1, 2.8)) D.texto('+' + (t < 1.6 ? 1 : t < 2.2 ? 1 : 3), xa, 10, '#7dff8a'); if (t > 3.2) D.texto('FORA!', 80, 82, '#ffd23f'); D.aperta('setas', durante(t, .2, 2.6)); D.aperta('acao', durante(t, 2.9, 3.3));
   } },
 });
