@@ -28,6 +28,12 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Guerra de Pipa | Em teste (nova) | 0.25. O bote corta a linha dos outros. 3 pipas; a avoada dá linha dupla; ficar baixo demais perde o vento. |
 | Golzinho | Em teste (nova) | 0.25. Cada um por si, os dois gols valem para todos e o gol é de quem tocou por último. 3 gols ou 70 s; segunda bola aos 28 s. |
 
+## Laboratório (0.27, ainda não vale para o jogo)
+Só abre por `/teste` ou `?teste=...` no endereço da TV (`public/teste.js` e `public/teste-fases.js`). O jogo normal não carrega nada disso.
+- `corpo`: bonecos mais altos e com braço. Automático para todas as fantasias; o acabamento à mão fica em `CORPO.mao`.
+- `liso`: cenário e home sem quadradinhos, bonecos em pixel. `liso2`: bonecos lisos também.
+- `fases`: Varal Humano (duplas) e Quem Sou Eu.
+
 ## Personagens de conquistar
 Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Gosma do Ralo (vencer 10 rodadas), Duende (terminar 2 partidas), Papai Noel (terminar 5 partidas), Rei Dourado (vencer 16 provas diferentes).
 Vencendo a prova: Aranha da Laje (Enchente), Lataria (Pisão 2.0), Pombo (Voo de Pombo), Boneco de Neve (Piso de Isopor), Cofrinho (Caça ao Troco), Faraó (Coroa na Base), Zé Choque (Varal Elétrico), Foguinho (Rojão Aceso), Sapo (Travessia), Pedreiro (Trator na Laje), Entulhão (Treta na Laje), Capitão Chiclete (Guerra de Pisão), Mestre do Espeto (Chuva de Botijão), Super Marmita (Guerra de Chinelo), Pé de Vento (Corrida na Laje), Capitão Lâmpada (Fuga na Viela).
