@@ -97,7 +97,7 @@ PROVAS.push({
   // Som, DJ e pista. olha: 0 de costas, tocando; 1 virado para a turma.
   dj(g, x, y, olha, k = 1) {
     for (const s of [-1, 1]) { const b = !olha && Math.floor(clock * 4) % 2, X = x + s * 19 * k - 7 * k; g.fillStyle = '#1d1430'; g.fillRect(X - 1, y - 24 * k - 1, 14 * k + 2, 24 * k + 1); g.fillStyle = '#3a3158'; g.fillRect(X, y - 24 * k, 14 * k, 24 * k); for (const h of [18, 7]) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(X + 7 * k, y - h * k, (4 + b) * k, 0, 7); g.fill(); g.fillStyle = '#1d1430'; g.beginPath(); g.arc(X + 7 * k, y - h * k, 2 * k, 0, 7); g.fill(); } }
-    const pula = olha ? 0 : Math.floor(clock * 4) % 2; g.drawImage(makeSprite(1, olha ? 0 : 4, false, 0, !olha), x - 17, y - 25 - pula); g.fillStyle = '#1d1430'; g.fillRect(x - 11, y - 7, 22, 7); g.fillStyle = olha ? '#ff5a4e' : '#4fe3dc'; g.fillRect(x - 10, y - 6, 20, 2);
+    const pula = olha ? 0 : Math.floor(clock * 4) % 2; g.drawImage(makeSprite(1, olha ? 0 : 4, false, 0, !olha), x - 17, y - 29 - pula); g.fillStyle = '#1d1430'; g.fillRect(x - 11, y - 7, 22, 7); g.fillStyle = olha ? '#ff5a4e' : '#4fe3dc'; g.fillRect(x - 10, y - 6, 20, 2);
   },
   under(J) {
     const S = J.som, par = S.faz === 'parou', av = S.faz === 'aviso'; this.dj(g, 28, 64, par || (av && S.t < .15));
@@ -183,7 +183,7 @@ PROVAS.push({
     g.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 0; i < 9; i++) { const x = ((i * 67 + clock * J.vento * 2.2) % 520 + 520) % 520 - 20; g.fillRect(x | 0, 50 + i * 37 % 110, 16, 1); }
     if (vivos().some((p) => p.baixa > .4)) { g.fillStyle = `rgba(255,90,78,${.12 + Math.sin(clock * 9) * .05})`; g.fillRect(0, 158, 480, 78); g.fillStyle = '#ff5a4e'; for (let x = 0; x < 480; x += 12) g.fillRect(x, 158, 6, 1); }
     for (let c = 0; c < 30; c++) { g.drawImage(J.tile.top[c * 7 % 3], c * 16, PIPA.LAJE); g.drawImage(J.tile.in[c * 5 % 3], c * 16, PIPA.LAJE + 16); g.drawImage(J.tile.in[c * 3 % 3], c * 16, PIPA.LAJE + 32); } g.fillStyle = '#1d1430'; g.fillRect(0, PIPA.LAJE - 1, 480, 1);
-    for (const p of players) if (p.alive || p.lives === 0) { const im = makeSprite(p.fant, p.skin, p.x < p.dono, 0, p.alive); g.globalAlpha = p.alive ? 1 : .45; g.drawImage(im, p.dono - 17, PIPA.LAJE - 25 - (p.alive && p.dash > 0 ? 2 : 0)); g.globalAlpha = 1; }
+    for (const p of players) if (p.alive || p.lives === 0) { const im = makeSprite(p.fant, p.skin, p.x < p.dono, 0, p.alive); g.globalAlpha = p.alive ? 1 : .45; g.drawImage(im, p.dono - 17, PIPA.LAJE - 29 - (p.alive && p.dash > 0 ? 2 : 0)); g.globalAlpha = 1; }
     for (const s of J.soltas) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(s.x, s.y); g.quadraticCurveTo(s.x + 8, s.y + 22, s.x - 6 + Math.sin(clock * 5) * 5, s.y + 34); g.stroke(); g.fillStyle = 'rgba(255,210,63,.25)'; g.beginPath(); g.arc(s.x, s.y, 18 + Math.sin(clock * 7) * 2, 0, 7); g.fill(); PIPA.pipa(g, s.x, s.y, s.skin, Math.sin(clock * 3 + s.t) * .7); }
     for (const p of vivos()) { const [hx, hy] = PIPA.mao(p); PIPA.linha(g, hx, hy, p.x, p.y, p.dupla); }
     for (const p of vivos()) {

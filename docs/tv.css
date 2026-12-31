@@ -83,3 +83,44 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #novo canvas { width: calc(48 * var(--u)); margin-right: calc(6 * var(--u)); image-rendering: pixelated; }
 #novo b { display: block; font-weight: 400; font-size: calc(11 * var(--u)); text-transform: uppercase; }
 @keyframes chega { from { transform: translate(-50%, -60%); opacity: 0; } }
+
+/* Roleta: a fita de fotos corre por trás da mira. */
+#roleta, #cartas { position: absolute; inset: 0; background: #2a1c42; overflow: hidden; }
+#roleta h2 { position: absolute; top: calc(20 * var(--u)); width: 100%; text-align: center; font-weight: 400; font-size: calc(17 * var(--u)); color: #fff3df; }
+#ro-fita { position: absolute; left: 0; top: calc(82 * var(--u)); display: flex; will-change: transform; }
+#ro-fita div { flex: none; width: calc(126 * var(--u)); padding: 0 calc(5 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); line-height: 1.4; color: #b9aecb; }
+#ro-fita img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; border: calc(2 * var(--u)) solid #5d5170; margin-bottom: calc(8 * var(--u)); background: #43395a; }
+#ro-fita b { font-weight: 400; }
+#ro-fita .meio { color: #ffd23f; } #ro-fita .meio img { border-color: #ffd23f; }
+#ro-fita .foi img { animation: cai .45s steps(6) 2; }
+@keyframes cai { 0%, 100% { border-color: #ffd23f; } 50% { border-color: #ffffff; } }
+#ro-mira { position: absolute; left: 50%; top: calc(66 * var(--u)); margin-left: calc(-8 * var(--u)); border: calc(8 * var(--u)) solid transparent; border-top: calc(11 * var(--u)) solid #ff5a4e; border-bottom: 0; }
+#ro-txt { position: absolute; top: calc(208 * var(--u)); width: 100%; text-align: center; font-size: calc(17 * var(--u)); line-height: 1.3; color: #ffd23f; }
+
+/* Cartas da Fase Maluca. */
+#cartas header { position: absolute; left: 0; right: 0; top: calc(9 * var(--u)); display: flex; justify-content: center; align-items: center; gap: calc(8 * var(--u)); }
+#c-foto { width: calc(54 * var(--u)); image-rendering: pixelated; border: calc(1.5 * var(--u)) solid #5d5170; }
+#cartas header small { display: block; font-size: calc(6 * var(--u)); color: #cfc4e2; } #cartas h2 { font-weight: 400; font-size: calc(14 * var(--u)); line-height: 1.2; color: #ffd23f; }
+#c-quem { position: absolute; top: calc(47 * var(--u)); width: 100%; display: flex; justify-content: center; align-items: center; gap: calc(6 * var(--u)); font-size: calc(9 * var(--u)); }
+#c-quem canvas { width: calc(30 * var(--u)); image-rendering: pixelated; } #c-quem b { font-weight: 400; }
+#c-cartas { position: absolute; top: calc(77 * var(--u)); width: 100%; display: flex; justify-content: center; gap: calc(12 * var(--u)); }
+.carta { width: calc(132 * var(--u)); height: calc(160 * var(--u)); padding: calc(5 * var(--u)); background: #43395a; border: calc(2 * var(--u)) solid #1d1430; text-align: center; transition: transform .3s, opacity .3s; }
+.carta small { display: block; font-size: calc(6 * var(--u)); color: #cfc4e2; margin-bottom: calc(3 * var(--u)); }
+.carta .arte { display: grid; place-items: center; height: calc(72 * var(--u)); } .carta canvas { width: calc(48 * var(--u)); image-rendering: pixelated; }
+.carta b { display: block; font-weight: 400; font-size: calc(8 * var(--u)); line-height: 1.3; color: #ffd23f; margin: calc(5 * var(--u)) 0 calc(2 * var(--u)); } .carta p { font-size: calc(6.5 * var(--u)); line-height: 1.45; }
+.carta.sim { transform: scale(1.06); background: #ffd23f; } .carta.sim small, .carta.sim b, .carta.sim p { color: #1d1430; } .carta.nao { opacity: .3; transform: scale(.94); }
+#c-fim { position: absolute; bottom: calc(8 * var(--u)); width: 100%; text-align: center; font-size: calc(9 * var(--u)); color: #ffd23f; }
+#selo { position: absolute; left: calc(6 * var(--u)); bottom: calc(6 * var(--u)); padding: calc(1 * var(--u)) calc(5 * var(--u)); background: #ffd23f; color: #1d1430; font-size: calc(6 * var(--u)); }
+#game.ponta { transform: rotate(180deg); } #game.espelho { transform: scaleX(-1); }
+#score > div { border-bottom: calc(1.6 * var(--u)) solid transparent; }
+#ro-duplas { position: absolute; bottom: calc(10 * var(--u)); width: 100%; display: flex; justify-content: center; gap: calc(10 * var(--u)); font-size: calc(6.5 * var(--u)); }
+#ro-duplas span { display: flex; align-items: center; gap: calc(3 * var(--u)); padding-bottom: calc(1 * var(--u)); border-bottom: calc(2 * var(--u)) solid; } #ro-duplas canvas { width: calc(18 * var(--u)); image-rendering: pixelated; }
+#resenha { font-size: calc(6 * var(--u)); color: #ffd23f; }
+
+/* Fim de partida: prêmios e placar guardado. */
+#premios { position: absolute; inset: 0; background: #2a1c42; text-align: center; }
+#premios h2 { margin-top: calc(18 * var(--u)); font-weight: 400; font-size: calc(17 * var(--u)); color: #ffd23f; }
+#p-lista { display: flex; justify-content: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); }
+#p-lista div { width: calc(108 * var(--u)); padding: calc(8 * var(--u)) calc(4 * var(--u)); background: #43395a; font-size: calc(7 * var(--u)); line-height: 1.45; }
+#p-lista canvas { display: block; width: calc(76 * var(--u)); margin: 0 auto calc(6 * var(--u)); image-rendering: pixelated; } #p-lista b, #p-lista span, #p-lista small { display: block; font-weight: 400; } #p-lista b { font-size: calc(8.5 * var(--u)); color: #ffd23f; } #p-lista span { font-size: calc(9 * var(--u)); } #p-lista small { font-size: calc(6 * var(--u)); }
+#p-resenha { position: absolute; bottom: calc(14 * var(--u)); width: 100%; font-size: calc(7.5 * var(--u)); }

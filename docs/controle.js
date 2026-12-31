@@ -103,8 +103,8 @@ function render() {
   if (lobby) { const n = PROGRESSO.tudo ? 0 : PROGRESSO.s.novos.length; $('quantos').className = n ? 'novo' : ''; $('quantos').textContent = n ? `${n} NOVO${n > 1 ? 'S' : ''}! toque para ver` : PROGRESSO.tudo ? 'trocar personagem' : `trocar (${PROGRESSO.total()} de ${FANTASIAS.length})`; }
   if (!lobby) vestiario(false); else if (!$('vest').hidden) pintaVest();
   $('visual').hidden = false;
-  const regra = state.phase === 'ready' && state.regra;
-  $('lobby').hidden = !lobby; $('play').hidden = lobby || !!regra; $('ready').hidden = !regra;
+  const regra = state.phase === 'ready' && state.regra, carta = state.carta || (state.aposta && { aposta: state.aposta });
+  $('lobby').hidden = !lobby; $('play').hidden = lobby || !!regra || !!carta; pintaCarta(carta); $('ready').hidden = !regra;
   if (regra) {
     $('g-nome').textContent = regra.nome; $('g-tip').textContent = regra.tip; $('g-dicas').textContent = '';
     for (const d of regra.dicas) { const li = document.createElement('li'); li.textContent = d; $('g-dicas').append(li); }
@@ -124,7 +124,7 @@ function render() {
     if (document.activeElement !== q) q.value = state.musica;
     q.onchange = () => { tell({ t: 'cmd', c: 'musica:' + q.value }); q.blur(); };
   }
-  $('start').disabled = state.count < 2;
+  $('start').disabled = state.count < 2; $('zera').hidden = !state.temPlacar || $('x-lista').hidden; pintaExtras();
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
   const dead = state.phase === 'play' && !state.alive;
   $('info').textContent = lobby ? '' : state.info;
@@ -145,11 +145,11 @@ function render() {
       sel.textContent = '';
       for (const [v, n] of state.provas) sel.append(new Option(n, v));
     }
-    if (state.only) sel.value = state.only; $('l-prova').hidden = !state.only; $('rounds').hidden = state.modo === 'todas';
+    if (state.only) sel.value = state.only; $('l-prova').hidden = !state.only; $('rounds').hidden = !['coroa', 'uma'].includes(state.modo);
     const fora = state.fora || [], total = state.provas.length;
     $('escolher').hidden = !!state.only; if (state.only) abrirLista(false);
     $('escolher').textContent = `${$('lista').hidden ? 'escolher provas' : 'fechar'}: ${total - fora.length} de ${total}`;
-    if (!$('lista').children.length) { // monta uma vez só, para o cartão não sumir debaixo do dedo
+    const quais = state.provas.map((q) => q[0]).join(); if ($('lista').dataset.k !== quais) { $('lista').dataset.k = quais; $('lista').textContent = ''; // monta uma vez só, para o cartão não sumir debaixo do dedo
       for (const [v, n] of state.provas) {
         const b = document.createElement('button'), im = document.createElement('img');
         im.src = `fotos/${v}.png`; im.alt = ''; im.onerror = () => im.remove();
@@ -163,9 +163,26 @@ function render() {
   }
   document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === state.modo));
 }
+// Extras que quem manda pode desligar: fantasma, aposta, roleta, replay e prêmios.
+$('b-extras').onclick = () => { $('x-lista').hidden = !$('x-lista').hidden; render(); };
+function pintaExtras() {
+  const v = state.extras || [], box = $('x-lista'); $('extras').hidden = !v.length; const aberto = !box.hidden; $('b-extras').setAttribute('aria-expanded', aberto);
+  $('b-extras').textContent = aberto ? 'fechar extras' : `extras: ${v.filter((q) => q[2]).length} de ${v.length} ligados`;
+  if (box.children.length !== v.length) box.replaceChildren(...v.map(([k]) => { const b = document.createElement('button'); b.onclick = () => tell({ t: 'cmd', c: 'extra:' + k }); return b; }));
+  v.forEach(([, n, on], i) => { const b = box.children[i], t = `${n}: ${on ? 'ligado' : 'desligado'}`; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', on); });
+}
+// Fase Maluca: quem está em último escolhe uma das três cartas.
+let cartaVista = '';
+function pintaCarta(c) {
+  $('carta').hidden = !c; const k = c ? JSON.stringify(c) : ''; if (k === cartaVista) return; cartaVista = k; if (!c) return;
+  $('ca-txt').textContent = c.aposta ? 'Quem vai ganhar? Aposte!' : c.opcoes ? 'Escolha uma carta!' : c.txt; $('ca-lista').textContent = '';
+  (c.aposta || []).forEach(([num, nome, fant, cor]) => { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = nome; b.append(rosto(fant, cor), n); b.onclick = () => tell({ t: 'cmd', c: 'aposta:' + num }); $('ca-lista').append(b); });
+  (c.opcoes || []).forEach(([tipo, nome, txt, cor], i) => { const b = document.createElement('button'), s = document.createElement('small'), n = document.createElement('b'); s.textContent = tipo; s.style.background = cor; n.textContent = nome; b.append(s, n, txt); b.onclick = () => tell({ t: 'cmd', c: 'carta:' + i }); $('ca-lista').append(b); });
+}
 document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: 'modo:' + b.dataset.m }); });
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
 
+confirma($('zera'), () => tell({ t: 'cmd', c: 'zera' }));
 for (const k of ['skip', 'pausar']) $(k).addEventListener('click', () => openMenu(false));
 // Vestiário: o aparelho guarda a escolha para a próxima festa.
 function dress(f, c) { store.set('visual', `${f}:${c}`); tell({ t: 'cmd', c: `visual:${f}:${c}` }); }
@@ -186,7 +203,7 @@ function vestiario(on) {
   }
   pintaVest(); $('v-grade').querySelector('.vendo').scrollIntoView({ block: 'nearest' });
   // Prévia andando no palco.
-  let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 27); g.drawImage(makeSprite(vendo + ela, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
+  let n = 0; const passo = () => { const g = $('v-boneco').getContext('2d'); g.clearRect(0, 0, 34, 31); g.drawImage(makeSprite(vendo + ela, state.skin, false, PROGRESSO.livre(vendo) ? 1 + n++ % 2 : 0), 0, 0); }; passo(); animado = setInterval(passo, 170);
 }
 function pintaVest() {
   const F = fantasia(vendo + ela), ok = PROGRESSO.livre(vendo), t = F.trava;

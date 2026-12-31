@@ -23,6 +23,19 @@
     <div id="r-turma"></div>
     <p id="r-fim">Leu? Aperta PRONTO no celular</p>
   </section>
+  <section id="roleta" hidden>
+    <h2>QUAL VAI SER?</h2>
+    <div id="ro-fita"></div><i id="ro-mira"></i>
+    <p id="ro-txt"></p><div id="ro-duplas"></div>
+  </section>
+  <section id="cartas" hidden>
+    <header><img id="c-foto" alt=""><div><small>Próxima prova</small><h2 id="c-prova"></h2></div></header>
+    <p id="c-quem"></p>
+    <div id="c-cartas"></div>
+    <p id="c-fim"></p>
+  </section>
+  <section id="premios" hidden><h2>OS DESTAQUES DA LAJE</h2><div id="p-lista"></div><p id="p-resenha"></p></section>
+  <div id="selo" hidden></div>
   <section id="lobby">
     <h1>FESTA<br><span>NA LAJE</span></h1>
     <div id="join">
@@ -32,6 +45,7 @@
     <div id="how">
       <p>sala <b id="code">----</b></p>
       <p id="versao"></p>
+      <p id="resenha"></p>
     </div>
     <p id="hint"></p>
   </section>
@@ -50,13 +64,17 @@
 <script src="jogos/rei-ar.js"></script>
 <script src="jogos/rei-rua.js"></script>
 <script src="jogos/rei-festa.js"></script>
+<script src="jogos/rei-dupla.js"></script>
+<script src="jogos/rei-malandra.js"></script>
 <script src="jogos/rei.js"></script>
+<script src="jogos/sorteio.js"></script>
+<script src="jogos/resenha.js"></script>
 <script src="jogos/treta.js"></script>
 <script src="jogos/laje.js"></script>
 <script src="regras.js"></script>
 <script src="musica.js"></script>
 <script src="tv.js"></script>
-<script>if (/[?&]teste=/.test(location.search)) document.write('<script src="teste.js"><\/script><script src="teste-fases.js"><\/script>'); // laboratório, ver teste.js</script>
+<script>if (/[?&]teste=/.test(location.search)) document.write('<script src="teste.js"><\/script>'); // laboratório, ver teste.js</script>
 <script src="acordada.js"></script>
 </body>
 </html>

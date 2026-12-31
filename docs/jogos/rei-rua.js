@@ -111,10 +111,8 @@ const RUA = {
   poe(g, O, tipo, cor, dir, c, r, z = 0) { const f = this.figura(tipo, cor, dir), [x, y] = this.tela(c - f.w / 2, r + .14, z); g.drawImage(f.im, this.crisp(O[0] + x) - f.ox, this.crisp(O[1] + y) - f.oy, f.W, f.H); },
   // Boneco sem quadradinhos: dobra duas vezes a figura, arredondando os degraus, e reduz para o tamanho da tela.
   lisos: new Map(),
-  liso(p, vira, passo, costas) {
-    const chave = `${p.fant}/${p.skin}/${vira}/${passo}/${costas}`; if (this.lisos.has(chave)) return this.lisos.get(chave);
-    if (this.lisos.size > 400) this.lisos.clear();
-    const im = makeSprite(p.fant, p.skin, vira, passo, costas); let w = im.width, h = im.height, a = new Uint32Array(im.getContext('2d').getImageData(0, 0, w, h).data.buffer);
+  alisa(im) {
+    let w = im.width, h = im.height, a = new Uint32Array(im.getContext('2d').getImageData(0, 0, w, h).data.buffer);
     for (let n = 0; n < 2; n++) {
       const b = new Uint32Array(w * h * 4), px = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : a[y * w + x];
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -123,15 +121,20 @@ const RUA = {
       }
       a = b; w *= 2; h *= 2;
     }
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0);
-    const o = document.createElement('canvas'); o.width = 31 * this.E; o.height = Math.round(24.6 * this.E); const s = o.getContext('2d'); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high'; s.drawImage(cv, 0, 0, o.width, o.height);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0); return cv;
+  },
+  liso(p, vira, passo, costas) {
+    const chave = `${p.fant}/${p.skin}/${vira}/${passo}/${costas}`; if (this.lisos.has(chave)) return this.lisos.get(chave);
+    if (this.lisos.size > 400) this.lisos.clear();
+    const cv = this.alisa(makeSprite(p.fant, p.skin, vira, passo, costas));
+    const o = document.createElement('canvas'); o.width = 31 * this.E; o.height = Math.round(28.2 * this.E); const s = o.getContext('2d'); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high'; s.drawImage(cv, 0, 0, o.width, o.height);
     this.lisos.set(chave, o); return o;
   },
   // Boneco no meio do bloco; alto = altura do pulo. O chão embaixo dele tem um aro na cor do jogador.
   pessoa(g, O, p, c, r, z, alto, costas, passo) {
     const [x, y] = this.tela(c, r + .36, z), X = this.crisp(O[0] + x), Y = this.crisp(O[1] + y), k = 1 - alto * .025, o = this.liso(p, p.fx < 0, passo, costas);
     this.bola(g, X, Y, 8.6 * k, 4 * k, 'rgba(20,14,34,.42)'); g.strokeStyle = COLORS[p.skin].c; g.lineWidth = 1.2; g.beginPath(); g.ellipse(X, Y, 8.6 * k, 4 * k, 0, 0, 6.29); g.stroke();
-    g.drawImage(o, X - 15.5, this.crisp(Y - 21 - alto), 31, o.height / this.E);
+    g.drawImage(o, X - 15.5, this.crisp(Y - 24.6 - alto), 31, o.height / this.E);
   },
   // Chão de várias fileiras, pronto de uma vez. A área fora das 13 colunas fica mais escura.
   C0: -12, C1: 24,

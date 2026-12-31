@@ -1,105 +1,19 @@
 'use strict';
 // LABORATÓRIO: só carrega com ?teste=... no endereço da TV. O jogo normal não usa nada daqui.
-//   ?teste=corpo        bonecos mais altos, com braços
 //   ?teste=liso         cenário liso, no dobro da resolução (liso2: bonecos lisos também)
-//   ?teste=fases        provas em teste (teste-fases.js)
-// Dá para juntar: ?teste=corpo,liso,fases
 const TESTE = new Set((new URLSearchParams(location.search).get('teste') || '').split(','));
 
-// Imagens especiais: .alto = boneco novo (34x31, os pés no mesmo lugar dos antigos 34x27); .liso = quantas vezes a imagem é maior que o tamanho em que aparece.
+// Imagens .liso: quantas vezes a imagem é maior que o tamanho em que aparece. Boneco com .fino é trocado pela versão lisa.
 {
   const P = CanvasRenderingContext2D.prototype, desenha = P.drawImage;
   P.drawImage = function (im, ...a) {
-    if (im.sobe) a[1] -= im.sobe;
-    const e = im.liso;
-    if (e) {
-      if (a.length === 2) a.push(im.width / e, im.height / e); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= e;
-      const antes = this.imageSmoothingEnabled; this.imageSmoothingEnabled = true; desenha.call(this, im, ...a); this.imageSmoothingEnabled = antes; return;
-    }
-    if (im.alto && !im.cru) {
-      const q = im.fino || im;
-      if (a.length === 2) a = [a[0], a[1] - 4, 34, 31]; else if (a.length === 4) { const k = a[3] / 27; a = [a[0], a[1] - 4 * k, a[2], 31 * k]; }
-      else if (a[3] < 27) a[1] += 0; // só o pedaço de cima (na piscina): a cabeça já está no lugar certo
-      if (q !== im && a.length === 4) { const antes = this.imageSmoothingEnabled; this.imageSmoothingEnabled = true; desenha.call(this, q, ...a); this.imageSmoothingEnabled = antes; return; }
-    }
-    desenha.call(this, im, ...a);
+    const e = im.liso || (im.fino && 4), q = im.fino || im;
+    if (!e) return desenha.call(this, im, ...a);
+    if (a.length === 2) a.push(q.width / e, q.height / e); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= e;
+    const antes = this.imageSmoothingEnabled; this.imageSmoothingEnabled = true; desenha.call(this, q, ...a); this.imageSmoothingEnabled = antes;
   };
 }
-
-// ---------- corpo novo ----------
-// A cabeça é a de sempre. O tronco e as pernas esticam 4 pontos e os braços entram por cima, então toda fantasia funciona sem ser redesenhada.
-const CORPO = {
-  // linha antiga (17 a 25) -> linha nova
-  desce: [17, 18, 20, 21, 23, 24, 26, 28, 29],
-  linha(y) { return y <= 17 ? y : y >= 25 ? y + 4 : this.desce[y - 17]; },
-  // Acabamento feito à mão: manga, mão, comprimento da manga e detalhes da roupa.
-  mao: {
-    funkeiro: { manga: '#f7f1e6', mao: PELE[0], ate: 20, extra({ R, c }) { R('#d8cfbf', 12, 22, 10, 1); R(c, 9, 21, 2, 1); R('#ffc21a', 23, 21, 2, 1); R('#2c4a86', 16, 24, 2, 3); } },
-    morcego: { manga: '#6d7391', mao: '#30345a', ate: 21, extra({ R }) { R('#565c7c', 12, 21, 10, 1); R('#ffd23f', 16, 22, 2, 1); R('#4c5170', 13, 20, 1, 2); R('#4c5170', 20, 20, 1, 2); } },
-    cangaceiro: { manga: '#b9834a', mao: PELE[1], ate: 21, extra({ R }) { R('#8a5a30', 9, 21, 2, 1); R('#8a5a30', 23, 21, 2, 1); R('#ffd23f', 16, 23, 2, 1); R('#d9a566', 19, 20, 2, 2); } },
-    capivara: { manga: '#a8703f', mao: '#7a4a28', ate: 22, extra({ R }) { R('#c08a55', 14, 19, 6, 4); } },
-    ninja: { manga: '#34374f', mao: '#5b607f', ate: 21, extra({ R, c }) { R('#4a4e6c', 13, 18, 1, 4); R('#4a4e6c', 20, 18, 1, 4); R(c, 12, 23, 10, 1); } },
-    astronauta: { manga: '#f2f4fa', mao: '#aab2c5', ate: 21, extra({ R, c }) { R(c, 9, 20, 2, 1); R(c, 23, 20, 2, 1); R('#aab2c5', 14, 21, 6, 1); } },
-    cejota: { manga: '#955436', mao: '#955436', ate: 22 }, tomasversatil: { manga: '#48d6cf', mao: '#ffc191', ate: 19 }, claudinhomudo: { manga: '#302e39', mao: '#ffca9e', ate: 22 },
-  },
-  prontos: new Map(),
-  faz(fant, cor, flip, passo, costas, auto) {
-    const F = fantasia(fant), { c, d } = COLORS[cor], cv = document.createElement('canvas'); cv.width = 34; cv.height = 31;
-    const s = cv.getContext('2d'), L = (y) => this.linha(y), solto = []; if (flip) { s.translate(34, 0); s.scale(-1, 1); }
-    let sem = null, guarda = false;
-    const P = (q, x, y, w, h) => { s.fillStyle = q === 'c' ? c : q; s.fillRect(x, y, w, h); };
-    const R = (q, x, y, w, h) => { if (sem && sem.includes(`${x},${y},${w},${h}`)) return; const a = L(y), b = Math.max(1, L(y + h) - a); P(q, x, a, w, b); if (guarda && y + h > 14 && (x < 9 || x + w > 25)) solto.push([q, x, a, w, b]); };
-    const O = (q, x, y, w, h, r) => { for (let i = 0; i < h; i++) { const z = Math.max(0, r - i, r - (h - 1 - i)); R(q, x + z, y + i, w - 2 * z, 1); } };
-    const kit = { R, O, c, d, k: passo, olhos() { for (const x of OLHOS) { R('#ffffff', x - 1, 12, 2, 3); R(INK, x, 13, 1, 2); } } };
-    if (F.tras && !costas) F.tras(kit); if (F.cabelo && !costas) PENTEADOS[F.cabelo[0]](kit, F.cabelo[1]);
-    // Pernas de 5 pontos: a de trás dobra no passo.
-    [12, 18].forEach((x, i) => { const h = passo === i + 1 ? 4 : 5; P(F.perna, x, 24, 4, h - 1); P(F.pe, x, 23 + h, 4, 1); }); P(F.perna, 12, 23, 10, 1);
-    O(F.pele, 10, 9, 14, 12, 2); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
-    guarda = true; sem = F.sem; F.frente(kit); sem = null; if (F.rosto) F.rosto(kit); guarda = false;
-    if (costas) {
-      const [q, y] = F.nuca; O(q, 10, y, 14, 17 - y, y < 10 ? 2 : 0); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1); F.costas(kit); solto.length = 0;
-      if (F.cabelo) { const [x, w, h] = NUCAS[F.cabelo[0]]; R(F.cabelo[1], x, Math.max(y, 10), w, h); if (F.cabelo[0] === 'trancas') PENTEADOS.trancas(kit, F.cabelo[1]); }
-    }
-    const m = !auto && this.mao[F.id], crua = { R: P, c, d }; if (m && m.extra && !costas) m.extra(crua);
-    // Braços: ombro na linha da roupa, um risco escuro separando do tronco e a mão embaixo. Balançam no passo.
-    const manga = m ? m.manga : F.roupa, mao = m ? m.mao : F.pele, ate = m ? m.ate : 20;
-    for (const [x, risco, z] of [[8, 11, passo === 1 ? -1 : passo === 2 ? 1 : 0], [23, 22, passo === 1 ? 1 : passo === 2 ? -1 : 0]]) {
-      s.clearRect(x === 8 ? 8 : 23, 17, 3, 7 + (z > 0)); P(manga, x + (x === 8 ? 1 : 0), 17, 2, 1); P(manga, x, 18, 3, ate - 17 + z); P(mao, x, ate + 1 + z, 3, Math.max(1, 23 - ate)); P(INK, risco, 19, 1, 4 + z);
-    }
-    for (const q of solto) P(...q); // espada, asa, guitarra: na frente do braço
-    const o = document.createElement('canvas'); o.width = 34; o.height = 31; const t = o.getContext('2d');
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) t.drawImage(cv, x, y);
-    t.globalCompositeOperation = 'source-in'; t.fillStyle = INK; t.fillRect(0, 0, 34, 31); t.globalCompositeOperation = 'source-over'; t.drawImage(cv, 0, 0);
-    o.alto = true; return o;
-  },
-  // Dobra duas vezes arredondando os degraus (a mesma conta do boneco da Travessia).
-  alisa(im) {
-    let w = im.width, h = im.height, a = new Uint32Array(im.getContext('2d').getImageData(0, 0, w, h).data.buffer);
-    for (let n = 0; n < 2; n++) {
-      const b = new Uint32Array(w * h * 4), px = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : a[y * w + x];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const e = px(x, y), c = px(x, y - 1), f = px(x, y + 1), l = px(x - 1, y), r = px(x + 1, y), i = y * 4 * w + x * 2, ok = c !== f && l !== r;
-        b[i] = ok && l === c ? l : e; b[i + 1] = ok && c === r ? r : e; b[i + 2 * w] = ok && l === f ? l : e; b[i + 2 * w + 1] = ok && f === r ? r : e;
-      }
-      a = b; w *= 2; h *= 2;
-    }
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.buffer), w, h), 0, 0); return cv;
-  },
-};
-if (TESTE.has('corpo')) {
-  if (!TESTE.has('liso') && !TESTE.has('liso2')) { const nome = LAJE.nome; LAJE.nome = function (p) { const n = nome.call(this, p); return n && [n[0], n[1] - 4]; }; }
-  makeSprite = function (fant, cor, flip = false, passo = 0, costas = false) {
-    const k = `${fant}/${cor}/${flip}/${passo}/${costas}`; let im = CORPO.prontos.get(k);
-    if (!im) { im = CORPO.faz(fant, cor, flip, passo, costas); if (TESTE.has('liso2')) im.fino = CORPO.alisa(im); CORPO.prontos.set(k, im); } return im;
-  };
-  // Na Travessia o boneco já é liso e tem tamanho próprio.
-  RUA.liso = function (p, vira, passo, costas) {
-    const k = `${p.fant}/${p.skin}/${vira}/${passo}/${costas}`; if (this.lisos.has(k)) return this.lisos.get(k); if (this.lisos.size > 400) this.lisos.clear();
-    const o = document.createElement('canvas'); o.width = 31 * this.E; o.height = Math.round(28.2 * this.E); o.sobe = 3.6; const s = o.getContext('2d'); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high'; s.drawImage(CORPO.alisa(makeSprite(p.fant, p.skin, vira, passo, costas)), 0, 0, o.width, o.height); this.lisos.set(k, o); return o;
-  };
-  // Cópias da página (placar e regra): sem o deslocamento, para o rosto cair no lugar.
-  recorte = function (fant, cor, x, y, w, h) { const im = makeSprite(fant, cor), o = document.createElement('canvas'); o.width = w; o.height = h === 27 ? 31 : h; const f = im.fino; im.cru = true; o.getContext('2d').drawImage(im, -x, -y); im.cru = false; im.fino = f; return o; };
-}
+if (TESTE.has('liso2')) { const faz = CORPO.faz; CORPO.faz = function (...a) { const im = faz.apply(this, a); im.fino = RUA.alisa(im); return im; }; bonecos.clear(); }
 
 // ---------- cenário liso ----------
 // Mesmas fases e mesmas medidas, com o dobro de pontos na tela e formas de verdade no lugar dos quadradinhos.
@@ -208,6 +122,6 @@ if (TESTE.has('liso') || TESTE.has('liso2')) {
         const px = x + 3 + Math.sin(clock * .5) * 12, py = y - 5 + Math.sin(clock * 2) * .6; LISO.bola(g, '#e8b21e', px, py + 1, 4.4, 2.6); LISO.bola(g, '#ffd23f', px, py, 4, 2.4); LISO.bola(g, '#ffd23f', px + 3, py - 3, 2.2); LISO.bola(g, '#ff8a2b', px + 5.4, py - 2.6, 1.2, .7); LISO.bola(g, '#1d1430', px + 3.6, py - 3.6, .5); return; }
       g.fillStyle = '#ffe27a'; g.beginPath(); g.ellipse(x, y, rx + 4, ry + 4, 0, .3, Math.PI - .3); g.ellipse(x, y, rx, ry, 0, Math.PI - .3, .3, true); g.fill(); for (let i = -2; i < 3; i++) LISO.bola(g, i % 2 ? '#ff5a4e' : '#ffffff', x + i * 11, y + ry + 2 - Math.abs(i) * 1.6, 1.8, 1);
     },
-    nome(p) { const a = this.gente.get(p); return a && [a.x * 4, a.y * 4 - (a.lugar.faz === 'nada' && !a.anda ? 84 : TESTE.has('corpo') ? 132 : 124)]; },
+    nome(p) { const a = this.gente.get(p); return a && [a.x * 4, a.y * 4 - (a.lugar.faz === 'nada' && !a.anda ? 84 : 132)]; },
   }); LAJE.fundo = null; REI.ceus = {}; setCanvas(false);
 }

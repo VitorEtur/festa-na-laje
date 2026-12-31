@@ -31,7 +31,8 @@ function teclas() {
   const m = state, t = [];
   if (!m) return;
   if (m.phase === 'lobby') t.push(['ENTER', 'começar'], ['WASD', 'andar'], ['ESPAÇO', m.side || m.game === 'rei' ? 'pular' : 'ação'], ['J', 'ação']);
-  else if (m.phase === 'ready') t.push(['ENTER', m.regra && m.regra.pronto ? 'começar já (libera em 12 s)' : 'PRONTO']);
+  else if (m.aposta) t.push(...m.aposta.map((q, i) => [String(i + 1), 'apostar em ' + q[1]]));
+  else if (m.carta) { if (m.carta.opcoes) t.push(['1 2 3', 'escolher a carta']); } else if (m.phase === 'ready') t.push(['ENTER', m.regra && m.regra.pronto ? 'começar já (libera em 12 s)' : 'PRONTO']);
   else if (m.side) t.push(['WASD', 'andar'], ['ESPAÇO', 'pular'], ['J', (m.act || 'tranco').toLowerCase()]);
   else t.push(['WASD', 'andar'], ['ESPAÇO ou J', m.ammo ? 'chinelo' : 'tranco']);
   if (['count', 'play', 'end'].includes(m.phase)) t.push(['ENTER', m.pausado ? 'continuar' : 'pausar']);
@@ -56,6 +57,7 @@ function tecla(e, on) {
     return manda(on ? 'keydown' : 'keyup', e.code, e.repeat);
   }
   if (!on || e.repeat) return;
+  const n = e.code.match(/^(?:Digit|Numpad)([1-6])$/); if (n && state.aposta && state.aposta[n[1] - 1]) { e.preventDefault(); return comando('aposta:' + state.aposta[n[1] - 1][0]); } if (n && state.carta && state.carta.opcoes) { e.preventDefault(); return comando('carta:' + (n[1] - 1)); }
   if (!pad.contentDocument.getElementById('vest').hidden && ['Enter', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Enter' && e.target.matches && e.target.matches('#v-grade button')) e.target.click(); else pad.contentDocument.getElementById('v-ok').click(); return; } // com o vestiário aberto, Enter escolhe ou fecha
   const campo = state.phase === 'lobby' && !!e.target.matches && e.target.matches('button, select, input');
   if (e.code === 'Enter' || e.code === 'NumpadEnter') {

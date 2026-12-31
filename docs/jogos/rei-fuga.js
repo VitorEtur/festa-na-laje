@@ -76,7 +76,7 @@ const FUGA = {
       const [x, chao] = P(p.x, 0, this.ZP), y = chao - p.y * f / this.ZP, sombra = Math.max(8, 30 - p.y * 12) * e;
       g.fillStyle = 'rgba(29,20,48,.45)'; g.fillRect(Math.round(x - sombra / 2), Math.round(chao - 2 * e), Math.round(sombra), Math.max(1, Math.round(4 * e)));
       const w = BW * 2 * e * (p.baixo ? 1.15 : 1), h = BH * 2 * e * (p.baixo ? .55 : 1);
-      g.drawImage(makeSprite(p.f, p.c, false, p.passo, true), Math.round(x - w / 2), Math.round(y - h * 25 / 27), Math.round(w), Math.round(h));
+      g.drawImage(makeSprite(p.f, p.c, false, p.passo, true), Math.round(x - w / 2), Math.round(y - h * 29 / 31), Math.round(w), Math.round(h));
       if (p.bolha) bolha(g, x, y - h * .42, p.bolha, 2 * e);
       if (p.tonto) { g.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) g.fillRect(x + Math.cos(clock * 9 + i * 2.1) * 15 | 0, y - 46 + Math.sin(clock * 9 + i * 2.1) * 4 | 0, 3, 3); }
     } });

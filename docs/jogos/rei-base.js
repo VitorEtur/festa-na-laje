@@ -86,7 +86,7 @@ PROVAS.push({
     for (const o of J.ossos) if (!o.parou) { o.vy = Math.min(300, o.vy + 800 * dt); const y = o.y + o.vy * dt; if ('#=B'.includes(J.at(o.x, y))) { o.y = Math.floor(y / 16) * 16; o.parou = true; } else o.y = y; }
     J.ossos = J.ossos.filter((o) => o.y < J.H + 20);
     if (c.by) {
-      const p = c.by, k = J.casas.find((q) => q.p === p); c.x = p.x; c.y = p.y - 13;
+      const p = c.by, k = J.casas.find((q) => q.p === p); c.x = p.x; c.y = p.y - 17;
       if (k && Math.abs(p.x - k.x) < 22 && Math.abs(p.y - k.y) < 12) {
         p.pts++; p.note = `${p.pts}/${this.META}`; puff(k.x, k.y - 10, 24, '#ffd23f'); sfx('win'); say(`${p.name} levou a coroa para casa!`); toPhone(p, { t: 'buzz', ms: [60, 40, 120] });
         this.centro(J, 1.5); if (p.pts >= this.META || J.t > this.TEMPO) return J.finish(p);

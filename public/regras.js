@@ -9,14 +9,14 @@ const D = {
   boneco(q, x, pe, { esq = false, corre = false, some = 0 } = {}) {
     const [f, c] = this.quem[q], g = this.g;
     if (some >= 1) return;
-    g.globalAlpha = 1 - some; g.drawImage(makeSprite(f, c, esq, corre ? 1 + Math.floor(clock * 9) % 2 : 0), Math.round(x) - 17, Math.round(pe) - 25); g.globalAlpha = 1;
+    g.globalAlpha = 1 - some; g.drawImage(makeSprite(f, c, esq, corre ? 1 + Math.floor(clock * 9) % 2 : 0), Math.round(x) - 17, Math.round(pe) - 29); g.globalAlpha = 1;
   },
   chao(x0 = 0, x1 = 160) { for (let x = x0; x < x1; x += 16) this.g.drawImage(REI.tile.top[(x / 16 | 0) % 3], x, CHAO); },
   tabua(x, y, n) { for (let i = 0; i < n; i++) this.g.drawImage(REI.tile['='], x + i * 16, y); },
   img(im, x, y) { this.g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); },
   bum(x, y, k) { if (k < 0 || k > 1) return; const g = this.g; g.globalAlpha = 1 - k; for (const [c, z] of [['#ff5a2e', 16], ['#ffb02e', 11], ['#fff3df', 6]]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, z * (.5 + k * .6), 0, 7); g.fill(); } g.globalAlpha = 1; },
   texto(s, x, y, cor = '#fff3df') { const g = this.g; g.font = '8px Pixel, monospace'; g.textAlign = 'center'; g.fillStyle = '#1d1430'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.fillText(s, x + a, y + b); g.fillStyle = cor; g.fillText(s, x, y); },
-  coroa(x, pe) { this.img(REI.gold, x, pe - 20); },
+  coroa(x, pe) { this.img(REI.gold, x, pe - 24); },
   aperta(k, on = true) { if (on) this.teclas.add(k); },
 };
 const entre = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));     // 0 antes de a, 1 depois de b
@@ -172,7 +172,7 @@ const REGRAS = {
 D.laje = function (x0, y0, cols, rows, n) { const g = this.g; for (let r = 0; r < rows; r++) for (let c = 0; c < Math.min(cols, n); c++) { g.fillStyle = (r + c) % 2 ? '#c0573f' : '#cc6549'; g.fillRect(x0 + c * 16, y0 + r * 16, 16, 16); g.fillStyle = '#e08a62'; g.fillRect(x0 + c * 16, y0 + r * 16, 16, 1); } };
 
 const REGRA = {
-  atual() { const m = game.mode; return { id: m.id, nome: m.name, tip: m.tip, ...REGRAS[m.id] }; },
+  atual() { const m = game.mode; return { id: m.id, nome: m.name, tip: m.tip, ...(m.regra || REGRAS[m.id]) }; },
   // Texto que vai para o celular.
   ui(p, boss) {
     const r = this.atual(), falta = players.filter((q) => this.falta(q) && !q.bot);

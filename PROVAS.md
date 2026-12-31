@@ -27,12 +27,22 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Parou o Baile | Em teste (nova) | 0.25. Anda enquanto o som toca; parou, quem se mexe volta ao começo do andar. Dá para empurrar os outros na hora da parada. O primeiro no DJ vence. |
 | Guerra de Pipa | Em teste (nova) | 0.25. O bote corta a linha dos outros. 3 pipas; a avoada dá linha dupla; ficar baixo demais perde o vento. |
 | Golzinho | Em teste (nova) | 0.25. Cada um por si, os dois gols valem para todos e o gol é de quem tocou por último. 3 gols ou 70 s; segunda bola aos 28 s. |
+| Varal Humano | Em teste (nova, duplas) | 0.28. A dupla é presa por uma corda. |
+| Dia de Mudança | Em teste (nova, duplas) | 0.28. Cada um numa ponta do sofá; 2 sofás até a casa nova. |
+| Carrinho de Rolimã | Em teste (nova, duplas) | 0.28. Um pilota, o outro pula e empurra; trocam no meio. |
+| Quem Sou Eu | Em teste (nova) | 0.28. Todo mundo igual no meio da multidão: ache os outros sem se entregar. |
+| Chinelão da Neide | Em teste (nova) | 0.28. Um contra todos. Com 2 ou 3 jogadores a Neide é mais lenta e os outros têm mais vidas. |
+| Blecaute | Em teste (nova) | 0.28. No escuro, com lanterna. |
+| Puxadinho | Em teste (nova) | 0.28. Empilhar andares; 2 vitórias levam o pedaço. |
 
-## Laboratório (0.27, ainda não vale para o jogo)
-Só abre por `/teste` ou `?teste=...` no endereço da TV (`public/teste.js` e `public/teste-fases.js`). O jogo normal não carrega nada disso.
-- `corpo`: bonecos mais altos e com braço. Automático para todas as fantasias; o acabamento à mão fica em `CORPO.mao`.
+## Modos e extras (0.28)
+- **Duplas** é um modo à parte: parceiro fixo, coroa por dupla, provas de dupla alternadas com as normais (nas normais, a vitória de um vale para os dois). As provas de dupla (`dupla: true`) não saem nos outros modos. Robô completa até 4 e quando sobra alguém.
+- **Fase Maluca**: antes de cada prova, quem está em último escolhe 1 de 3 cartas (bagunça para todos, vantagem ou castigo). `public/jogos/sorteio.js`.
+- **Extras** (`public/jogos/resenha.js`): fantasma, aposta, replay, prêmios, placar de coroas. Quem manda liga e desliga em "extras"; a escolha e o placar ficam guardados na TV.
+
+## Laboratório
+Só abre por `/teste` ou `?teste=...` no endereço da TV (`public/teste.js`). O jogo normal não carrega nada disso.
 - `liso`: cenário e home sem quadradinhos, bonecos em pixel. `liso2`: bonecos lisos também.
-- `fases`: Varal Humano (duplas) e Quem Sou Eu.
 
 ## Personagens de conquistar
 Zeus (1 coroa), Titã Roxo (5 coroas), Curinga (acabar com 25 adversários), Gosma do Ralo (vencer 10 rodadas), Duende (terminar 2 partidas), Papai Noel (terminar 5 partidas), Rei Dourado (vencer 16 provas diferentes).
@@ -46,7 +56,7 @@ O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`pu
 - Nada de prova de ida e volta: percurso tem largada e chegada.
 - Controle: o analógico é o padrão; as setas ficam no menu do celular.
 - A tela inicial é a turma na laje. Só o QR code e o código da sala, sem endereço escrito.
-- Três modos: Rei da Laje (5 pedaços), Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. O antigo jogo Pega a Coroa e a Treta separada foram removidos na 2.3.1 (estão no histórico do GitHub); a Treta continua como prova.
+- Cinco modos: Rei da Laje (5 pedaços), Duplas, Fase Maluca, Todas as provas (uma vez cada, mais coroas ganha) e Uma prova. O antigo jogo Pega a Coroa e a Treta separada foram removidos na 2.3.1 (estão no histórico do GitHub); a Treta continua como prova.
 - Quem manda pode pausar.
 - Nome, vida e pontos ficam só no placar de cima, não na cabeça do boneco.
 - De 2 a 6 jogadores. Mapas menores com 2 ou 3 e mais abertos com 4 a 6.
@@ -55,5 +65,5 @@ O celular entra na sala pelo código ou lendo o QR code da TV com a câmera (`pu
 - Personagem de filme, jogo ou anime não entra igual: vira um original da laje, com nome e visual próprios.
 - A versão do jogo aparece na tela inicial e no celular (`VERSAO` em `public/sprites.js`): aumentar a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23).
 - O código da sala tem 6 letras. Todo mundo pode sair; quem manda pode expulsar (5 minutos fora).
-- Personagem: a bolota de sempre, sem parecer infantil. Sem borda clara, só o contorno escuro (`CONTORNO` em `public/sprites.js` volta com ela).
+- Personagem: cabeça grande, corpo e braços em pixel (0.28). Sem borda clara, só o contorno escuro.
 - Os 5 pedaços se encaixam e formam uma coroa de verdade.

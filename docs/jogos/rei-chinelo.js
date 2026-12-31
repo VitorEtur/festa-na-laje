@@ -120,7 +120,7 @@ PROVAS.push({
     }
     for (const p of vivos()) if (p.esc) this.escudo(p.x + p.fx * 9, p.y + 1);
     if (J.vo) { if (Math.floor(clock * 6) % 2) { g.fillStyle = 'rgba(255,240,160,.35)'; g.beginPath(); g.arc(J.vo.x, J.vo.y, 15, 0, 7); g.fill(); } this.chinelao(J.vo.x, J.vo.y + Math.sin(clock * 5) * 1.5, 0); }
-    for (const p of vivos()) if (p.vo) this.chinelao(p.x, p.y - 21, 0);
+    for (const p of vivos()) if (p.vo) this.chinelao(p.x, p.y - 25, 0);
     for (const s of J.voando) this.chinelao(s.x, s.y, s.t * 16);
   },
   bot(J, p) {

@@ -16,14 +16,34 @@ const REI = {
   // ---------- modos ----------
   // coroa: o primeiro a juntar 5 pedaços. todas: cada prova uma vez, quem tiver mais coroas ganha. Com `only`, é uma prova só.
   modo: 'coroa', vez: 0, total: 0, extra: false, ordem: 0,
+  // maluca: igual ao da coroa, mas quem está em último escolhe uma carta antes de cada prova (sorteio.js).
   todas() { return this.modo === 'todas' && !this.only; },
+  // duplas: parceiro fixo do começo ao fim. As provas de dupla se alternam com as outras; nas outras, a vitória de um vale para os dois.
+  duplas() { return this.modo === 'duplas' && !this.only; },
+  // Provas que podem sair no sorteio. As de dupla só no modo Duplas (ou escolhidas em "uma prova").
+  valem() { return PROVAS.filter((q) => !this.fora.has(q.id) && (this.modo === 'duplas' || !q.dupla)); },
+  disponiveis() { const v = this.valem(); return v.length ? v : PROVAS.filter((q) => !q.dupla); },
+  embaralha() {
+    const mistura = (v) => v.slice().sort(() => Math.random() - .5), v = mistura(this.disponiveis()); if (!this.duplas()) return v;
+    const d = v.filter((q) => q.dupla), s = v.filter((q) => !q.dupla); if (!d.length || !s.length) return v; const out = []; let i = 0;
+    for (const q of s) { out.push(q, d[i++ % d.length]); if (i % d.length === 0) { const u = d[d.length - 1]; d.sort(() => Math.random() - .5); if (d[0] === u && d.length > 1) d.push(d.shift()); } } return out; // a fila sai de trás para a frente: começa por uma de dupla
+  },
+  // Garante que todo mundo tem par. Quem fica sozinho pega o lugar do robô de reserva ou ganha um.
+  ajeitaDuplas() {
+    const robo = () => { const p = newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((q) => q.name === n)), true); if (p) p.reserva = true; return p; };
+    const casado = (p) => p.par && players.includes(p.par) && p.par.par === p; let so = players.filter((p) => !casado(p));
+    if (so.length % 2) { const r = players.find((p) => p.reserva && casado(p)); if (r) { players.splice(players.indexOf(r), 1); so.push(r.par); } else { const p = robo(); if (p) so.push(p); } }
+    while (players.length < 4) { const p = robo(); if (!p) break; so.push(p); }
+    so.sort(() => Math.random() - .5); for (let i = 0; i + 1 < so.length; i += 2) { const [a, b] = [so[i], so[i + 1]]; a.par = b; b.par = a; a.score = b.score = Math.max(a.score, b.score); }
+    let t = 0; for (const p of players) p.time = -1; for (const p of players) if (p.time < 0 && p.par) p.time = p.par.time = t++;
+  },
   // Fim do modo "todas": sem mais provas na fila, decide quem ganhou. Empate vale uma prova extra; se continuar, leva quem chegou primeiro ao placar.
   acabou() {
     if (!this.todas() || !this.playing || this.series || this.bag.length) return false;
     const s = this.placar(), topo = s.filter((p) => p.score === s[0].score);
     if (!s[0].score) { toLobby(); return true; }
     if (topo.length > 1 && !this.extra) {
-      const v = PROVAS.filter((q) => !this.fora.has(q.id)), w = v.filter((q) => q !== this.last);
+      const v = this.disponiveis(), w = v.filter((q) => q !== this.last);
       this.extra = true; this.bag = [(w.length ? w : v)[Math.random() * (w.length || v.length) | 0]]; return false;
     }
     this.playing = false; champion(s[0]); return true;
@@ -35,10 +55,11 @@ const REI = {
   start() {
     if (players.every((p) => !p.score)) { if (!this.playing) { this.bag = []; this.series = null; this.vez = 0; this.extra = false; } this.playing = true; }
     if (this.series && this.only && this.series.mode.id !== this.only) this.series = null;
-    const fresh = !this.series;
+    const fresh = this.nova = !this.series;
+    MALUCA.limpa(); FANTASMA.limpa(); REPLAY.limpa(); this.reis = null;
     if (fresh && !this.only && !this.bag.length) {
-      this.bag = PROVAS.filter((q) => !this.fora.has(q.id)).sort(() => Math.random() - .5);
-      if (this.bag[this.bag.length - 1] === this.last) this.bag.reverse();
+      this.bag = this.embaralha();
+      if (this.bag[this.bag.length - 1] === this.last && !this.duplas()) this.bag.reverse();
       this.total = this.bag.length;
     }
     if (fresh) {
@@ -46,7 +67,9 @@ const REI = {
       for (const p of players) p.wins = 0;
     }
     const m = this.mode = this.series.mode;
-    this.series.round++; this.need = m.long || this.todas() ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
+    // Prova em dupla precisa de 4 ou 6: robôs de reserva completam e vão embora depois.
+    if (this.duplas()) { this.ajeitaDuplas(); for (const p of players) p.wins = p.wins || 0; } else if (!m.dupla) { for (const p of players.filter((q) => q.reserva)) if (players.length > 2) players.splice(players.indexOf(p), 1); } else while (players.length < 4 || players.length % 2) { const p = newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((q) => q.name === n)), true); if (!p) break; p.reserva = true; p.wins = 0; }
+    this.series.round++; this.need = m.long || this.todas() || MALUCA.on() || this.duplas() ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
     this.countTime = 2.7; this.W = m.larga ? 480 : 384; this.H = m.larga ? 270 : 216;
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
@@ -64,8 +87,9 @@ const REI = {
     this.grid.forEach((row, r) => row.forEach((ch, c) => { if (ch === 'S') { from = { x: c * 16 + 8, y: r * 16 + 10 }; row[c] = '.'; } if (ch === 'F') { this.goal = { x: c * 16 + 8, y: r * 16 + 8 }; row[c] = '.'; } }));
     this.from = from;
     const lugar = from ? null : this.largada(players.length).sort(() => Math.random() - .5);
-    for (const p of players) { this.body(p); const s = from || lugar.pop(); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.note = m.lives ? 'x' + p.lives : ''; }
+    for (const p of players) { this.body(p); const s = from || lugar.pop(); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.salva = false; p.note = m.lives ? 'x' + p.lives : ''; }
     if (m.init) m.init(this);
+    for (const p of players) { p.palpite = null; if (p.premio && vidaExtra(p)) p.premio = false; }
   },
   // Largada justa: todo mundo na mesma altura (o andar mais baixo em que cabe a turma) e bem espalhado.
   largada(n) {
@@ -76,7 +100,7 @@ const REI = {
     const v = [...andares.values()], fila = v.filter((a) => a.length >= n * 2).sort((a, b) => b[0].r - a[0].r)[0] || v.sort((a, b) => b.length - a.length)[0];
     return players.map((_, i) => fila[Math.floor((i + .5) * fila.length / n)]);
   },
-  body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, goal: null, fy: 0 }); },
+  body(p) { resetBody(p); Object.assign(p, { grounded: false, coy: 0, jBuf: 0, left: 1, drop: 0, hold: false, back: 0, lock: 0, squash: 0, longe: false, goal: null, fy: 0 }); },
   cell(c, r) {
     if (this.wrap) c = (c + this.cols) % this.cols; else if (c < 0 || c >= this.cols) return '#';
     const row = this.grid[r]; return row ? row[c] : '.';
@@ -107,6 +131,7 @@ const REI = {
   // ---------- cada passo ----------
   step(dt) {
     const play = phase === 'play', m = this.mode;
+    if (play) { MALUCA.passo(dt); FANTASMA.passo(this, dt); }
     if (m.passo) { if (play) this.t += dt; return m.passo(this, dt); } // prova com motor próprio (a fuga em 3D)
     this.moveSaws(dt);
     if (play) {
@@ -115,7 +140,7 @@ const REI = {
       if (m.step) m.step(this, dt);
     }
     if (phase === 'count') return;
-    for (const p of players) if (p.alive) this.move(p, dt);
+    for (const p of players) if (p.alive && !p.longe) this.move(p, dt); // longe: participa, mas não está no mapa (a vizinha do chinelão)
     this.contact();
     this.stepShoes(dt, play);
     for (const b of this.booms) b.t += dt;
@@ -126,6 +151,7 @@ const REI = {
     for (const p of players) {
       if (!p.alive) { if (p.online && p.back > 0 && (p.back -= dt) <= 0) this.comeBack(p); continue; }
       if (!p.online) { this.kill(p, 'saiu de fininho'); continue; }
+      if (p.longe) continue;
       if (m.ceu && this.flood === null && p.y > this.H + 10) { p.y = -8; p.vy = Math.min(p.vy, 90); p.left = 1; } // caiu pelo buraco, volta pelo céu
       if (p.y > this.cam + this.H + 10) this.kill(p, 'caiu da laje');
       else if (this.flood !== null && p.y > this.flood) this.kill(p, 'se afogou na enchente');
@@ -139,24 +165,32 @@ const REI = {
     }
   },
   finish(p) {
-    this.piece = false;
+    this.piece = false; this.recado = '';
+    let par = p && (this.mode.dupla || this.duplas()) ? p.par : null; if (par && par.score > p.score) [p, par] = [par, p]; // os dois ganham; quem está mais perto da coroa vai na frente
     if (p) {
       p.wins = (p.wins || 0) + 1; toPhone(p, { t: 'buzz', ms: [80, 40, 160] });
-      if (p.wins >= this.need || this.series.round >= this.limite) { p.score++; p.chegou = ++this.ordem; this.piece = true; this.series = null; }
+      if (p.wins >= this.need || this.series.round >= this.limite) {
+        for (const q of [par, p]) if (q) { q.score += MALUCA.vale('dobro', q) ? 2 : 1; if (!this.todas()) q.score = Math.min(this.pieces, q.score); q.chegou = ++this.ordem; }
+        this.recado = MALUCA.conta(p); this.piece = true; this.series = null;
+      }
     } else if (this.todas() && this.series.round > 1) this.series = null; // ninguém ganhou duas vezes: segue o baile
-    for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: q === p, pedaco: q === p && this.piece, abates: q.abates || 0 }); q.abates = 0; }
-    if (p && p.score >= this.pieces && !this.todas()) { this.playing = false; return champion(p); }
+    if (p) APOSTA.confere([p, par]);
+    for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: !!p && (q === p || q === par), pedaco: !!p && (q === p || q === par) && this.piece, abates: q.abates || 0 }); q.abates = 0; }
+    if (p && p.score >= this.pieces && !this.todas()) { this.playing = false; this.reis = par && par.score >= this.pieces ? [p, par] : null; return champion(p); }
     this.endTime = this.piece ? 4.2 : 2.6;
     result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
   },
   kill(p, how, by) {
     if (!p.alive) return;
+    if (p.salva && p.online) { // carta da vida extra
+      p.salva = false; p.note = ''; const todos = this.spots, seco = this.flood === null ? todos : todos.filter((s) => s.y < this.flood - 12); if (seco.length) this.spots = seco; this.comeBack(p); this.spots = todos; p.safe = 2; say(`${p.name} usou a vida extra!`); sfx('crown'); return;
+    }
     p.alive = false; p.back = this.mode.respawn || 0;
     if (this.mode.lives) { p.lives--; p.back = p.lives > 0 ? 1 : 0; p.note = 'x' + p.lives; }
     puff(p.x, p.y, 16, COLORS[p.skin].c); shake = 3; sfx('fall');
     toPhone(p, { t: 'buzz', ms: [60, 40, 220] });
     by = by || (p.hitT > 0 ? p.hitBy : null);
-    if (by && by !== p) by.abates = (by.abates || 0) + 1;
+    marca(p, 'quedas'); if (by && by !== p) { by.abates = (by.abates || 0) + 1; marca(by, 'abates'); } else marca(p, 'sozinho');
     say(by && by !== p ? `${by.name} acabou com ${p.name}` : `${p.name} ${how}`);
     if (this.mode.died) this.mode.died(this, p, by);
     refresh();
@@ -176,7 +210,7 @@ const REI = {
   // ---------- corpo ----------
   press(p) { p.jBuf = this.buffer; },
   move(p, dt) {
-    if (p.bot && phase === 'play' && (p.think -= dt) <= 0) { p.think = .08 + Math.random() * .09; this.botMove(p); }
+    if (p.bot && phase === 'play' && (p.think -= dt) <= 0) { p.think = .08 + Math.random() * .09; this.botMove(p); if (MALUCA.vale('trocado', p) && Math.random() < .35) p.ix = -p.ix; }
     for (const k of ['cool', 'stun', 'dash', 'hitT', 'wantDash', 'safe', 'jBuf', 'coy', 'drop', 'lock', 'squash']) p[k] -= dt;
     const dir = p.stun > 0 ? 0 : p.ix > .35 ? 1 : p.ix < -.35 ? -1 : 0;
     if (dir) p.fx = dir;
@@ -189,16 +223,17 @@ const REI = {
         puff(p.x, p.y + 3, 4, '#fff3df'); sfx('dash');
       }
     }
+    const chumbo = MALUCA.vale('chumbo', p), mola = MALUCA.vale('mola', p), lua = MALUCA.vale('lua', p), alto = chumbo ? .93 : mola ? 1.14 : lua ? .86 : 1;
     if (p.dash <= 0) {
-      const top = this.run * (this.mode.speed ? this.mode.speed(this, p) : 1);
-      p.vx += (dir * top - p.vx) * Math.min(1, (p.stun > 0 ? 1.5 : p.grounded ? this.ground : this.air) * dt);
+      const top = this.run * (this.mode.speed ? this.mode.speed(this, p) : 1) * (chumbo ? .74 : mola ? 1.18 : MALUCA.vale('turbo', p) ? 1.4 : 1);
+      p.vx += (dir * top - p.vx) * Math.min(1, (p.stun > 0 ? 1.5 : MALUCA.vale('sabao', p) ? 2.2 : p.grounded ? this.ground : this.air) * dt);
       if (this.mode.voa) this.mode.voa(this, p, dt);
-      p.vy = Math.min(this.fallMax, p.vy + this.gravity * dt);
+      p.vy = Math.min(this.fallMax * (lua ? .6 : 1), p.vy + this.gravity * (lua ? .5 : 1) * dt);
       if (p.jBuf > 0 && p.stun <= 0) {
         const below = this.at(p.x, p.y + 8);
         if (p.iy > .5 && p.grounded && below === '=') { p.drop = .16; p.jBuf = 0; p.grounded = false; p.coy = 0; }
-        else if (p.coy > 0) this.leap(p, this.jump);
-        else if (p.left > 0) { p.left--; this.leap(p, this.jump2); puff(p.x, p.y + 6, 4, '#fff3df'); }
+        else if (p.coy > 0) this.leap(p, this.jump * alto);
+        else if (p.left > 0) { p.left--; this.leap(p, this.jump2 * alto); puff(p.x, p.y + 6, 4, '#fff3df'); }
       }
       if (!p.hold && p.cut && p.vy < -90) { p.vy *= .5; p.cut = false; } // soltou cedo: pulo baixo
     }
@@ -233,7 +268,7 @@ const REI = {
     }
   },
   contact() {
-    const m = this.mode, live = players.filter((p) => p.alive);
+    const m = this.mode, live = players.filter((p) => p.alive && !p.longe);
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
       const a = live[i], b = live[j];
       if (!a.alive || !b.alive) continue;
@@ -251,11 +286,13 @@ const REI = {
     }
   },
   stomp(up, down) {
+    if (phase === 'play') marca(up, 'pisao');
     up.vy = -235; up.left = 1; up.cut = false; down.squash = .2; sfx('stomp');
     down.hitBy = up; down.hitT = 2; down.vy = Math.max(down.vy, 60);
     if (this.mode.stomped && phase === 'play') this.mode.stomped(this, up, down); else down.stun = .25;
   },
   push(by, to, s) {
+    if (phase === 'play') marca(by, 'tranco');
     to.vx = s * this.shove; to.vy = -120; to.stun = this.stunTime; to.hitBy = by; to.hitT = 2; to.grounded = false;
     shake = 3; puff(to.x - s * 5, to.y, 7, '#ffd23f'); sfx('hit');
     toPhone(to, { t: 'buzz', ms: 90 }); toPhone(by, { t: 'buzz', ms: 30 });
@@ -390,8 +427,8 @@ const REI = {
 
   // ---------- celular e placar ----------
   ui(p) {
-    const m = this.mode, info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}`;
-    return { side: true, info, act: p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'TRANCO', pulo: m && m.topo ? m.golpe || 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
+    const m = this.mode, voa = FANTASMA.e(p), par = this.duplas() && p.par ? ` | dupla com ${p.par.name}` : '', info = voa ? 'virou fantasma!' : p.palpite && phase === 'play' ? `você apostou em ${p.palpite.name}` : phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}${par}`;
+    return { side: true, info, act: voa ? 'BANANA' : m && m.rotulo ? m.rotulo(p) : p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'TRANCO', pulo: m && m.topo ? m.golpe || 'TRANCO' : m && m.botao || 'PULO', cruz: !!(m && m.cruz) };
   },
   hud(p) {
     const copia = (o) => { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); return c; };
@@ -428,6 +465,10 @@ const REI = {
       if (phase === 'end' && result) return [result.name, `ganhou uma coroa!\n${lista()}`];
       if (phase === 'champ') return [result.name, `GANHOU COM ${result.score} COROA${result.score > 1 ? 'S' : ''}!\n${lista()}`];
     }
+    if (phase === 'count' && MALUCA.carta) return [m.name, `${m.tip}\n${MALUCA.carta.nome}${MALUCA.alvo ? ' para ' + MALUCA.alvo.name : ' para todo mundo'}!\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'end' && result && this.piece && result.par && (m.dupla || this.duplas())) return [`${result.name} e ${result.par.name}`, `a dupla ${DUPLA.cores[result.time][2]} levou um pedaço da coroa` + (this.recado && '\n' + this.recado)];
+    if (phase === 'end' && result && this.piece && (this.recado || MALUCA.vale('dobro', result))) return [result.name, `${MALUCA.vale('dobro', result) ? 'levou 2 pedaços' : 'ganhou um pedaço'} da coroa: ${result.score} de ${this.pieces}` + (this.recado && '\n' + this.recado)];
+    if (phase === 'champ' && this.reis) return [this.reis.map((p) => p.name).join(' e '), 'VIRARAM OS REIS DA LAJE!'];
     if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.limite ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
     if (phase === 'end') return !result ? ['NINGUÉM!', 'Essa rodada não valeu'] : this.piece ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : [result.name, `venceu a rodada: ${result.wins} de ${this.need}`];
     if (phase === 'champ') return [result.name, 'VIROU O REI DA LAJE!'];
@@ -533,6 +574,7 @@ const REI = {
     if (cx) for (let i = 0; i < 3; i++) { const x = Math.round(i * this.W - m); if (x > this.W || x < -this.W) continue; if (i % 2) { g.save(); g.translate(x + this.W, 0); g.scale(-1, 1); g.drawImage(this.sky[this.theme], 0, 0); g.restore(); } else g.drawImage(this.sky[this.theme], x, 0); }
     else g.drawImage(this.sky[this.theme], 0, 0);
     if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % this.H | 0, 1, 6); }
+    if (this.mode.atras) this.mode.atras(this); // atrás do mapa
     g.save();
     const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
     g.translate(sx - cx, -cam);
@@ -552,8 +594,9 @@ const REI = {
     }
     if (this.mode.under) this.mode.under(this);
     for (const s of this.shoes) s.stuck ? this.img(this.shoe, s.x, s.y) : this.spin(this.shoe, s.x, s.y, Math.floor(clock * 24) * Math.PI / 4);
-    for (const p of players) if (p.alive) this.drawBody(p);
+    for (const p of players) if (p.alive && !p.longe) this.drawBody(p);
     if (this.mode.over) this.mode.over(this);
+    FANTASMA.pinta(this);
     for (const b of this.booms) { const k = b.t / .35, r = b.r * (.5 + k * .6); g.globalAlpha = 1 - k; for (const [c, z] of [['#ff5a2e', 1], ['#ffb02e', .7], ['#fff3df', .4]]) { g.fillStyle = c; g.beginPath(); g.arc(b.x, b.y, r * z, 0, 7); g.fill(); } g.globalAlpha = 1; }
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
     if (this.flood !== null) {
@@ -584,7 +627,7 @@ const REI = {
   showKing() {
     g.fillStyle = 'rgba(29,20,48,.72)'; g.fillRect(0, 0, this.W, this.H);
     const b = Math.abs(Math.sin(clock * 4)) * 8 | 0, x = this.W / 2;
-    g.drawImage(makeSprite(result.fant, result.skin), x - 59, 122 - b, 118, 94); g.drawImage(this.crown(5), x - 34, 111 - b, 68, 40);
+    (this.reis || [result]).forEach((p, i, v) => { const X = x + (v.length > 1 ? i * 110 - 55 : 0), y = i ? 8 - b : b; g.drawImage(makeSprite(p.fant, p.skin), X - 59, 130 - y, 118, 108); g.drawImage(this.crown(5), X - 34, 119 - y, 68, 40); });
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x * .8), Math.round(q.y * .8), 2, 2); }
   },
 };

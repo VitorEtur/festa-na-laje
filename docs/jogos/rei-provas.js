@@ -79,7 +79,7 @@ const PROVAS = [
       bomb.by = to; from.lock = .8; to.lock = .35; to.stun = .2; sfx('hit'); say(`${from.name} passou o rojão para ${to.name}!`); toPhone(to, { t: 'buzz', ms: [60, 30, 60] });
     },
     speed(J, p) { return J.bombs.some((b) => b.by === p) ? 1.15 : p.bot ? .92 : 1; },
-    over(J) { for (const b of J.bombs) { J.img(J.rocket, b.by.x, b.by.y - 18); g.fillStyle = Math.floor(clock * 20) % 2 ? '#ffd23f' : '#ff5a2e'; const h = 2 + Math.ceil(b.t / b.max * 6); g.fillRect((b.by.x | 0) + 1, (b.by.y | 0) - 17 - h, 1, h); g.fillRect((b.by.x | 0), (b.by.y | 0) - 19 - h, 3, 3); } },
+    over(J) { for (const b of J.bombs) { J.img(J.rocket, b.by.x, b.by.y - 22); g.fillStyle = Math.floor(clock * 20) % 2 ? '#ffd23f' : '#ff5a2e'; const h = 2 + Math.ceil(b.t / b.max * 6); g.fillRect((b.by.x | 0) + 1, (b.by.y | 0) - 21 - h, 1, h); g.fillRect((b.by.x | 0), (b.by.y | 0) - 23 - h, 3, 3); } },
     bot(J, p) {
       const mine = J.bombs.some((b) => b.by === p), others = vivos().filter((q) => q !== p);
       if (mine) { const t = perto(p, others.filter((q) => !J.bombs.some((b) => b.by === q))); if (t) { J.goTo(p, t.x, t.y); J.botPush(p, t, .2); } } else J.flee(p, J.bombs.map((b) => b.by));
@@ -107,7 +107,7 @@ const PROVAS = [
     step(J, dt) {
       const c = J.prize; relogio(this.TEMPO - J.t); this.armadilhas(J);
       if (c.by) {
-        const p = c.by; c.x = p.x; c.y = p.y - 13; p.pts += dt; p.note = Math.floor(p.pts) + 's';
+        const p = c.by; c.x = p.x; c.y = p.y - 17; p.pts += dt; p.note = Math.floor(p.pts) + 's';
         if (p.pts >= this.META) return J.finish(p);
       } else {
         c.lock -= dt; c.vy = Math.min(260, c.vy + 600 * dt); c.vx *= 1 - dt;

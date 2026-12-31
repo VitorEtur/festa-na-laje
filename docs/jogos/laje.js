@@ -126,12 +126,12 @@ const LAJE = {
   },
   pessoa(p, a) {
     const { x: X, y: Y, rx, ry } = this.PISCINA, b = clock / this.BATIDA + p.skin * .13, tempo = Math.floor(b), k = b % 1, na = ((a.x - X) / rx) ** 2 + ((a.y - Y) / ry) ** 2 < 1, faz = a.anda ? 'anda' : a.lugar.faz;
-    let passo = 0, esq = a.esq, costas = false, sobe = 0, x = a.x, w = 34, h = 27;
+    let passo = 0, esq = a.esq, costas = false, sobe = 0, x = a.x, w = 34, h = 31;
     if (faz === 'anda') passo = 1 + Math.floor(clock * 9) % 2;
     else if (faz === 'danca') {
       passo = 1 + tempo % 2; sobe = Math.sin(k * Math.PI) * 3;
       if (a.jeito === 0) { esq = tempo % 4 > 1; x += (tempo % 4 > 1 ? -1 : 1) * (k < .5 ? k * 6 : 3); } // dois para lá, dois para cá
-      else if (a.jeito === 1) { sobe = Math.sin(k * Math.PI) * 7; if (k < .15) { w = 38; h = 24; } esq = tempo % 2 > 0; } // pulinho
+      else if (a.jeito === 1) { sobe = Math.sin(k * Math.PI) * 7; if (k < .15) { w = 38; h = 28; } esq = tempo % 2 > 0; } // pulinho
       else { const v = Math.floor(b * 2) % 8; costas = v === 1 || v === 2; esq = v === 2 || v === 3; } // giro
     } else if (faz === 'senta') sobe = 6 + (Math.sin(clock * 3 + p.skin) > .6 ? 1 : 0);
     else if (faz === 'churrasco') { costas = Math.floor(clock * .4 + p.skin) % 3 === 2; sobe = Math.floor(clock * 2) % 2; }
@@ -160,6 +160,6 @@ const LAJE = {
     }
   },
   // Onde fica o nome de cada jogador, em pixels da tela.
-  nome(p) { const a = this.gente.get(p); return a && [a.x * 2, a.y * 2 - (a.lugar.faz === 'nada' && !a.anda ? 42 : 62)]; },
+  nome(p) { const a = this.gente.get(p); return a && [a.x * 2, a.y * 2 - (a.lugar.faz === 'nada' && !a.anda ? 42 : 66)]; },
 };
 LAJE.troca();

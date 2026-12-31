@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Festa na Laje</title>
-<link rel="stylesheet" href="tv.css?v=5827b65f">
+<link rel="stylesheet" href="tv.css?v=32a0a858">
 </head>
 <body>
 <div id="stage">
@@ -23,6 +23,19 @@
     <div id="r-turma"></div>
     <p id="r-fim">Leu? Aperta PRONTO no celular</p>
   </section>
+  <section id="roleta" hidden>
+    <h2>QUAL VAI SER?</h2>
+    <div id="ro-fita"></div><i id="ro-mira"></i>
+    <p id="ro-txt"></p><div id="ro-duplas"></div>
+  </section>
+  <section id="cartas" hidden>
+    <header><img id="c-foto" alt=""><div><small>Próxima prova</small><h2 id="c-prova"></h2></div></header>
+    <p id="c-quem"></p>
+    <div id="c-cartas"></div>
+    <p id="c-fim"></p>
+  </section>
+  <section id="premios" hidden><h2>OS DESTAQUES DA LAJE</h2><div id="p-lista"></div><p id="p-resenha"></p></section>
+  <div id="selo" hidden></div>
   <section id="lobby">
     <h1>FESTA<br><span>NA LAJE</span></h1>
     <div id="join">
@@ -32,6 +45,7 @@
     <div id="how">
       <p>sala <b id="code">----</b></p>
       <p id="versao"></p>
+      <p id="resenha"></p>
     </div>
     <p id="hint"></p>
   </section>
@@ -42,23 +56,27 @@
 <script src="vendor/qrcode.js?v=e84be42f"></script>
 <script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
 <script src="rede.js?v=088dc0a5"></script>
-<script src="sprites.js?v=5f992001"></script>
+<script src="sprites.js?v=6e9062bf"></script>
 <script src="jogos/rei-mapas.js?v=eb1fd8e3"></script>
-<script src="jogos/rei-provas.js?v=dd0212b9"></script>
-<script src="jogos/rei-fuga.js?v=fa66776d"></script>
+<script src="jogos/rei-provas.js?v=94fa876e"></script>
+<script src="jogos/rei-fuga.js?v=68db4b41"></script>
 <script src="jogos/rei-pista.js?v=1ddee738"></script>
-<script src="jogos/rei-base.js?v=d4368fcf"></script>
-<script src="jogos/rei-chinelo.js?v=8e94e417"></script>
+<script src="jogos/rei-base.js?v=a6fdc8d9"></script>
+<script src="jogos/rei-chinelo.js?v=dca761d9"></script>
 <script src="jogos/rei-ar.js?v=b9e3cafb"></script>
-<script src="jogos/rei-rua.js?v=338053b0"></script>
-<script src="jogos/rei-festa.js?v=e4ea9bb6"></script>
-<script src="jogos/rei.js?v=2298caf0"></script>
+<script src="jogos/rei-rua.js?v=33a3c1c3"></script>
+<script src="jogos/rei-festa.js?v=09f08286"></script>
+<script src="jogos/rei-dupla.js?v=7b93e8a2"></script>
+<script src="jogos/rei-malandra.js?v=2cae40fd"></script>
+<script src="jogos/rei.js?v=fa4993e5"></script>
+<script src="jogos/sorteio.js?v=771053e4"></script>
+<script src="jogos/resenha.js?v=8666bcab"></script>
 <script src="jogos/treta.js?v=1a2c12b1"></script>
-<script src="jogos/laje.js?v=61dd4411"></script>
-<script src="regras.js?v=d622e4c7"></script>
+<script src="jogos/laje.js?v=b8ad3579"></script>
+<script src="regras.js?v=a5ad7814"></script>
 <script src="musica.js?v=7b8f6a9c"></script>
-<script src="tv.js?v=cf4040a8"></script>
-<script>if (/[?&]teste=/.test(location.search)) document.write('<script src="teste.js?v=b6fd3de7"><\/script><script src="teste-fases.js?v=653fe735"><\/script>'); // laboratório, ver teste.js</script>
+<script src="tv.js?v=0b508c35"></script>
+<script>if (/[?&]teste=/.test(location.search)) document.write('<script src="teste.js?v=2012c5f3"><\/script>'); // laboratório, ver teste.js</script>
 <script src="acordada.js?v=c65ea160"></script>
 </body>
 </html>

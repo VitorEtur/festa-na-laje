@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '0.27'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
+const VERSAO = '0.28'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -21,7 +21,7 @@ function pixels(rows, pal, flip) {
 }
 
 // Corpo: cabeça x 10-23, y 9-16; roupa y 17-21; pernas y 22-24. Olhos em x 15 e 20, y 12. Olha para a direita.
-const BW = 34, BH = 27, INK = '#1d1430', OLHOS = [15, 20];
+const BW = 34, BH = 31, INK = '#1d1430', OLHOS = [15, 20];
 const PELE = ['#8a5434', '#c98a5a', '#f0b98a'];
 // R(cor, x, y, l, a) = retângulo; O(cor, x, y, l, a, r) = retângulo de cantos cortados;
 // olhos() = olhos normais; c = cor do jogador, d = sombra dela, k = passo da corrida (0, 1 ou 2).
@@ -700,47 +700,60 @@ const delas = [];
 // A fantasia pelo número: até 99 é a versão masculina; com ELA somado, a feminina.
 function fantasia(f) { return f >= ELA ? delas[f - ELA] || (ELAS[f - ELA] && (delas[f - ELA] = { ...FANTASIAS[f - ELA], ...ELAS[f - ELA] })) : FANTASIAS[f]; }
 
-const CONTORNO = 0; // força da linha clara em volta do boneco (0 some, 1 é branco cheio)
+// ---------- o boneco ----------
+// As fantasias são desenhadas numa grade de 27 linhas. Na hora de montar, a cabeça fica igual, o tronco e as pernas
+// esticam 4 pontos e os braços entram por cima: toda fantasia ganha corpo sem ser redesenhada. Pés na linha BH - 2.
+const CORPO = {
+  // linha antiga (17 a 25) -> linha nova
+  desce: [17, 18, 20, 21, 23, 24, 26, 28, 29],
+  linha(y) { return y <= 17 ? y : y >= 25 ? y + 4 : this.desce[y - 17]; },
+  // Acabamento feito à mão: manga, mão, comprimento da manga e detalhes da roupa.
+  mao: {
+    funkeiro: { manga: '#f7f1e6', mao: PELE[0], ate: 20, extra({ R, c }) { R('#d8cfbf', 12, 22, 10, 1); R(c, 9, 21, 2, 1); R('#ffc21a', 23, 21, 2, 1); R('#2c4a86', 16, 24, 2, 3); } },
+    morcego: { manga: '#6d7391', mao: '#30345a', ate: 21, extra({ R }) { R('#565c7c', 12, 21, 10, 1); R('#ffd23f', 16, 22, 2, 1); R('#4c5170', 13, 20, 1, 2); R('#4c5170', 20, 20, 1, 2); } },
+    cangaceiro: { manga: '#b9834a', mao: PELE[1], ate: 21, extra({ R }) { R('#8a5a30', 9, 21, 2, 1); R('#8a5a30', 23, 21, 2, 1); R('#ffd23f', 16, 23, 2, 1); R('#d9a566', 19, 20, 2, 2); } },
+    capivara: { manga: '#a8703f', mao: '#7a4a28', ate: 22, extra({ R }) { R('#c08a55', 14, 19, 6, 4); } },
+    ninja: { manga: '#34374f', mao: '#5b607f', ate: 21, extra({ R, c }) { R('#4a4e6c', 13, 18, 1, 4); R('#4a4e6c', 20, 18, 1, 4); R(c, 12, 23, 10, 1); } },
+    astronauta: { manga: '#f2f4fa', mao: '#aab2c5', ate: 21, extra({ R, c }) { R(c, 9, 20, 2, 1); R(c, 23, 20, 2, 1); R('#aab2c5', 14, 21, 6, 1); } },
+    cejota: { manga: '#955436', mao: '#955436', ate: 22 }, tomasversatil: { manga: '#48d6cf', mao: '#ffc191', ate: 19 }, claudinhomudo: { manga: '#302e39', mao: '#ffca9e', ate: 22 },
+  },
+  faz(fant, cor, flip, passo, costas) {
+    const F = fantasia(fant), { c, d } = COLORS[cor], cv = document.createElement('canvas'); cv.width = BW; cv.height = BH;
+    const s = cv.getContext('2d'), L = (y) => this.linha(y), solto = []; if (flip) { s.translate(34, 0); s.scale(-1, 1); }
+    let sem = null, guarda = false;
+    const P = (q, x, y, w, h) => { s.fillStyle = q === 'c' ? c : q; s.fillRect(x, y, w, h); };
+    const R = (q, x, y, w, h) => { if (sem && sem.includes(`${x},${y},${w},${h}`)) return; const a = L(y), b = Math.max(1, L(y + h) - a); P(q, x, a, w, b); if (guarda && y + h > 14 && (x < 9 || x + w > 25)) solto.push([q, x, a, w, b]); };
+    const O = (q, x, y, w, h, r) => { for (let i = 0; i < h; i++) { const z = Math.max(0, r - i, r - (h - 1 - i)); R(q, x + z, y + i, w - 2 * z, 1); } };
+    const kit = { R, O, c, d, k: passo, olhos() { for (const x of OLHOS) { R('#ffffff', x - 1, 12, 2, 3); R(INK, x, 13, 1, 2); } } };
+    if (F.tras && !costas) F.tras(kit); if (F.cabelo && !costas) PENTEADOS[F.cabelo[0]](kit, F.cabelo[1]);
+    // Pernas de 5 pontos: a de trás dobra no passo.
+    [12, 18].forEach((x, i) => { const h = passo === i + 1 ? 4 : 5; P(F.perna, x, 24, 4, h - 1); P(F.pe, x, 23 + h, 4, 1); }); P(F.perna, 12, 23, 10, 1);
+    O(F.pele, 10, 9, 14, 12, 2); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
+    guarda = true; sem = F.sem; F.frente(kit); sem = null; if (F.rosto) F.rosto(kit); guarda = false;
+    if (costas) {
+      const [q, y] = F.nuca; O(q, 10, y, 14, 17 - y, y < 10 ? 2 : 0); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1); F.costas(kit); solto.length = 0;
+      if (F.cabelo) { const [x, w, h] = NUCAS[F.cabelo[0]]; R(F.cabelo[1], x, Math.max(y, 10), w, h); if (F.cabelo[0] === 'trancas') PENTEADOS.trancas(kit, F.cabelo[1]); }
+    }
+    const m = this.mao[F.id], crua = { R: P, c, d }; if (m && m.extra && !costas) m.extra(crua);
+    // Braços: ombro na linha da roupa, um risco escuro separando do tronco e a mão embaixo. Balançam no passo.
+    const manga = m ? m.manga : F.roupa, mao = m ? m.mao : F.pele, ate = m ? m.ate : 20;
+    for (const [x, risco, z] of [[8, 11, passo === 1 ? -1 : passo === 2 ? 1 : 0], [23, 22, passo === 1 ? 1 : passo === 2 ? -1 : 0]]) {
+      s.clearRect(x === 8 ? 8 : 23, 17, 3, 7 + (z > 0)); P(manga, x + (x === 8 ? 1 : 0), 17, 2, 1); P(manga, x, 18, 3, ate - 17 + z); P(mao, x, ate + 1 + z, 3, Math.max(1, 23 - ate)); P(INK, risco, 19, 1, 4 + z);
+    }
+    for (const q of solto) P(...q); // espada, asa, guitarra: na frente do braço
+    const o = document.createElement('canvas'); o.width = BW; o.height = BH; const t = o.getContext('2d');
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) t.drawImage(cv, x, y);
+    t.globalCompositeOperation = 'source-in'; t.fillStyle = INK; t.fillRect(0, 0, BW, BH); t.globalCompositeOperation = 'source-over'; t.drawImage(cv, 0, 0);
+    return o;
+  },
+};
 const bonecos = new Map();
 // Boneco pronto, já com contorno. passo: 0 parado, 1 e 2 correndo.
 function makeSprite(fant, cor, flip = false, passo = 0, costas = false) {
-  const key = `${fant}/${cor}/${flip}/${passo}/${costas}`;
-  if (bonecos.has(key)) return bonecos.get(key);
-  const F = fantasia(fant), { c, d } = COLORS[cor];
-  const tela = () => { const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; return cv; };
-  const cv = tela(), s = cv.getContext('2d');
-  if (flip) { s.translate(BW, 0); s.scale(-1, 1); }
-  let sem = null;
-  const R = (q, x, y, w, h) => { if (sem && sem.includes(`${x},${y},${w},${h}`)) return; s.fillStyle = q === 'c' ? c : q; s.fillRect(x, y, w, h); };
-  const O = (q, x, y, w, h, r) => { for (let i = 0; i < h; i++) { const z = Math.max(0, r - i, r - (h - 1 - i)); R(q, x + z, y + i, w - 2 * z, 1); } };
-  const olhos = () => { for (const x of OLHOS) { R('#ffffff', x - 1, 12, 2, 3); R(INK, x, 13, 1, 2); } };
-  const kit = { R, O, c, d, k: passo, olhos };
-  if (F.tras && !costas) F.tras(kit);
-  if (F.cabelo && !costas) PENTEADOS[F.cabelo[0]](kit, F.cabelo[1]);
-  [12, 19].forEach((x, i) => { const h = passo === i + 1 ? 2 : 3; R(F.perna, x, 22, 3, h - 1); R(F.pe, x, 21 + h, 3, 1); });
-  O(F.pele, 10, 9, 14, 12, 2); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
-  sem = F.sem; F.frente(kit); sem = null;
-  if (F.rosto) F.rosto(kit);
-  if (costas) { // visto por trás: o chapéu fica, o rosto e a frente da roupa somem
-    const [q, y] = F.nuca;
-    O(q, 10, y, 14, 17 - y, y < 10 ? 2 : 0); R(F.roupa, 10, 17, 14, 4); R(F.roupa, 11, 21, 12, 1);
-    F.costas(kit);
-    if (F.cabelo) { const [x, w, h] = NUCAS[F.cabelo[0]]; R(F.cabelo[1], x, Math.max(y, 10), w, h); if (F.cabelo[0] === 'trancas') PENTEADOS.trancas(kit, F.cabelo[1]); }
-  }
-  const borda = (im, q, forca = 1) => {
-    const o = tela(), t = o.getContext('2d');
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) t.drawImage(im, x, y);
-    t.globalCompositeOperation = 'source-in'; t.fillStyle = q; t.fillRect(0, 0, BW, BH);
-    t.globalCompositeOperation = 'destination-out'; t.drawImage(im, 0, 0); // só a borda
-    if (forca < 1) { t.globalCompositeOperation = 'destination-in'; t.globalAlpha = forca; t.fillRect(0, 0, BW, BH); t.globalAlpha = 1; }
-    t.globalCompositeOperation = 'source-over'; t.drawImage(im, 0, 0);
-    return o;
-  };
-  const out = borda(borda(cv, INK), '#fffaf0', CONTORNO);
-  bonecos.set(key, out);
-  return out;
+  const key = `${fant}/${cor}/${flip}/${passo}/${costas}`; let im = bonecos.get(key);
+  if (!im) bonecos.set(key, im = CORPO.faz(fant, cor, flip, passo, costas)); return im;
 }
 // Cópias para pôr na página: corpo inteiro ou só o rosto (placar e topo do celular).
 function recorte(fant, cor, x, y, w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(makeSprite(fant, cor), -x, -y); return cv; }
-const corpo = (fant, cor) => recorte(fant, cor, 1, 0, 32, 27);
+const corpo = (fant, cor) => recorte(fant, cor, 1, 0, 32, BH);
 const rosto = (fant, cor) => recorte(fant, cor, 6, 2, 22, 16);
