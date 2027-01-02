@@ -12,22 +12,23 @@ const letreiro = (t, x, y, cor = '#fff3df', px = 16) => { g.font = px + 'px Pixe
 function palco(J, y) { g.drawImage(J.sky[J.theme], 0, 0); for (let c = 0; c < 30; c++) { g.drawImage(J.tile.top[c * 7 % 3], c * 16, y); for (let q = y + 16; q < 270; q += 16) g.drawImage(J.tile.in[(c * 5 + q) % 3], c * 16, q); } }
 
 // ---------- PASSINHO ----------
-// A TV toca e mostra a sequência; a música para e cada um repete nas setas. A cada rodada, um passo a mais.
+// A TV toca e mostra a sequência; a música para e cada um repete nas setas. Ganha quem acertar mais passos no total.
 PROVAS.push({
-  id: 'passinho', long: true, larga: true, cruz: true, so: 'setas', lives: 2, last: true, name: 'PASSINHO', tip: 'Decore os passos e repita nas setas!', maps: [ARENA_RETA],
-  COMECA: 3, MAX: 10, APERTA: 4, FIM: 12, PE: 226, // passos na 1ª rodada / no máximo / rodada em que o último a acertar também perde / última rodada
-  init(J) { J.pas = { rodada: 0, n: this.COMECA, seq: [] }; const v = players.slice().sort(() => Math.random() - .5); v.forEach((p, i) => { p.x = Math.round(480 * (i + .5) / v.length); p.y = this.PE - 8; p.soma = 0; p.dir = null; }); this.nova(J); },
+  id: 'passinho', long: true, larga: true, cruz: true, so: 'setas', name: 'PASSINHO', tip: 'Decore os passos e repita nas setas!', maps: [ARENA_RETA],
+  RODADAS: [3, 4, 5, 6, 8], PE: 226, // passos em cada rodada. Ninguém sai: cada passo certo vale um ponto
+  init(J) { J.pas = { rodada: 0, n: 0, seq: [] }; const v = players.slice().sort(() => Math.random() - .5); v.forEach((p, i) => { p.x = Math.round(480 * (i + .5) / v.length); p.y = this.PE - 8; p.soma = 0; p.dir = null; p.note = '0'; }); this.nova(J); },
   nova(J) { // nunca três setas iguais seguidas
-    const S = J.pas; S.rodada++; S.faz = 'mostra'; S.t = S.rodada > 1 ? 0 : -.8; S.visto = 0; S.bate = Math.max(.3, .52 - S.rodada * .025); S.le = Math.max(.9, 2.1 - S.rodada * .13); S.seq = [];
+    const S = J.pas; S.n = this.RODADAS[S.rodada++]; S.faz = 'mostra'; S.t = S.rodada > 1 ? 0 : -1; S.visto = 0; S.bate = Math.max(.4, .56 - S.rodada * .03); S.le = 1.6 + S.n * .12; S.seq = []; // -1: espera o VALENDO sair da tela
     while (S.seq.length < S.n) { const d = 'lurd'[Math.random() * 4 | 0], k = S.seq.length; if (k > 1 && S.seq[k - 1] === d && S.seq[k - 2] === d) continue; S.seq.push(d); }
-    for (const p of players) { p.fez = 0; p.ok = 0; p.mexe = null; p.mexeT = 0; p.bate = .4 + Math.random() * .3; }
+    for (const p of players) { p.resp = []; p.mexe = null; p.mexeT = 0; p.bate = .5 + Math.random() * .4; }
   },
   // Cada toque novo vale um passo. É chamada também a cada aviso do celular, para não perder toque rápido.
   seta(p) { const a = Math.abs(p.ix), b = Math.abs(p.iy), d = Math.max(a, b) < .35 ? null : b >= a ? (p.iy < 0 ? 'u' : 'd') : p.ix < 0 ? 'l' : 'r'; if (d !== p.dir) { p.dir = d; if (d) this.toca(REI, p, d); } },
-  toca(J, p, d) {
-    const S = J.pas; if (S.faz !== 'vez' || p.ok || !p.alive) return; p.mexe = 1; p.mexeT = .16;
-    if (S.seq[p.fez] !== d) { p.ok = -1; p.errou = p.fez; sfx('hit'); toPhone(p, { t: 'buzz', ms: [60, 40, 160] }); return; }
-    p.fez++; sfx('seta' + d); toPhone(p, { t: 'buzz', ms: 20 }); if (p.fez >= S.n) { p.ok = 1; p.quando = S.t; p.soma += S.t; sfx('coin'); }
+  acertos: (p) => p.resp.filter(Boolean).length,
+  toca(J, p, d) { // errou um? segue o baile e tenta acertar os outros
+    const S = J.pas; if (S.faz !== 'vez' || p.resp.length >= S.n || !p.alive) return; const certo = S.seq[p.resp.length] === d;
+    p.mexe = d; p.mexeT = .16; p.resp.push(certo); sfx(certo ? 'seta' + d : 'hit'); toPhone(p, { t: 'buzz', ms: certo ? 20 : [50, 30, 90] });
+    if (certo) { p.pts++; p.note = String(p.pts); } if (p.resp.length === S.n) { p.soma += S.t; if (this.acertos(p) === S.n) sfx('coin'); }
   },
   passo(J, dt) {
     const S = J.pas; for (const p of players) p.mexeT -= dt; if (phase !== 'play') return; S.t += dt; MUSICA.quieta = S.faz !== 'mostra';
@@ -37,41 +38,40 @@ PROVAS.push({
       if (S.t > .5 + S.n * S.bate + S.le) { S.faz = 'vez'; S.t = 0; sfx('go'); for (const p of players) p.dir = null; for (const p of vivos()) toPhone(p, { t: 'buzz', ms: 60 }); } return;
     }
     if (S.faz === 'vez') {
-      for (const p of vivos()) if (p.bot && !p.ok && (p.bate -= dt) <= 0) { p.bate = .24 + Math.random() * .3; const certo = Math.random() > .018 + S.n * .009; this.toca(J, p, certo ? S.seq[p.fez] : 'lurd'[Math.random() * 4 | 0]); }
-      if (S.t > this.limite(S) || vivos().every((p) => p.ok)) this.confere(J); return;
+      for (const p of vivos()) if (p.bot && p.resp.length < S.n && (p.bate -= dt) <= 0) { p.bate = .3 + Math.random() * .4; const certo = Math.random() > .05 + S.n * .022; this.toca(J, p, certo ? S.seq[p.resp.length] : 'lurd'[Math.random() * 4 | 0]); }
+      if (S.t > this.limite(S) || vivos().every((p) => p.resp.length >= S.n)) this.confere(J); return;
     }
-    if (S.t > 2.1) { if (S.rodada >= this.FIM) return J.finish(vivos().sort((a, b) => b.lives - a.lives || a.soma - b.soma)[0]); if (!S.todos) S.n = Math.min(this.MAX, S.n + 1); this.nova(J); }
+    if (S.t > 2.4) { if (S.rodada >= this.RODADAS.length) return J.finish(this.ordem()[0]); this.nova(J); }
   },
-  limite: (S) => 2 + S.n * .62,
+  ordem: () => vivos().sort((a, b) => b.pts - a.pts || a.soma - b.soma), // empatou: quem respondeu mais rápido na soma das rodadas
+  limite: (S) => 3.2 + S.n * .85,
   confere(J) {
-    const S = J.pas, v = vivos(); S.faz = 'confere'; S.t = 0; for (const p of v) if (!p.ok) { p.ok = -1; p.errou = p.fez; }
-    let fora = v.filter((p) => p.ok < 0); S.todos = fora.length === v.length; S.lento = null;
-    if (S.todos) { S.txt = 'TODO MUNDO ERROU!'; fora = []; } else if (!fora.length && S.rodada >= this.APERTA) { S.lento = v.slice().sort((a, b) => b.quando - a.quando)[0]; fora = [S.lento]; S.txt = `${S.lento.name} foi o mais lento!`; } else S.txt = fora.length ? (fora.length > 2 ? fora.length + ' erraram' : fora.map((p) => p.name).join(' e ') + (fora.length > 1 ? ' erraram' : ' errou')) : 'TODO MUNDO ACERTOU!';
-    for (const p of fora) if (p.lives <= 1) J.kill(p, p === S.lento ? 'ficou para trás' : 'errou o passinho'); else { p.lives--; p.note = 'x' + p.lives; sfx('fall'); }
+    const S = J.pas, v = vivos(); S.faz = 'confere'; S.t = 0; for (const p of v) if (p.resp.length < S.n) p.soma += this.limite(S);
+    const tudo = v.filter((p) => this.acertos(p) === S.n); S.txt = tudo.length === v.length ? 'TODO MUNDO ACERTOU!' : tudo.length === 1 ? tudo[0].name + ' acertou tudo!' : tudo.length ? tudo.length + ' acertaram tudo!' : 'ERA ASSIM:';
   },
   pinta(J) {
     const S = J.pas, mostra = S.faz === 'mostra', vez = S.faz === 'vez'; g.save(); if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), 0); palco(J, this.PE);
-    g.fillStyle = 'rgba(20,13,36,.62)'; g.fillRect(0, 44, 480, 96); for (const y of [44, 138]) { g.fillStyle = mostra ? '#4fe3dc' : vez ? '#ffd23f' : '#5d5170'; g.fillRect(0, y, 480, 2); }
-    if (mostra) for (const x of [18, 462]) { const b = Math.floor(S.t / S.bate * 2) % 2; g.fillStyle = '#1d1430'; g.fillRect(x - 17, 160, 34, 62); g.fillStyle = '#3a3158'; g.fillRect(x - 15, 162, 30, 58); bolota(g, '#1d1430', x, 178, 10 + b); bolota(g, '#ffd23f', x, 178, 5 + b); bolota(g, '#1d1430', x, 204, 12 - b); bolota(g, '#ff6fa8', x, 204, 6); }
-    const passoX = Math.min(42, 440 / S.n), X = (i) => 240 + (i - (S.n - 1) / 2) * passoX;
-    if (phase === 'count') letreiro('PRESTE ATENÇÃO', 240, 98); else {
-      letreiro(mostra ? 'DECORE!' : vez ? 'SUA VEZ!' : S.txt, 240, 66, mostra ? '#4fe3dc' : vez ? '#ffd23f' : '#fff3df');
+    if (mostra) for (const x of [18, 462]) { const b = Math.floor(S.t / S.bate * 2) & 1; g.fillStyle = '#1d1430'; g.fillRect(x - 17, 160, 34, 62); g.fillStyle = '#3a3158'; g.fillRect(x - 15, 162, 30, 58); bolota(g, '#1d1430', x, 178, 10 + b); bolota(g, '#ffd23f', x, 178, 5 + b); bolota(g, '#1d1430', x, 204, 12 - b); bolota(g, '#ff6fa8', x, 204, 6); }
+    if (phase === 'play' && S.t >= 0) { // na contagem e no VALENDO o painel fica guardado, para os textos não se cobrirem
+      g.fillStyle = 'rgba(20,13,36,.74)'; g.fillRect(0, 44, 480, 96); for (const y of [44, 138]) { g.fillStyle = mostra ? '#4fe3dc' : vez ? '#ffd23f' : '#5d5170'; g.fillRect(0, y, 480, 2); }
+      const passoX = Math.min(42, 440 / S.n), X = (i) => 240 + (i - (S.n - 1) / 2) * passoX;
+      letreiro(mostra ? 'DECORE!' : vez ? 'SUA VEZ!' : S.txt, 240, 66, mostra ? '#4fe3dc' : vez ? '#ffd23f' : '#fff3df'); letreiro(`${S.rodada} de ${this.RODADAS.length}`, 440, 60, '#cfc4e2', 8);
       if (!vez) S.seq.forEach((d, i) => { if (!mostra || i < S.visto) desenhaSeta(g, d, X(i), 104 - (mostra && i === S.visto - 1 && S.t < .5 + S.n * S.bate ? 4 : 0), 2); });
       else { for (let i = 0; i < S.n; i++) { g.fillStyle = '#1d1430'; g.fillRect(X(i) - 16, 88, 32, 32); g.fillStyle = '#5d5170'; g.fillRect(X(i) - 14, 90, 28, 28); letreiro('?', X(i), 112, '#cfc4e2'); } const k = Math.max(0, 1 - S.t / this.limite(S)); g.fillStyle = '#1d1430'; g.fillRect(90, 126, 300, 7); g.fillStyle = k < .3 ? '#ff5a4e' : '#ffd23f'; g.fillRect(91, 127, 298 * k, 5); }
     }
     for (const p of players) {
-      const m = p.mexeT > 0 && p.mexe, [dx, dy] = SETAS[m] || [0, m ? -.5 : 0], x = p.x + dx * 9, y = this.PE + (dy < 0 ? dy * 12 : 0), im = makeSprite(p.fant, p.skin, dx < 0 || (!dx && p.fx < 0), dx ? 1 : 0); g.globalAlpha = p.alive ? 1 : .35;
+      const m = p.mexeT > 0 && p.mexe, [dx, dy] = SETAS[m] || [0, 0], x = p.x + dx * 9, y = this.PE + (dy < 0 ? dy * 12 : 0), im = makeSprite(p.fant, p.skin, dx < 0 || (!dx && p.fx < 0), dx ? 1 : 0); g.globalAlpha = p.alive ? 1 : .35;
       if (dy > 0) g.drawImage(im, x - 38, y - 48, 76, 52); else g.drawImage(im, Math.round(x) - 34, Math.round(y) - 58, 68, 62); g.globalAlpha = 1; if (!p.alive || mostra || phase === 'count') continue;
-      const w = Math.min(8, 68 / S.n | 0), x0 = Math.round(p.x - w * S.n / 2); for (let i = 0; i < S.n; i++) { g.fillStyle = '#1d1430'; g.fillRect(x0 + i * w - 1, 148, w + 1, 8); g.fillStyle = i < p.fez ? '#7dff8a' : p.ok < 0 && i === p.errou ? '#ff5a4e' : '#5d5170'; g.fillRect(x0 + i * w, 149, w - 1, 6); }
-      if (p.ok) letreiro(p.ok > 0 ? 'OK!' : 'ERROU', p.x, this.PE + 22, p.ok > 0 ? '#7dff8a' : '#ff5a4e', 8);
+      const w = Math.min(10, 70 / S.n | 0), x0 = Math.round(p.x - w * S.n / 2); for (let i = 0; i < S.n; i++) { g.fillStyle = '#1d1430'; g.fillRect(x0 + i * w - 1, 147, w + 1, 10); g.fillStyle = i >= p.resp.length ? '#5d5170' : p.resp[i] ? '#7dff8a' : '#ff5a4e'; g.fillRect(x0 + i * w, 148, w - 1, 8); }
+      if (S.faz === 'confere') { const a = this.acertos(p); letreiro('+' + a, p.x, this.PE + 30, a === S.n ? '#7dff8a' : a ? '#ffd23f' : '#ff5a4e', 16); }
     }
     g.restore();
   },
-  regra: { dura: 6.4, seta: 'um toque por passo', so: 'setas', dicas: ['A música toca e a TV mostra os passos', 'Parou a música? Repita tudo de cabeça', 'Errou, perde uma vida. São 2', 'Da 4ª rodada em diante, o mais lento também perde'], cena(t) {
-    const g = D.g, S = ['l', 'l', 'r', 'u'], v = t > 3, k = v ? Math.floor((t - 3.4) / .5) : Math.floor((t - .4) / .5), dentro = k >= 0 && k < 4 && ((t - (v ? 3.4 : .4)) % .5) < .3, d = dentro ? S[k] : null, [dx, dy] = SETAS[d] || [0, 0]; D.chao();
-    D.boneco('eu', 52 + dx * 7, CHAO + dy * 9, { esq: dx < 0 }); D.boneco('rival', 112 + (v && k === 2 && dentro ? -7 : dx * 7), CHAO + dy * 9, { esq: v && k === 2 ? true : dx < 0 });
-    for (let i = 0; i < 4; i++) if (v) { g.fillStyle = '#1d1430'; g.fillRect(44 + i * 20, 8, 17, 17); g.fillStyle = i < k + (dentro ? 1 : 0) ? '#7dff8a' : '#5d5170'; g.fillRect(45 + i * 20, 9, 15, 15); } else if (i <= k) desenhaSeta(g, S[i], 52 + i * 20, 16, 1);
-    if (v && t > 4.7) D.texto('ERROU', 112, 38, '#ff5a4e'); if (t > 5.4) D.texto('OK!', 52, 38, '#7dff8a'); D.aperta('setas', v && dentro);
+  regra: { dura: 6.4, seta: 'um toque por passo', so: 'setas', dicas: ['A música toca e a TV mostra os passos', 'Parou a música? Repita tudo de cabeça', 'Errou um? Continua! Cada certo vale 1 ponto', 'São 5 rodadas. Empatou, ganha o mais rápido'], cena(t) {
+    const g = D.g, S = ['l', 'l', 'r', 'u'], v = t > 3, k = v ? Math.floor((t - 3.4) / .5) : Math.floor((t - .4) / .5), dentro = k >= 0 && k < 4 && ((t - (v ? 3.4 : .4)) % .5) < .3, d = dentro ? S[k] : null, [dx, dy] = SETAS[d] || [0, 0], erra = v && k === 1; D.chao();
+    D.boneco('eu', 44 + dx * 7, CHAO + dy * 9, { esq: dx < 0 }); D.boneco('rival', 116 + (erra && dentro ? 7 : dx * 7), CHAO + dy * 9, { esq: !erra && dx < 0 });
+    if (!v) for (let i = 0; i < 4; i++) { if (i <= k) desenhaSeta(g, S[i], 50 + i * 20, 16, 1); } else for (const [x, ruim] of [[44, -1], [116, 1]]) for (let i = 0; i < 4; i++) { g.fillStyle = '#1d1430'; g.fillRect(x - 21 + i * 11, 18, 11, 11); g.fillStyle = i > k || (i === k && !dentro && t < 5.4) ? '#5d5170' : i === ruim ? '#ff5a4e' : '#7dff8a'; g.fillRect(x - 20 + i * 11, 19, 9, 9); }
+    if (t > 5.4) { D.texto('+4', 44, 42, '#7dff8a'); D.texto('+3', 116, 42, '#ffd23f'); } D.aperta('setas', v && dentro);
   } },
 });
 

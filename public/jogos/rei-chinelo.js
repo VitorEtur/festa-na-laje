@@ -33,7 +33,7 @@ const CHINELO = {
 };
 
 PROVAS.push({
-  id: 'chinelo', larga: true, ceu: true, name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 3 vidas', last: true, lives: 3, maps: () => CHINELO.mapa(),
+  id: 'chinelo', long: true, larga: true, ceu: true, name: 'GUERRA DE CHINELO', tip: 'Acerte os outros! Cada um tem 3 vidas', last: true, lives: 3, maps: () => CHINELO.mapa(),
   // ---------- ajustes ----------
   floodAt: 50, SECO: 2.5, LONGE: 6, // água sobe / segundos sem chinelo até cair um do céu: sem nenhum no chão / com algum longe
   VO: 6, CADA: 12, VOA: 1.7, // primeiro chinelão da vó / intervalo / quanto tempo ele voa

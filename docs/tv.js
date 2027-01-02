@@ -310,7 +310,7 @@ function step(dt) {
   clock += dt; phaseT += dt;
   shake = Math.max(0, shake - dt * 14);
   if (phase === 'lobby') return LAJE.step(dt);
-  if (phase === 'replay') { if (REPLAY.step()) champion(REPLAY.de); return; }
+  if (phase === 'replay') { if (REPLAY.step()) REPLAY.fim ? REPLAY.fim() : champion(REPLAY.de); return; }
   if (phase === 'premios') { if (phaseT > PREMIOS.DURA) toLobby(); return; }
   if (phase === 'roleta') { if (ROLETA.step()) depoisDaRoleta(); return; }
   if (phase === 'carta') { if (MALUCA.step()) depoisDaRoleta(); return; }
@@ -410,6 +410,7 @@ function sfx(n) {
   if (n === 'join') { tone(520, 520, .07, 'square', .06); tone(780, 780, .1, 'square', .06, .07); }
   if (n === 'roda') tone(620, 560, .035, 'square', .05);
   if (n.startsWith('seta')) { const f = { l: 392, d: 330, u: 659, r: 523 }[n[4]]; tone(f, f, .16, 'square', .08); }
+  if (n === 'conta') tone(330, 330, .22, 'triangle', .09); if (n === 'conta1') tone(440, 440, .3, 'triangle', .09);
   if (n === 'tick') tone(440, 440, .09, 'square', .07);
   if (n === 'go') tone(880, 880, .3, 'square', .07);
   if (n === 'dash') tone(300, 720, .1, 'triangle', .1);
@@ -565,14 +566,14 @@ function drawTags() {
 let lastBig = null;
 function drawBig() {
   let a = '', b = '';
-  if (phase === 'count') { a = String(Math.max(1, 3 - Math.floor(phaseT / .9))); b = game.tip; }
+  if (phase === 'count') { a = game.name; b = game.tip; }
   else if (phase === 'play' && phaseT < .7) a = 'VALENDO!';
   else if (phase === 'end') { a = result ? result.name : 'EMPATE'; b = result ? 'levou a rodada' : 'todo mundo caiu junto'; }
   else if (phase === 'champ') { a = result.name; b = 'MANDA NA LAJE!'; }
   if (game.big && phase !== 'lobby' && phase !== 'replay') { const t = game.big(); if (t[0]) [a, b] = t; }
-  const key = a + '|' + b;
+  const n = phase === 'count' ? Math.max(1, 3 - Math.floor(phaseT / (game.countTime || 2.7) * 3)) : 0, key = a + '|' + b + n; $('conta').hidden = !n;
   if (key === lastBig) return;
-  if (phase === 'count') sfx('tick');
+  if (n) { sfx(n > 1 ? 'conta' : 'conta1'); const c = $('conta-n'); c.textContent = n; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
   lastBig = key;
   const el = $('big'); el.textContent = a;
   el.style.color = result && (phase === 'end' || phase === 'champ') ? COLORS[result.skin].c : '';

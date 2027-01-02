@@ -9,7 +9,7 @@ const LAJE = {
     { x: 49, y: 106, faz: 'churrasco', esq: true }, { x: 16, y: 121, faz: 'come' }, { x: 66, y: 120, faz: 'senta' }, { x: 98, y: 120, faz: 'senta', esq: true },
     { x: 113, y: 104, faz: 'danca' }, { x: 153, y: 103, faz: 'danca' }, { x: 128, y: 119, faz: 'danca' }, { x: 158, y: 121, faz: 'danca' },
     { x: 191, y: 109, faz: 'nada' }, { x: 214, y: 111, faz: 'nada', esq: true },
-    { x: 84, y: 100, faz: 'pipa', ceu: [139, 20] }, { x: 163, y: 101, faz: 'pipa', ceu: [160, 38] },
+    { x: 84, y: 100, faz: 'pipa', ceu: [134, 46] }, { x: 163, y: 101, faz: 'pipa', ceu: [163, 50] },
   ],
   falas: { churrasco: ['Sai a primeira!', 'Tá no ponto', 'Cadê o carvão?'], come: ['Que delícia', 'Tem farofa?'], senta: ['kkkkk', 'Aí eu falei...', 'Hoje eu ganho'], danca: ['Solta o som!', 'Olha o passinho', 'Eita!'], nada: ['Tá geladinha', 'Vem pra água!'], pipa: ['Dá linha!', 'Olha a rabiola', 'Sem cerol, hein'] },
   // Cada volta para a sala sorteia outra laje: hora do dia, morro ou favela ao fundo, e a mureta.
@@ -146,13 +146,18 @@ const LAJE = {
   },
   luzes() { for (let i = 0; i <= 17; i++) { const x = i * 10, y = 64 + Math.round(Math.sin(i / 17 * Math.PI * 2 - .4) ** 2 * 5); this.R('#1d1430', x, y - 1, 10, 1); this.R(Math.floor(clock * 2 + i) % 4 ? COLORS[i % 8].c : '#fff3df', x + 4, y, 3, 3); } },
   draw() {
+    if (EXTRAS.on('cenario')) LAJEHD.draw(); else this.antiga();
+    this.baloes();
+  },
+  antiga() {
     if (!this.fundo) this.cenario();
     g.save(); g.scale(2, 2); g.drawImage(this.fundo, 0, 0); this.luzes(); this.pipas(); this.bichano();
     const f = [[88, () => this.caixa(133, 91)], [100, () => this.churrasqueira(27, 102)], [90, () => this.piscina(false)], [this.PISCINA.y + 4, () => this.piscina(true)], [119, () => this.cadeira(66, 121)], [119, () => this.cadeira(98, 121, true)], [119.5, () => this.mesa(82, 121)], [125, () => this.cachorro()]];
     for (const [p, a] of this.gente) f.push([a.y + .2, () => this.pessoa(p, a)]);
     f.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
     g.restore();
-    // Balõezinhos de conversa.
+  },
+  baloes() {
     g.font = '8px Pixel, monospace'; g.textAlign = 'center';
     for (const [, a] of this.gente) if (a.txt && a.fala < 0 && !a.anda) {
       const w = Math.ceil(g.measureText(a.txt).width) + 10, x = Math.round(Math.max(w / 2 + 4, Math.min(474 - w / 2, a.x * 2))), y = Math.round(a.y * 2 - (a.lugar.faz === 'nada' ? 58 : 82));

@@ -39,13 +39,13 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 
 #lobby h1 { position: absolute; left: calc(18 * var(--u)); top: calc(10 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.25; font-weight: 400; color: #ffd23f; text-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #b52b3a; }
 #lobby h1 span { color: #fff3df; }
-#join { position: absolute; right: calc(14 * var(--u)); top: calc(10 * var(--u)); width: calc(116 * var(--u)); text-align: center; font-size: calc(7 * var(--u)); }
+#join { position: absolute; right: calc(14 * var(--u)); top: calc(10 * var(--u)); width: calc(96 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); }
 #qr { display: block; width: 100%; image-rendering: pixelated; background: #fff; margin-bottom: calc(3 * var(--u)); }
 #join p, #how { --o: calc(.9 * var(--u)); text-shadow: var(--o) var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 calc(-1 * var(--o)) #1d1430; line-height: 1.4; }
 #how { position: absolute; left: calc(20 * var(--u)); top: calc(97 * var(--u)); font-size: calc(7 * var(--u)); }
-#how b { font-weight: 400; color: #ffd23f; }
+#how b, #join b { font-weight: 400; color: #ffd23f; }
 #versao { font-size: calc(6 * var(--u)); color: #cfc4e2; }
-#code { font-size: calc(13 * var(--u)); }
+#join p { white-space: nowrap; line-height: 1.5; } #code { font-size: calc(10 * var(--u)); }
 #hint { position: absolute; bottom: 0; width: 100%; padding: calc(2 * var(--u)) 0; background: rgba(29,20,48,.88); text-align: center; font-size: calc(7 * var(--u)); }
 #offline { position: absolute; left: 0; bottom: 0; width: 100%; padding: calc(4 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); background: #b52b3a; }
 [hidden] { display: none !important; }
@@ -55,6 +55,7 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 .side #clock { top: calc(9 * var(--u)); color: #ffd23f; font-size: calc(9 * var(--u)); }
 .side #tags div, .side #feed, .side #big { --o: calc(.8 * var(--u)); text-shadow: var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 var(--o) #1d1430, 0 calc(-1 * var(--o)) #1d1430, var(--o) var(--o) #1d1430, calc(-1 * var(--o)) calc(-1 * var(--o)) #1d1430; }
 .side #big { --o: calc(1.6 * var(--u)); top: 30%; }
+#conta:not([hidden]) + #big { top: 13%; }
 .side #big small { font-size: calc(8 * var(--u)); line-height: 1.8; }
 
 /* Regra da prova, com animação e quem já deu pronto. */
@@ -124,3 +125,9 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #p-lista div { width: calc(108 * var(--u)); padding: calc(8 * var(--u)) calc(4 * var(--u)); background: #43395a; font-size: calc(7 * var(--u)); line-height: 1.45; }
 #p-lista canvas { display: block; width: calc(76 * var(--u)); margin: 0 auto calc(6 * var(--u)); image-rendering: pixelated; } #p-lista b, #p-lista span, #p-lista small { display: block; font-weight: 400; } #p-lista b { font-size: calc(8.5 * var(--u)); color: #ffd23f; } #p-lista span { font-size: calc(9 * var(--u)); } #p-lista small { font-size: calc(6 * var(--u)); }
 #p-resenha { position: absolute; bottom: calc(14 * var(--u)); width: 100%; font-size: calc(7.5 * var(--u)); }
+
+/* Contagem 3, 2, 1: escurece o jogo, um número grande e sem pressa. */
+#conta { position: absolute; inset: calc(27 * var(--u)) 0 0; background: rgba(20, 13, 36, .64); }
+#conta b { position: absolute; left: 50%; top: calc(113 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin-left: calc(-32 * var(--u)); background: #1d1430; border: calc(2 * var(--u)) solid #ffd23f; font-weight: 400; font-size: calc(40 * var(--u)); line-height: calc(62 * var(--u)); text-align: center; text-indent: calc(4 * var(--u)); color: #ffd23f; animation: conta .45s ease-out; }
+@keyframes conta { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #conta b { animation: none; } }

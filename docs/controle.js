@@ -13,6 +13,7 @@ try { if (parent !== window) PC = parent.PC || null; } catch {}
 let ws = null, wanted = null, state = null, tvOn = true, retry = 0;
 $('room').value = (new URLSearchParams(location.search).get('s') || '').slice(0, 6).toUpperCase();
 $('name').value = store.get('nome') || '';
+if ($('room').value.length === 6) { $('convite').lastElementChild.textContent = $('room').value; $('convite').hidden = false; $('l-sala').hidden = $('ler').hidden = true; } // veio pelo QR code: falta só o nome
 document.querySelectorAll('.versao').forEach((p) => { p.textContent = 'versão ' + VERSAO; });
 
 const tell = (m) => { if (ws && ws.readyState === 1) { if (ws.manda) ws.manda(m); else ws.send(JSON.stringify(m)); } };
@@ -43,7 +44,7 @@ $('enter').onsubmit = (e) => {
   connect();
 };
 
-$('ler').hidden = !LEITOR.pode;
+$('ler').hidden = !LEITOR.pode || !$('convite').hidden;
 $('ler').onclick = () => LEITOR.abre((c) => {
   $('room').value = c;
   if ($('name').value.trim()) $('enter').requestSubmit(); else { $('err').textContent = `Sala ${c}! Agora escreva seu nome.`; $('name').focus(); }
@@ -67,7 +68,7 @@ function connect() {
   };
 }
 function leave(msg) {
-  wanted = null; clearTimeout(retry); vestiario(false); turma(false); $('pad').hidden = true; $('enter').hidden = false; $('err').textContent = msg; layout();
+  wanted = null; clearTimeout(retry); vestiario(false); turma(false); $('pad').hidden = true; $('enter').hidden = false; $('convite').hidden = true; $('l-sala').hidden = false; $('ler').hidden = !LEITOR.pode; $('err').textContent = msg; layout();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (ws) { const s = ws; s.onclose = s.onmessage = null; setTimeout(() => s.close(), 250); } // dá tempo de o aviso de saída chegar na TV
 }

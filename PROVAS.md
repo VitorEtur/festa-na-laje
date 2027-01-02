@@ -34,10 +34,12 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Chinelão da Neide | Em teste (nova) | 0.28. Um contra todos. Com 2 ou 3 jogadores a Neide é mais lenta e os outros têm mais vidas. |
 | Blecaute | Em teste (nova) | 0.28. No escuro, com lanterna. |
 | Puxadinho | Em teste (nova) | 0.28. Empilhar andares; 2 vitórias levam o pedaço. |
-| Passinho | Em teste (nova) | 0.30. Pedido do dono: decorar e repetir as setas. Controle só de setas, 2 vidas; da 4ª rodada em diante o mais lento também perde. |
+| Passinho | Em teste (nova) | 0.30, refeita na 0.33. Pedido do dono: decorar e repetir as setas. 5 rodadas; ganha quem acertar mais passos no total, e o empate vai para o mais rápido. |
 | Guerra de Balão | Em teste (nova) | 0.30. Pedido do dono: 3 balões, voar e atirar. A mira ajuda de leve; balão dourado devolve um. |
 | Rouba-Monte | Em teste (nova) | 0.30. Pedido do dono: aperta primeiro e leva; bomba engessa o braço por 2,7 s. Controle de um botão só, com desconto do atraso do Wi-Fi de cada um (`p.lag`). |
 | Cobrinha | Em teste (nova) | 0.31. Pedido do dono: jogo da cobrinha com a cabeça do personagem e a câmera mais longe (`campo: true`, tela de 640x360). Turbo gasta 2 gomos. Desde a 0.32, a pedido do dono, bateu no corpo de outro está fora; ganha quem sobrar ou a maior aos 60 s. |
+
+**Mudanças da 0.33 (rodadas, aprovadas pelo dono):** Enchente, Varal e Guerra de Chinelo valem em 1 rodada; Isopor e Blecaute pedem 2 vitórias; toda série é melhor de 3 (`limite = need * 2 - 1`). Passinho: ninguém sai, 5 rodadas, cada passo certo vale 1 ponto e há mais tempo para responder. Replay passa no fim de toda prova que termina num lance (antes, só na vitória que fechava a coroa). Contagem 3, 2, 1 mais lenta e com fundo escuro. Home nova em demonstração (`laje-hd.js`); "Home nova" nos extras volta para a antiga.
 
 **Mudanças da 0.30:** Enchente refeita (as lajes descem e a tela não segue ninguém; antes "não era tão legal"). Pipa mais fácil de cortar: um X marca a linha ao alcance e o bote vai nela sozinho. "Tranco" virou **EMPURRÃO**. Quando os dois botões fariam a mesma coisa, o celular mostra um só (`um`/`so` em `REI.ui`). Tutorial com fundo claro e só com os Originais da Laje, revezando.
 

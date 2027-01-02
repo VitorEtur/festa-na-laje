@@ -146,7 +146,7 @@ PROVAS.push({
 // ---------- BLECAUTE ----------
 // Acabou a luz. A lanterna acerta quem estiver no facho, mas entrega onde você está.
 PROVAS.push({
-  id: 'blecaute', long: true, larga: true, walls: true, lives: 3, last: true, name: 'BLECAUTE', tip: 'Acabou a luz! Pegue os outros com a lanterna', clock: true, golpe: 'LANTERNA',
+  id: 'blecaute', larga: true, walls: true, lives: 3, last: true, name: 'BLECAUTE', tip: 'Acabou a luz! Pegue os outros com a lanterna', clock: true, golpe: 'LANTERNA',
   maps: [
     telao({ 5: '......====..........====......', 8: '............######............', 11: '....======..........======....', 14: '##############################', 15: '##############################', 16: '##############################' }),
     telao({ 6: '...######............######...', 9: '...........========...........', 11: '...=====..............=====...', 14: '##############################', 15: '##############################', 16: '##############################' }),

@@ -35,6 +35,7 @@ navegador instalado na TV), ou ligue o computador na TV por HDMI.
   - `rei-dupla.js` e `rei-malandra.js`: as provas de dupla e as da 0.28
   - `rei-cuca.js`: Passinho, Guerra de Balão e Rouba-Monte
   - `rei-cobra.js`: Cobrinha
+  - `laje-hd.js`: cenário detalhado da sala de espera (demonstração)
   - `sorteio.js`: a roleta e as cartas da Fase Maluca
   - `resenha.js`: fantasma, aposta, replay, prêmios e placar
   - `rei-fuga.js`: a prova em 3D, com motor e câmera próprios

@@ -3,7 +3,6 @@
 // Quem vence a prova ganha um pedaço da coroa; com 5 pedaços, é o rei.
 const REI = {
   id: 'rei', name: 'Rei da Laje', side: true, tip: '', pieces: 5, countTime: 5, endTime: 3,
-  maxRounds: 4, // da 4ª rodada em diante, quem vencer leva o pedaço
   rounds: 2, // vitórias na mesma prova para ganhar o pedaço (as provas longas valem 1)
   W: 384, H: 216, S: 16,
   // ---------- ajustes ----------
@@ -69,8 +68,8 @@ const REI = {
     const m = this.mode = this.series.mode;
     // Prova em dupla precisa de 4 ou 6: robôs de reserva completam e vão embora depois.
     if (this.duplas()) { this.ajeitaDuplas(); for (const p of players) p.wins = p.wins || 0; } else if (!m.dupla) { for (const p of players.filter((q) => q.reserva)) if (players.length > 2) players.splice(players.indexOf(p), 1); } else while (players.length < 4 || players.length % 2) { const p = newPlayer('bot' + Math.random(), BOT_NAMES.find((n) => !players.some((q) => q.name === n)), true); if (!p) break; p.reserva = true; p.wins = 0; }
-    this.series.round++; this.need = m.long || this.todas() || MALUCA.on() || this.duplas() ? 1 : this.rounds + (m.mais || 0); this.limite = this.maxRounds + (m.mais || 0); // mais: rodadas a mais nesta prova
-    this.countTime = 2.7; this.W = m.campo ? 640 : m.larga ? 480 : 384; this.H = m.campo ? 360 : m.larga ? 270 : 216; // campo: câmera mais longe
+    this.series.round++; this.need = m.long || this.todas() || MALUCA.on() || this.duplas() ? 1 : this.rounds; this.limite = this.need * 2 - 1; // melhor de 3 (ou de 5): a última rodada possível decide
+    this.countTime = 3.6; this.W = m.campo ? 640 : m.larga ? 480 : 384; this.H = m.campo ? 360 : m.larga ? 270 : 216; // campo: câmera mais longe
     this.last = m; this.tip = m.tip;
     const list = m.maps, map = typeof list === 'function' ? m.maps() : list[Math.floor(Math.random() * list.length)];
     this.cols = map.linhas[0].length; this.camX = 0; this.becos = map.becos || []; // pista comprida: mais de 24 colunas, com camX andando
@@ -178,7 +177,8 @@ const REI = {
     for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: !!p && (q === p || q === par), pedaco: !!p && (q === p || q === par) && this.piece, abates: q.abates || 0 }); q.abates = 0; }
     if (p && p.score >= this.pieces && !this.todas()) { this.playing = false; this.reis = par && par.score >= this.pieces ? [p, par] : null; return champion(p); }
     this.endTime = this.piece ? 4.2 : 2.6;
-    result = p; setPhase('end'); sfx(p ? 'win' : 'fall');
+    const fim = () => { result = p; setPhase('end'); sfx(p ? 'win' : 'fall'); };
+    if (p && this.piece && REPLAY.merece()) REPLAY.comeca(p, fim); else fim();
   },
   kill(p, how, by) {
     if (!p.alive) return;
@@ -462,15 +462,15 @@ const REI = {
     const m = this.mode;
     if (this.todas()) {
       const lista = () => this.placar().map((p) => `${p.name} ${p.score}`).join('  ');
-      if (phase === 'count') return [m.name, `${m.tip}\n${this.andamento()}: vale uma coroa\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+      if (phase === 'count') return [m.name, `${m.tip}\n${this.andamento()}: vale uma coroa`];
       if (phase === 'end' && result) return [result.name, `ganhou uma coroa!\n${lista()}`];
       if (phase === 'champ') return [result.name, `GANHOU COM ${result.score} COROA${result.score > 1 ? 'S' : ''}!\n${lista()}`];
     }
-    if (phase === 'count' && MALUCA.carta) return [m.name, `${m.tip}\n${MALUCA.carta.nome}${MALUCA.alvo ? ' para ' + MALUCA.alvo.name : ' para todo mundo'}!\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'count' && MALUCA.carta) return [m.name, `${m.tip}\n${MALUCA.carta.nome}${MALUCA.alvo ? ' para ' + MALUCA.alvo.name : ' para todo mundo'}!`];
     if (phase === 'end' && result && this.piece && result.par && (m.dupla || this.duplas())) return [`${result.name} e ${result.par.name}`, `a dupla ${DUPLA.cores[result.time][2]} levou um pedaço da coroa` + (this.recado && '\n' + this.recado)];
     if (phase === 'end' && result && this.piece && (this.recado || MALUCA.vale('dobro', result))) return [result.name, `${MALUCA.vale('dobro', result) ? 'levou 2 pedaços' : 'ganhou um pedaço'} da coroa: ${result.score} de ${this.pieces}` + (this.recado && '\n' + this.recado)];
     if (phase === 'champ' && this.reis) return [this.reis.map((p) => p.name).join(' e '), 'VIRARAM OS REIS DA LAJE!'];
-    if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.limite ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}\n${Math.max(1, Math.ceil((this.countTime - phaseT) / this.countTime * 3))}`];
+    if (phase === 'count') return [m.name, `${m.tip}\n${this.need > 1 && this.series && this.series.round >= this.limite ? 'Rodada decisiva: quem vencer leva o pedaço!' : this.need > 1 ? `Rodada ${this.series ? this.series.round : 1}: vença ${this.need} para levar o pedaço` : 'Vale um pedaço da coroa'}`];
     if (phase === 'end') return !result ? ['NINGUÉM!', 'Essa rodada não valeu'] : this.piece ? [result.name, `ganhou um pedaço da coroa: ${result.score} de ${this.pieces}`] : [result.name, `venceu a rodada: ${result.wins} de ${this.need}`];
     if (phase === 'champ') return [result.name, 'VIROU O REI DA LAJE!'];
     return ['', ''];

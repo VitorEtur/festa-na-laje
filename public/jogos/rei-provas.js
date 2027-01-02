@@ -33,7 +33,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'enchente', name: 'ENCHENTE', tip: 'As lajes estão descendo para a água. Vá subindo!', last: true, lives: 2, climb: true, larga: true, maps: () => mapaDesce(330),
+    id: 'enchente', long: true, name: 'ENCHENTE', tip: 'As lajes estão descendo para a água. Vá subindo!', last: true, lives: 2, climb: true, larga: true, maps: () => mapaDesce(330),
     DESCE: [17, .62, 66], // velocidade no começo / quanto ganha por segundo / máxima
     step(J, dt) {
       // A tela não segue ninguém: tudo desce no mesmo ritmo e a água fica parada embaixo. Quem volta aparece numa tábua do meio.
@@ -146,7 +146,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Pule para subir de andar', last: true, mais: 1, isopor: true, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
+    id: 'piso', name: 'PISO DE ISOPOR', tip: 'Onde você pisa, quebra! Pule para subir de andar', last: true, isopor: true, maps: () => (players.length <= 3 ? ANDARES_PATIO : ARENA_ANDARES),
     FRAGIL: 1.15, VOLTA: 7, FINAL: 26, // segundos: até quebrar, até nascer de novo, e quando para de nascer
     init(J) { J.weak = new Map(); J.novo = new Map(); J.avisou = false; },
     landed(J, p, c, r) { c = (c + 24) % 24; const k = r * 24 + c; if (J.grid[r][c] === '=' && !J.weak.has(k)) { J.weak.set(k, this.FRAGIL); if (Math.random() < .3) sfx('crack'); } },
@@ -212,7 +212,7 @@ const PROVAS = [
     },
   },
   {
-    id: 'varal', name: 'VARAL ELÉTRICO', tip: 'Pule os fios que vêm dos lados! São 3 vidas', last: true, lives: 3, walls: true, maps: [ARENA_RETA],
+    id: 'varal', long: true, name: 'VARAL ELÉTRICO', tip: 'Pule os fios que vêm dos lados! São 3 vidas', last: true, lives: 3, walls: true, maps: [ARENA_RETA],
     init(J) { J.wires = []; this.next = .8; },
     step(J, dt) {
       if ((this.next -= dt) <= 0) {

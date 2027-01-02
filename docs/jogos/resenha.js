@@ -3,7 +3,7 @@
 
 // Quem manda na sala liga e desliga cada um no celular. Fica guardado nesta TV.
 const EXTRAS = {
-  nomes: { fantasma: 'Fantasma', aposta: 'Aposta', roleta: 'Roleta', replay: 'Replay', premios: 'Prêmios' }, fora: new Set(),
+  nomes: { fantasma: 'Fantasma', aposta: 'Aposta', roleta: 'Roleta', replay: 'Replay', premios: 'Prêmios', cenario: 'Home nova' }, fora: new Set(),
   on(k) { return !this.fora.has(k); },
   ler() { try { for (const k of JSON.parse(localStorage.getItem('extras')) || []) if (this.nomes[k]) this.fora.add(k); } catch {} },
   troca(k) { if (!this.nomes[k]) return; if (!this.fora.delete(k)) this.fora.add(k); try { localStorage.setItem('extras', JSON.stringify([...this.fora])); } catch {} },
@@ -60,19 +60,21 @@ const APOSTA = {
 };
 
 // ---------- replay ----------
-// Só grava quando a rodada pode decidir a partida: 2 segundos de quadros, soltos depois de passar.
+// Guarda os 2 últimos segundos de toda rodada. Passa no fim da prova (curto) e antes da coroa (inteiro).
 const REPLAY = {
-  N: 40, FPS: 20, LENTO: 13, quadros: [], n: 0, ultimo: 0, de: null,
-  vale() { if (phase !== 'play' || !REI.playing || !EXTRAS.on('replay')) return false; return REI.todas() ? !REI.bag.length : players.some((p) => p.score >= REI.pieces - (MALUCA.vale('dobro', p) ? 2 : 1)); },
-  limpa() { for (const c of this.quadros) c.width = c.height = 0; this.quadros = []; this.n = 0; this.de = null; },
+  N: 40, CURTO: 26, FPS: 20, LENTO: 13, quadros: [], n: 0, ultimo: 0, de: null, fim: null,
+  vale() { return phase === 'play' && EXTRAS.on('replay'); },
+  limpa() { this.n = 0; this.de = this.fim = null; }, // as telas ficam para a próxima rodada: criar de novo custa caro na TV
+  // Lance que vale ver de novo: não serve o que acabou porque o tempo zerou, nem prova de memória e de contar ponto.
+  merece() { return this.tem() && !['passinho', 'monte'].includes(REI.mode.id) && !(REI.mode.clock && $('clock').textContent === '0'); },
   grava() {
     if (!this.vale() || clock - this.ultimo < 1 / this.FPS && clock >= this.ultimo) return; this.ultimo = clock;
     const i = this.n++ % this.N, c = this.quadros[i] || (this.quadros[i] = document.createElement('canvas')); if (c.width !== game.W) { c.width = game.W; c.height = game.H; } c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
   },
   tem() { return this.n > 12 && !this.de; },
-  comeca(p) { this.de = p; this.i = -1; sfx('go'); setPhase('replay'); },
-  total() { return Math.min(this.n, this.N); },
-  step() { return phaseT > this.total() / this.LENTO + .9; },
+  comeca(p, fim = null) { this.de = p; this.fim = fim; sfx('go'); setPhase('replay'); },
+  total() { return Math.min(this.n, this.fim ? this.CURTO : this.N); },
+  step() { return phaseT > this.total() / this.LENTO + (this.fim ? .5 : .9); },
   pinta() {
     const t = this.total(), i = Math.min(t - 1, Math.floor(phaseT * this.LENTO)), c = this.quadros[(this.n - t + i) % this.N]; g.drawImage(c, 0, 0, game.W, game.H);
     g.fillStyle = '#1d1430'; g.fillRect(0, 0, game.W, game.H * .1); g.fillRect(0, game.H * .92, game.W, game.H * .08);
