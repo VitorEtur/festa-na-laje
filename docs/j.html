@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Festa na Laje">
 <title>Controle · Festa na Laje</title>
-<link rel="stylesheet" href="controle.css?v=81abc2d5">
+<link rel="stylesheet" href="controle.css?v=e29c304c">
 </head>
 <body>
 <form id="enter">
@@ -33,6 +33,18 @@
   <div id="v-grade"></div>
   <footer><span id="v-placar"></span><button id="v-ok">FECHAR</button></footer>
 </section>
+<section id="folha" role="dialog" aria-labelledby="f-titulo" hidden>
+  <h2 id="f-titulo"></h2>
+  <div data-folha="modo" hidden><div id="modos" role="group" aria-label="Modo de jogo"><button data-m="coroa"><b>REI DA LAJE</b>primeiro a juntar 5 pedaços</button><button data-m="maluca"><b>FASE MALUCA</b>quem está em último escolhe a carta</button><button data-m="duplas"><b>DUPLAS</b>parceiro fixo a partida toda</button><button data-m="todas"><b>TODAS AS PROVAS</b>quem tiver mais coroas ganha</button><button data-m="uma"><b>UMA PROVA</b>você escolhe qual</button></div></div>
+  <div data-folha="provas" hidden><p id="f-dica"></p><div id="lista"></div></div>
+  <div data-folha="ajustes" hidden>
+    <label class="musica">Música <select></select></label>
+    <div id="l-rounds"><p>Vitórias para levar a prova</p><button id="rounds" data-c="rounds"></button></div>
+    <div id="extras"><p>Extras</p><div id="x-lista"></div></div>
+    <button id="zera" hidden>zerar placar de coroas</button>
+  </div>
+  <footer><button id="f-fecha">VOLTAR</button></footer>
+</section>
 <div id="aviso-novo" role="status" hidden></div>
 <main id="pad" hidden>
   <header><canvas id="me"></canvas><b id="who"></b><span id="info"></span><span id="ms"></span><button id="menu" aria-label="Menu" aria-expanded="false"></button><div id="opts"><button id="mode"></button><button id="pausar" data-c="pausa" hidden>pausar</button><button id="skip" data-c="skip" hidden>pular</button><button id="quit" hidden>encerrar</button><button id="galera" aria-haspopup="dialog"></button></div></header>
@@ -44,12 +56,10 @@
     </div>
     <p class="versao"></p>
     <div id="boss">
-      <div id="modos" role="group" aria-label="Modo de jogo"><button data-m="coroa"><b>REI DA LAJE</b>primeiro a juntar 5 pedaços</button><button data-m="maluca"><b>FASE MALUCA</b>quem está em último escolhe a carta</button><button data-m="duplas"><b>DUPLAS</b>parceiro fixo a partida toda</button><button data-m="todas"><b>TODAS AS PROVAS</b>quem tiver mais coroas ganha</button><button data-m="uma"><b>UMA PROVA</b>você escolhe qual</button></div>
-      <div id="rei"><label id="l-prova">Prova <select id="prova"></select></label><img id="foto" alt="" hidden><button id="escolher" aria-expanded="false"></button><div id="lista" hidden></div><button id="rounds" data-c="rounds"></button></div>
-      <div class="bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
-      <label class="musica">Música <select></select></label>
-      <div id="extras"><button id="b-extras" aria-expanded="false">extras</button><div id="x-lista" hidden></div></div>
-      <button id="zera" hidden>zerar placar de coroas</button>
+      <button class="linha" id="a-modo" data-abre="modo" aria-haspopup="dialog"><small>Modo de jogo</small><b></b><span></span></button>
+      <button class="linha" id="a-provas" data-abre="provas" aria-haspopup="dialog"><img id="foto" alt="" hidden><small></small><b></b><span></span></button>
+      <div class="linha bots"><button data-c="bot-" aria-label="Tirar robô">-</button><span id="bots"></span><button data-c="bot+" aria-label="Pôr robô">+</button></div>
+      <button class="linha" id="a-ajustes" data-abre="ajustes" aria-haspopup="dialog"><small>Ajustes</small><b></b></button>
       <button id="start" data-c="start">COMEÇAR</button>
     </div>
   </section>
@@ -78,9 +88,9 @@
 </main>
 <script src="vendor/peerjs.min.js?v=40fa9cc5"></script>
 <script src="rede.js?v=088dc0a5"></script>
-<script src="sprites.js?v=87415859"></script>
+<script src="sprites.js?v=1f17a1ae"></script>
 <script src="progresso.js?v=8d175e20"></script>
 <script src="leitor.js?v=17d73ee7"></script>
-<script src="controle.js?v=02725cfa"></script>
+<script src="controle.js?v=5afa963d"></script>
 </body>
 </html>

@@ -230,7 +230,7 @@ function refresh() {
       turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       musica: p === boss ? MUSICA.escolha : undefined, musicas: p === boss && (phase === 'lobby' || pausado) ? MUSICA.lista() : undefined, game: game.id, ammo: p.ammo, pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,
-      provas: p === boss && phase === 'lobby' ? PROVAS.filter((q) => REI.only || REI.duplas() || !q.dupla).map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora].filter((k) => REI.duplas() || !PROVAS.find((q) => q.id === k).dupla) : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, carta: phase === 'carta' || phase === 'roleta' ? MALUCA.ui(p) : undefined, only: REI.only || '', extras: p === boss && phase === 'lobby' ? EXTRAS.ui() : undefined, temPlacar: p === boss && Object.keys(RESENHA.d.c).length > 0, rounds: REI.rounds, ...game.ui(p) });
+      provas: p === boss && phase === 'lobby' ? PROVAS.filter((q) => REI.only || REI.duplas() || !q.dupla).map((q) => [q.id, q.name]) : undefined, fora: p === boss && phase === 'lobby' ? [...REI.fora].filter((k) => REI.duplas() || !PROVAS.find((q) => q.id === k).dupla) : undefined, regra: phase === 'ready' ? REGRA.ui(p, boss) : undefined, carta: phase === 'carta' || phase === 'roleta' ? MALUCA.ui(p) : undefined, only: REI.only || '', onlyTip: REI.only && p === boss && phase === 'lobby' ? PROVAS.find((q) => q.id === REI.only).tip : undefined, extras: p === boss && phase === 'lobby' ? EXTRAS.ui() : undefined, temPlacar: p === boss && Object.keys(RESENHA.d.c).length > 0, rounds: REI.rounds, ...game.ui(p) });
   }
   $('hint').textContent = !boss ? 'Esperando a galera entrar...'
     : players.length < 2 ? `${boss.name}, chama alguém ou põe um robô` : `${game.only ? PROVAS.find((q) => q.id === game.only).name : game.todas() ? `Todas as provas (${game.disponiveis().length})` : game.modo === 'maluca' ? 'Fase Maluca' : game.modo === 'duplas' ? 'Duplas' : game.name}: ${boss.name}, aperta ${boss.id === 'pc' ? 'ENTER' : 'COMEÇAR no celular'}`;
@@ -591,6 +591,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 $('versao').textContent = 'versão ' + VERSAO;
-REI.fora.add('segura'); // guardada: só entra no sorteio se alguém ligar em "escolher provas"
+REI.fora.add('segura'); // guardada: só entra no sorteio se alguém ligar no celular, em "provas no sorteio"
 try { const f = JSON.parse(localStorage.getItem('fora')); if (f) REI.fora.clear(); for (const k of f || []) if (PROVAS.some((q) => q.id === k)) REI.fora.add(k); if (!REI.valem().length) REI.fora.clear(); } catch {}
 EXTRAS.ler(); RESENHA.ler(); MUSICA.fase('lobby'); refresh(); connect(); requestAnimationFrame(frame);

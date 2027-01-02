@@ -104,7 +104,7 @@ const ROLETA = {
     const todas = REI.disponiveis(), lista = []; let v = [];
     for (let i = 0; i < this.N; i++) { if (!v.length) { v = todas.slice().sort(() => Math.random() - .5); if (v[v.length - 1] === lista[i - 1]) v.reverse(); } lista.push(i === this.ALVO ? REI.mode : v.pop()); }
     for (const i of [this.ALVO - 1, this.ALVO + 1]) if (lista[i] === REI.mode) lista[i] = todas.find((q) => q !== REI.mode); // vizinha repetida confunde
-    lista.forEach((q, i) => { const d = this.cartoes[i], src = `fotos/${q.id}.png`; if (d.firstChild.getAttribute('src') !== src) d.firstChild.src = src; d.lastChild.textContent = q.name; d.className = ''; });
+    lista.forEach((q, i) => { const d = this.cartoes[i], src = `fotos/${q.id}.png`; if (d.firstChild.getAttribute('src') !== src) d.firstChild.src = src; d.lastChild.textContent = q.name; d.classList.toggle('ja', q !== REI.mode && !!REI.saiu && REI.saiu.has(q.id)); d.classList.remove('meio', 'foi'); });
     this.torto = (Math.random() - .5) * 70; this.passou = -1; this.parou = false; $('ro-txt').textContent = REI.andamento() || 'Girando...'; const du = $('ro-duplas'); du.textContent = '';
     if (REI.duplas()) for (const p of players) if (p.par && players.indexOf(p) < players.indexOf(p.par)) { const s = document.createElement('span'); s.style.borderColor = DUPLA.cores[p.time][0]; s.append(rosto(p.fant, p.skin), `${p.name} e ${p.par.name}`, rosto(p.par.fant, p.par.skin)); du.append(s); }
   },
@@ -114,7 +114,7 @@ const ROLETA = {
     const k = Math.min(1, phaseT / this.GIRA), f = 1 - (1 - k) ** 3.4, volta = Math.max(0, Math.min(1, (phaseT - this.GIRA) / .25)); // freia quase na borda do cartão e encaixa no meio
     const x = this.ALVO * this.PASSO * f + this.torto * f * (1 - volta), u = cv.clientWidth / 480, i = Math.round(x / this.PASSO);
     $('ro-fita').style.transform = `translate3d(${((240 - this.PASSO / 2 - x) * u).toFixed(1)}px,0,0)`;
-    if (i !== this.passou) { if (this.passou >= 0 && this.cartoes[this.passou]) this.cartoes[this.passou].className = ''; this.cartoes[i].className = 'meio'; this.passou = i; if (k < 1) sfx('roda'); }
-    if (volta >= 1 && !this.parou) { this.parou = true; this.cartoes[this.ALVO].className = 'meio foi'; $('ro-txt').textContent = REI.mode.name + '!'; sfx('win'); }
+    if (i !== this.passou) { if (this.passou >= 0 && this.cartoes[this.passou]) this.cartoes[this.passou].classList.remove('meio'); this.cartoes[i].classList.add('meio'); this.passou = i; if (k < 1) sfx('roda'); }
+    if (volta >= 1 && !this.parou) { this.parou = true; this.cartoes[this.ALVO].classList.add('foi'); $('ro-txt').textContent = REI.mode.name + '!'; sfx('win'); }
   },
 };

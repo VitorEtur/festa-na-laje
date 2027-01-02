@@ -58,6 +58,7 @@ function tecla(e, on) {
   if (!on || e.repeat) return;
   const n = e.code.match(/^(?:Digit|Numpad)([1-6])$/); if (n && state.carta && state.carta.opcoes) { e.preventDefault(); return comando('carta:' + (n[1] - 1)); }
   if (!pad.contentDocument.getElementById('vest').hidden && ['Enter', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Enter' && e.target.matches && e.target.matches('#v-grade button')) e.target.click(); else pad.contentDocument.getElementById('v-ok').click(); return; } // com o vestiário aberto, Enter escolhe ou fecha
+  const folha = pad.contentDocument.getElementById('folha'); if (!folha.hidden && (e.code === 'Escape' || (e.code === 'Enter' && !(e.target.matches && e.target.matches('button, select'))))) { e.preventDefault(); e.stopImmediatePropagation(); return pad.contentDocument.getElementById('f-fecha').click(); }
   const campo = state.phase === 'lobby' && !!e.target.matches && e.target.matches('button, select, input');
   if (e.code === 'Enter' || e.code === 'NumpadEnter') {
     if (campo) return; // Enter em cima de um botão aperta aquele botão

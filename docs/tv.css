@@ -89,10 +89,12 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 #roleta, #cartas { position: absolute; inset: 0; background: #2a1c42; overflow: hidden; }
 #roleta h2 { position: absolute; top: calc(20 * var(--u)); width: 100%; text-align: center; font-weight: 400; font-size: calc(17 * var(--u)); color: #fff3df; }
 #ro-fita { position: absolute; left: 0; top: calc(82 * var(--u)); display: flex; will-change: transform; }
-#ro-fita div { flex: none; width: calc(126 * var(--u)); padding: 0 calc(5 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); line-height: 1.4; color: #b9aecb; }
+#ro-fita div { position: relative; flex: none; width: calc(126 * var(--u)); padding: 0 calc(5 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); line-height: 1.4; color: #b9aecb; }
 #ro-fita img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; border: calc(2 * var(--u)) solid #5d5170; margin-bottom: calc(8 * var(--u)); background: #43395a; }
 #ro-fita b { font-weight: 400; }
 #ro-fita .meio { color: #ffd23f; } #ro-fita .meio img { border-color: #ffd23f; }
+#ro-fita .ja { color: #8f82a8; } #ro-fita .ja img { filter: grayscale(1) brightness(.5); border-color: #43395a; }
+#ro-fita .ja::after { content: 'JÁ FOI'; position: absolute; left: 50%; top: calc(20 * var(--u)); transform: translateX(-50%) rotate(-8deg); padding: 0 calc(4 * var(--u)); background: #b52b3a; color: #fff3df; white-space: nowrap; }
 #ro-fita .foi img { animation: cai .45s steps(6) 2; }
 @keyframes cai { 0%, 100% { border-color: #ffd23f; } 50% { border-color: #ffffff; } }
 #ro-mira { position: absolute; left: 50%; top: calc(66 * var(--u)); margin-left: calc(-8 * var(--u)); border: calc(8 * var(--u)) solid transparent; border-top: calc(11 * var(--u)) solid #ff5a4e; border-bottom: 0; }

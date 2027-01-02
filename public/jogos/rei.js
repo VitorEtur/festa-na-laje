@@ -59,10 +59,10 @@ const REI = {
     if (fresh && !this.only && !this.bag.length) {
       this.bag = this.embaralha();
       if (this.bag[this.bag.length - 1] === this.last && !this.duplas()) this.bag.reverse();
-      this.total = this.bag.length;
+      this.total = this.bag.length; this.saiu = new Set(); // fila nova: todas voltam a valer
     }
     if (fresh) {
-      this.series = { mode: this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop(), round: 0 }; this.vez++;
+      this.series = { mode: this.only ? PROVAS.find((q) => q.id === this.only) : this.bag.pop(), round: 0 }; this.vez++; (this.saiu = this.saiu || new Set()).add(this.series.mode.id); // as que já saíram ficam cinza na roleta
       for (const p of players) p.wins = 0;
     }
     const m = this.mode = this.series.mode;
@@ -129,7 +129,11 @@ const REI = {
   // ---------- cada passo ----------
   step(dt) {
     const play = phase === 'play', m = this.mode;
-    if (play) { MALUCA.passo(dt); }
+    if (play) MALUCA.passo(dt);
+    for (const p of players) { // conta que deu errado não pode travar a TV: volta para um lugar que existe
+      if (Number.isNaN(p.ix + p.iy)) p.ix = p.iy = 0;
+      if (Number.isNaN(p.x + p.y + p.vx + p.vy)) { const s = this.spots[Math.random() * this.spots.length | 0] || { x: this.W / 2, y: this.H / 2 }; p.x = s.x; p.y = s.y; p.vx = p.vy = 0; }
+    }
     if (m.passo) { if (play) this.t += dt; return m.passo(this, dt); } // prova com motor próprio (a fuga em 3D)
     this.moveSaws(dt);
     if (play) {
@@ -402,7 +406,7 @@ const REI = {
   // Foge para o lugar mais longe de tudo que assusta.
   flee(p, scary) {
     if (!p.goal || p.goalT < clock) {
-      let best = -1e9;
+      let best = -1e9; p.goal = this.spots[Math.floor(Math.random() * this.spots.length)];
       for (let i = 0; i < 9; i++) {
         const s = this.spots[Math.floor(Math.random() * this.spots.length)];
         let v = -Math.hypot(s.x - p.x, s.y - p.y) * .35 + Math.random() * 20;

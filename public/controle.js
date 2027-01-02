@@ -116,17 +116,17 @@ function render() {
   }
   if (wasPlaying && lobby) release();
   wasPlaying = !lobby;
-  $('boss').hidden = !state.leader;
+  $('boss').hidden = !state.leader; $('lobby').classList.toggle('manda', !!state.leader);
   $('visual').style.gridColumn = state.leader ? '' : '1 / -1';
-  $('wait').textContent = state.leader ? 'Você manda na sala. Quando todo mundo entrar, começa!' : `Você está dentro! Esperando ${state.bossName} começar.`;
-  $('bots').textContent = `robôs: ${state.bots}`;
+  $('wait').textContent = state.leader ? 'Você manda na sala' : `Você está dentro! Esperando ${state.bossName} começar.`;
+  $('bots').textContent = state.bots ? `${state.bots} ${state.bots > 1 ? 'robôs' : 'robô'}` : 'sem robôs';
   for (const l of document.querySelectorAll('.musica')) {
     const q = l.querySelector('select'); l.hidden = !state.leader || !state.musicas; if (l.hidden) continue;
     if (q.options.length !== state.musicas.length) q.replaceChildren(...state.musicas.map(([v, n]) => new Option(n, v)));
     if (document.activeElement !== q) q.value = state.musica;
     q.onchange = () => { tell({ t: 'cmd', c: 'musica:' + q.value }); q.blur(); };
   }
-  $('start').disabled = state.count < 2; $('zera').hidden = !state.temPlacar || $('x-lista').hidden; pintaExtras();
+  $('start').disabled = state.count < 2; $('zera').hidden = !state.temPlacar; pintaExtras();
   document.body.classList.toggle('dead', state.phase === 'play' && !state.alive);
   const dead = state.phase === 'play' && !state.alive;
   $('info').textContent = lobby ? '' : state.info;
@@ -140,36 +140,43 @@ function render() {
   $('quit').hidden = lobby || !state.leader;
   $('galera').hidden = !!PC && !(state.turma || []).length; $('galera').textContent = state.leader ? (PC ? 'jogadores' : 'jogadores / sair') : 'sair da sala';
   if (!$('turma').hidden) pintaTurma();
-  $('rei').hidden = !state.provas;
-  if (state.provas) {
-    const sel = $('prova');
-    if (sel.options.length !== state.provas.length) {
-      sel.textContent = '';
-      for (const [v, n] of state.provas) sel.append(new Option(n, v));
-    }
-    if (state.only) sel.value = state.only; $('l-prova').hidden = !state.only; $('rounds').hidden = !['coroa', 'uma'].includes(state.modo);
-    const fora = state.fora || [], total = state.provas.length;
-    $('escolher').hidden = !!state.only; if (state.only) abrirLista(false);
-    $('escolher').textContent = `${$('lista').hidden ? 'escolher provas' : 'fechar'}: ${total - fora.length} de ${total}`;
-    const quais = state.provas.map((q) => q[0]).join(); if ($('lista').dataset.k !== quais) { $('lista').dataset.k = quais; $('lista').textContent = ''; // monta uma vez só, para o cartão não sumir debaixo do dedo
-      for (const [v, n] of state.provas) {
-        const b = document.createElement('button'), im = document.createElement('img');
-        im.src = `fotos/${v}.png`; im.alt = ''; im.onerror = () => im.remove();
-        b.dataset.id = v; b.append(im, n); b.onclick = () => tell({ t: 'cmd', c: 'fora:' + v }); $('lista').append(b);
-      }
-      const t = document.createElement('button'); t.id = 'todas'; t.textContent = 'marcar todas'; t.onclick = () => tell({ t: 'cmd', c: 'todas' }); $('lista').append(t);
-    }
-    for (const b of $('lista').querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', !fora.includes(b.dataset.id));
-    $('foto').hidden = !state.only; if (state.only) $('foto').src = `fotos/${state.only}.png`;
-    $('rounds').textContent = `vitórias por prova: ${state.rounds}`;
+  if (!lobby || !state.leader) abreFolha(''); pintaSala(); if (querFoto && state.only) { querFoto = false; abreFolha('provas'); }
+}
+// Sala de quem manda: quatro linhas, e cada uma abre uma folha com as opções.
+let folha = '', querFoto = false;
+function abreFolha(k) {
+  if (k === folha) return; folha = k; $('folha').hidden = !k; if (!k) return;
+  for (const d of document.querySelectorAll('[data-folha]')) d.hidden = d.dataset.folha !== k; $('folha').querySelector(`[data-folha=${k}]`).scrollTop = 0; pintaSala();
+  const v = k === 'provas' && state.only && $('lista').querySelector(`[data-id="${state.only}"]`); if (v) v.scrollIntoView({ block: 'center' });
+}
+document.querySelectorAll('[data-abre]').forEach((b) => { b.onclick = () => abreFolha(b.dataset.abre); });
+$('f-fecha').onclick = () => abreFolha('');
+const poe = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function pintaSala() {
+  if (!state.provas) return;
+  const fora = state.fora || [], total = state.provas.length, uma = !!state.only, [, modo, oque] = $('a-modo').children, [, rot, nome, info] = $('a-provas').children;
+  const m = document.querySelector(`[data-m=${state.modo}]`); poe(modo, m.firstChild.textContent); poe(oque, m.lastChild.textContent); document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', b === m));
+  $('a-provas').classList.toggle('uma', uma); $('foto').hidden = !uma; if (uma && $('foto').dataset.id !== state.only) { $('foto').dataset.id = state.only; $('foto').src = `fotos/${state.only}.png`; }
+  poe(rot, uma ? 'Prova escolhida' : 'Provas no sorteio'); poe(nome, uma ? (state.provas.find((q) => q[0] === state.only) || [])[1] || '' : fora.length ? `${total - fora.length} de ${total}` : `todas as ${total}`); poe(info, uma ? state.onlyTip || '' : fora.length ? 'toque para mudar' : 'toque para tirar alguma');
+  const x = state.extras || []; poe($('a-ajustes').lastElementChild, x.every((e) => e[2]) ? 'música, vitórias e extras' : `desligado: ${x.filter((e) => !e[2]).map((e) => e[1].toLowerCase()).join(', ')}`);
+  if (!folha) return;
+  poe($('f-titulo'), { modo: 'MODO DE JOGO', provas: uma ? 'QUAL PROVA?' : 'O QUE ENTRA NO SORTEIO', ajustes: 'AJUSTES' }[folha]);
+  poe($('f-dica'), uma ? 'Toque na prova que vocês vão jogar' : `Toque para tirar ou pôr. Valendo: ${total - fora.length} de ${total}`);
+  $('l-rounds').hidden = !['coroa', 'uma'].includes(state.modo); poe($('rounds'), `${state.rounds} ${state.rounds > 1 ? 'vitórias' : 'vitória'}`);
+  if (folha !== 'provas') return;
+  const box = $('lista'), quais = state.provas.map((p) => p[0]).join(); box.classList.toggle('uma', uma);
+  if (box.dataset.k !== quais) { // monta uma vez só, para o cartão não sumir debaixo do dedo
+    box.dataset.k = quais; const t = document.createElement('button'); t.id = 'todas'; t.textContent = 'marcar todas'; t.onclick = () => tell({ t: 'cmd', c: 'todas' });
+    box.replaceChildren(t, ...state.provas.map(([v, n]) => {
+      const b = document.createElement('button'), im = document.createElement('img'); im.loading = 'lazy'; im.src = `fotos/${v}.png`; im.alt = ''; im.onerror = () => im.remove(); b.dataset.id = v; b.append(im, n);
+      b.onclick = () => { tell({ t: 'cmd', c: (state.only ? 'prova:' : 'fora:') + v }); if (state.only) abreFolha(''); }; return b;
+    }));
   }
-  document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === state.modo));
+  $('todas').hidden = uma || !fora.length; for (const b of box.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', uma ? b.dataset.id === state.only : !fora.includes(b.dataset.id));
 }
 // Extras que quem manda pode desligar: roleta, replay e prêmios.
-$('b-extras').onclick = () => { $('x-lista').hidden = !$('x-lista').hidden; render(); };
 function pintaExtras() {
-  const v = state.extras || [], box = $('x-lista'); $('extras').hidden = !v.length; const aberto = !box.hidden; $('b-extras').setAttribute('aria-expanded', aberto);
-  $('b-extras').textContent = aberto ? 'fechar extras' : `extras: ${v.filter((q) => q[2]).length} de ${v.length} ligados`;
+  const v = state.extras || [], box = $('x-lista'); $('extras').hidden = !v.length;
   if (box.children.length !== v.length) box.replaceChildren(...v.map(([k]) => { const b = document.createElement('button'); b.onclick = () => tell({ t: 'cmd', c: 'extra:' + k }); return b; }));
   v.forEach(([, n, on], i) => { const b = box.children[i], t = `${n}: ${on ? 'ligado' : 'desligado'}`; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', on); });
 }
@@ -180,7 +187,8 @@ function pintaCarta(c) {
   $('ca-txt').textContent = c.opcoes ? 'Escolha uma carta!' : c.txt; $('ca-lista').textContent = '';
   (c.opcoes || []).forEach(([tipo, nome, txt, cor], i) => { const b = document.createElement('button'), s = document.createElement('small'), n = document.createElement('b'); s.textContent = tipo; s.style.background = cor; n.textContent = nome; b.append(s, n, txt); b.onclick = () => tell({ t: 'cmd', c: 'carta:' + i }); $('ca-lista').append(b); });
 }
-document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: 'modo:' + b.dataset.m }); });
+// Escolheu "uma prova": já vai para as fotos.
+document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { tell({ t: 'cmd', c: 'modo:' + b.dataset.m }); if (b.dataset.m !== 'uma') abreFolha(''); else if (state.only) abreFolha('provas'); else querFoto = true; }; });
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: b.dataset.c }); });
 
 confirma($('zera'), () => tell({ t: 'cmd', c: 'zera' }));
@@ -227,7 +235,7 @@ function pintaVest() {
 }
 $('abre').onclick = () => { if (state) vestiario(true); };
 $('v-ok').onclick = () => vestiario(false);
-addEventListener('keydown', (e) => { if (e.code === 'Escape') vestiario(false); });
+addEventListener('keydown', (e) => { if (e.code === 'Escape') { vestiario(false); abreFolha(''); } });
 // Desbloqueou: avisa aqui e na TV. O aviso não recebe toque, para não atrapalhar quem está jogando.
 const fila = [];
 function desbloqueou(i) { tell({ t: 'cmd', c: 'novo:' + FANTASIAS[i].id }); fila.push(i); if (fila.length === 1) avisa(); }
@@ -237,9 +245,6 @@ function avisa() {
   setTimeout(() => { box.hidden = true; fila.shift(); if (fila.length) avisa(); }, 4000);
 }
 COLORS.forEach((c, i) => { const b = document.createElement('button'); b.style.background = c.c; b.setAttribute('aria-label', c.name); b.onclick = () => { if (state) dress(state.fant, i); }; $('cores').append(b); });
-function abrirLista(on) { $('lista').hidden = !on; $('escolher').setAttribute('aria-expanded', on); }
-$('escolher').onclick = () => { abrirLista($('lista').hidden); render(); };
-$('prova').onchange = () => tell({ t: 'cmd', c: 'prova:' + $('prova').value });
 
 // Sair, encerrar e expulsar pedem um segundo toque, para ninguém fazer sem querer.
 function confirma(b, faz) {

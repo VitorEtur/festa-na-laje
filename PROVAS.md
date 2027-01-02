@@ -39,6 +39,8 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 | Rouba-Monte | Em teste (nova) | 0.30. Pedido do dono: aperta primeiro e leva; bomba engessa o braço por 2,7 s. Controle de um botão só, com desconto do atraso do Wi-Fi de cada um (`p.lag`). |
 | Cobrinha | Em teste (nova) | 0.31. Pedido do dono: jogo da cobrinha com a cabeça do personagem e a câmera mais longe (`campo: true`, tela de 640x360). Turbo gasta 2 gomos. Desde a 0.32, a pedido do dono, bateu no corpo de outro está fora; ganha quem sobrar ou a maior aos 60 s. |
 
+**Mudanças da 0.35:** menu de quem manda refeito em quatro linhas (modo, provas, robôs, ajustes), cada uma abre uma folha; a prova única é escolhida por foto. Na roleta, prova que já saiu na partida fica cinza com "JÁ FOI" (nenhuma repete até a fila acabar; só as de Duplas podem repetir). Medido com robôs: numa festa de 4, cada um abre perto de 2 personagens na primeira partida, 8 na terceira e 17 dos 23 em doze.
+
 **Mudanças da 0.34:** saíram o fantasma, a aposta e a home antiga (pedido do dono). Rouba-Monte: o braço de todos que apertam estica até o monte, inclusive o de quem chegou um pouco tarde. O par do Curinga passou a se chamar Arlequina: o botão ELA pode ser outro personagem, mas só nos casos que o dono pedir (ver o comentário de `ELAS` em `sprites.js`).
 
 **Mudanças da 0.33 (rodadas, aprovadas pelo dono):** Enchente, Varal e Guerra de Chinelo valem em 1 rodada; Isopor e Blecaute pedem 2 vitórias; toda série é melhor de 3 (`limite = need * 2 - 1`). Passinho: ninguém sai, 5 rodadas, cada passo certo vale 1 ponto e há mais tempo para responder. Replay passa no fim de toda prova que termina num lance (antes, só na vitória que fechava a coroa). Contagem 3, 2, 1 mais lenta e com fundo escuro. Home nova em demonstração (`laje-hd.js`); "Home nova" nos extras volta para a antiga.
@@ -48,7 +50,7 @@ O que já foi testado de verdade, o que foi aprovado e as ideias que faltam.
 ## Modos e extras (0.28)
 - **Duplas** é um modo à parte: parceiro fixo, coroa por dupla, provas de dupla alternadas com as normais (nas normais, a vitória de um vale para os dois). As provas de dupla (`dupla: true`) não saem nos outros modos. Robô completa até 4 e quando sobra alguém.
 - **Fase Maluca**: antes de cada prova, quem está em último escolhe 1 de 3 cartas (bagunça para todos, vantagem ou castigo). `public/jogos/sorteio.js`.
-- **Extras** (`public/jogos/resenha.js`): replay, prêmios, placar de coroas. Quem manda liga e desliga em "extras"; a escolha e o placar ficam guardados na TV.
+- **Extras** (`public/jogos/resenha.js`): replay, prêmios, placar de coroas. Quem manda liga e desliga em "ajustes"; a escolha e o placar ficam guardados na TV.
 
 ## Laboratório
 Só abre por `/teste` ou `?teste=...` no endereço da TV (`public/teste.js`). O jogo normal não carrega nada disso.
