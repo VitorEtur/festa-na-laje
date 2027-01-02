@@ -36,7 +36,10 @@ const MALUCA = {
     const baixo = Math.min(...sorte.map((p) => p.score)), v = sorte.filter((p) => p.score === baixo);
     this.quem = v.find((p) => p !== this.quem) || v[0]; // empatou em último: quem escolheu da outra vez passa a vez
     this.lider = sorte.filter((p) => p !== this.quem).sort((a, b) => b.score - a.score)[0]; this.empate = v.length > 1;
-    for (const t of ['todos', 'meu', 'castigo']) { const c = CARTAS.filter((q) => q.tipo === t && q !== this.ultima && (!q.serve || q.serve(m, this.lider))); this.opcoes.push(c[Math.random() * c.length | 0]); }
+    for (const t of ['todos', 'meu', 'castigo']) { // se não sobrar carta do tipo (acontece no começo, com todo mundo zerado), repete a última ou pega de outro tipo
+      const serve = CARTAS.filter((q) => !this.opcoes.includes(q) && (!q.serve || q.serve(m, this.lider))), tipo = serve.filter((q) => q.tipo === t), nova = tipo.filter((q) => q !== this.ultima), c = nova.length ? nova : tipo.length ? tipo : serve;
+      this.opcoes.push(c[Math.random() * c.length | 0]);
+    }
     this.pensa = 1.4 + Math.random() * 1.4; toPhone(this.quem, { t: 'buzz', ms: [80, 60, 80] });
   },
   escolhe(i) {

@@ -62,27 +62,6 @@ const LISO = {
   },
   disco(k) { return this.folha(22, 22, (s) => { s.translate(11, 11); s.rotate(k * .31); s.fillStyle = '#1d1430'; const dente = (R) => { s.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .628; s.lineTo(Math.cos(a) * R, Math.sin(a) * R); s.lineTo(Math.cos(a + .35) * (R - 3), Math.sin(a + .35) * (R - 3)); } s.closePath(); s.fill(); }; dente(11); s.fillStyle = '#eef2fa'; dente(9.8); this.bola(s, '#b4bccd', 0, 0, 6); this.bola(s, '#ff5a4e', 0, 0, 2.6); }); },
   // A sala, na mesma medida de sempre (240x135).
-  sala(hora, muro) {
-    const E = this.E; this.E = 4; const T = this.TEMAS[hora], cv = this.folha(240, 135, (s) => {
-      const r = this.sorte(91 + hora); s.fillStyle = this.grad(s, 0, 74, T.ceu); s.fillRect(0, 0, 240, 74);
-      if (T.astro) { const d = s.createRadialGradient(172, 24, 2, 172, 24, 34); d.addColorStop(0, T.astro); d.addColorStop(.25, T.astro + '66'); d.addColorStop(1, T.astro + '00'); s.fillStyle = d; s.fillRect(138, 0, 68, 58); this.bola(s, T.astro, 172, 24, 7); }
-      if (hora === 1) for (let i = 0; i < 50; i++) this.bola(s, '#ffffffaa', r() * 240, r() * 42, .35);
-      const cores = [['#b2566a', '#d6785a', '#96507a', '#e59a62', '#6a63a0'], ['#434078', '#52467e', '#38427a', '#5e4a78', '#3c3a6c'], ['#f0a07c', '#f5cb68', '#82c4d4', '#ec929e', '#a8cc8a']][hora];
-      for (let f = 0; f < 6; f++) for (let x = -8 - r() * 8; x < 240;) { const w = 15 + r() * 10, m = Math.abs(x + w / 2 - 135) / 135, y = 34 + f * 9 - m * 20 + (1 - m) * 8 + r() * 5, q = cores[r() * 5 | 0];
-        if (y < 74) { this.caixa(s, 'rgba(24,12,44,.55)', x - .5, y - .5, w + 1, 80, .8); this.caixa(s, q, x, y, w, 80, .6); s.fillStyle = 'rgba(255,255,255,.28)'; s.fillRect(x, y, w, .8); s.fillStyle = 'rgba(24,10,44,.24)'; s.fillRect(x + w - 3, y, 3, 60);
-          for (let i = 2.5; i < w - 4; i += 6) { const on = r() < .6; this.caixa(s, 'rgba(24,12,44,.8)', x + i - .5, y + 2.5, 4, 4.6, .6); this.caixa(s, on ? T.luz : '#2b2350', x + i, y + 3, 3, 3.6, .4); }
-          const e = r(); if (e < .25) { this.caixa(s, '#1d1430', x + 2, y - 5.4, 7, 5.6, 1.2); this.caixa(s, '#4a98e4', x + 2.4, y - 5, 6.2, 5, 1); this.caixa(s, '#a5d4ff', x + 2.4, y - 5, 6.2, 1.3, .6); }
-          else if (e < .5) { s.strokeStyle = 'rgba(29,20,48,.8)'; s.lineWidth = .5; s.beginPath(); s.moveTo(x + 1, y); s.lineTo(x + 1, y - 6); s.quadraticCurveTo(x + w / 2, y - 4, x + w - 1, y - 6); s.lineTo(x + w - 1, y); s.stroke(); for (let i = 3; i < w - 4; i += 4) this.caixa(s, ['#ff5a4e', '#fff3df', '#58d05a', '#ffd23f'][r() * 4 | 0], x + i, y - 5, 2.6, 3.2, .5); } }
-        x += w + r() * 2; }
-      s.fillStyle = ['rgba(60,26,72,.22)', 'rgba(14,14,44,.3)', 'rgba(210,232,242,.34)'][hora]; s.fillRect(0, 0, 240, 74);
-      const C = [['#86708c', '#6a5674'], ['#575074', '#3f3858'], ['#b0a0a4', '#8f7f88']][hora]; s.fillStyle = this.grad(s, 84, 135, C); s.fillRect(0, 84, 240, 51); s.strokeStyle = 'rgba(30,18,50,.16)'; s.lineWidth = .5;
-      for (let y = 0; y < 5; y++) { s.beginPath(); s.moveTo(0, 88 + y * y * 2 + y * 4); s.lineTo(240, 88 + y * y * 2 + y * 4); s.stroke(); } for (let x = -80; x < 320; x += 26) { s.beginPath(); s.moveTo(x, 84); s.lineTo(120 + (x - 120) * 1.46, 135); s.stroke(); }
-      if (muro === 1) { s.fillStyle = this.grad(s, 74, 86, ['#3cb0b4', '#23808a']); s.fillRect(0, 74, 240, 12); s.font = '900 11px "Arial Black", sans-serif'; [...'LAJE'].forEach((l, i) => { s.save(); s.translate(192 + i * 9.4, 84.4); s.rotate([-.08, .05, -.04, .07][i]); s.lineWidth = 2; s.strokeStyle = '#1d1430'; s.strokeText(l, 0, 0); s.fillStyle = ['#ffd23f', '#ff86c3', '#7dff8a', '#fff3df'][i]; s.fillText(l, 0, 0); s.restore(); }); }
-      else for (let y = 0; y < (muro ? 2 : 3); y++) for (let x = muro ? 0 : (y % 2) * -4; x < 240; x += muro ? 6 : 8) if (muro) { this.caixa(s, '#eef7fc', x + .2, 74 + y * 6 + .2, 5.6, 5.6, .5); this.bola(s, '#3f7fd6', x + 3, 77 + y * 6, 1.5); this.bola(s, '#eef7fc', x + 3, 77 + y * 6, .6); } else { s.fillStyle = '#7a3540'; s.fillRect(x, 74 + y * 4, 8, 4); this.caixa(s, ['#cb6448', '#b8523c', '#d06d4e'][r() * 3 | 0], x + .25, 74.25 + y * 4, 7.5, 3.5, .6); }
-      if (hora === 1) { s.fillStyle = 'rgba(18,16,52,.34)'; s.fillRect(0, 74, 240, 12); }
-      s.fillStyle = this.grad(s, 70.4, 74, ['#fff4e2', '#d4c2ae']); s.fillRect(0, 70.6, 240, 3.6); s.fillStyle = this.grad(s, 86, 91, ['rgba(20,12,36,.4)', 'rgba(20,12,36,0)']); s.fillRect(0, 86, 240, 5);
-    }); this.E = E; return cv;
-  },
 };
 if (TESTE.has('liso') || TESTE.has('liso2')) {
   LISO.on = true; const arte = REI.art, tela = setCanvas;
@@ -101,27 +80,8 @@ if (TESTE.has('liso') || TESTE.has('liso2')) {
     if (playing && game.mode.fina) return tela(playing); const w = playing ? game.W : 480, h = w * 9 / 16, k = 2;
     if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; } g.setTransform(k, 0, 0, k, 0, 0); cv.classList.add('fina'); g.imageSmoothingEnabled = false;
   };
-  // Home: fundo, varal de luzes, som, churrasqueira, piscina e cadeira.
+  // Home: o cenário é o de laje-hd.js; aqui só muda a posição dos nomes.
   Object.assign(LAJE, {
-    cenario() { REI.art(); this.fundo = LISO.sala(this.cena.hora, this.cena.muro); },
-    luzes() {
-      const Y = (x) => 62 + Math.sin(x / 170 * Math.PI * 2 - .4) ** 2 * 6; g.strokeStyle = '#1d1430'; g.lineWidth = .7; g.beginPath(); for (let x = 0; x <= 180; x += 3) g.lineTo(x, Y(x)); g.stroke();
-      for (let i = 0; i <= 17; i++) { const x = 4 + i * 10, y = Y(x) + 2.4, on = Math.floor(clock * 2 + i) % 4, q = COLORS[i % 8].c; LISO.bola(g, q + (on ? '38' : '66'), x, y, on ? 3.6 : 5); LISO.caixa(g, '#1d1430', x - .7, y - 2.6, 1.4, 1.4, .3); LISO.bola(g, on ? q : '#fffbe8', x, y, 1.4, 1.8); LISO.bola(g, '#ffffffcc', x - .4, y - .6, .4); }
-    },
-    caixa(x, y) { const k = 1 - clock % this.BATIDA / this.BATIDA, b = k > .6 ? .8 : 0; LISO.caixa(g, '#1d1430', x - 15, y - 34, 30, 35, 2); LISO.caixa(g, '#40365f', x - 14, y - 33, 28, 33, 1.6); LISO.caixa(g, '#ffd23f', x - 14, y - 33, 28, 1.2, .6); for (const [a, h] of [[-7, -9], [7, -9], [-7, -23], [7, -23]]) { LISO.bola(g, '#1d1430', x + a, y + h, 5.6 + b); LISO.bola(g, '#7a66a4', x + a, y + h, 4 + b); LISO.bola(g, '#54467c', x + a, y + h, 2.6 + b); LISO.bola(g, '#ffd23f', x + a, y + h, 1.2); LISO.bola(g, '#ffffff55', x + a - 1.6, y + h - 1.8, 1); } },
-    churrasqueira(x, y) {
-      LISO.caixa(g, '#1d1430', x - 13, y - 21, 26, 22, 1.4); for (let i = 0; i < 4; i++) for (let j = -1; j < 4; j++) { const X = Math.max(x - 12, x - 12 + j * 7 + (i % 2) * 3.5), W = Math.min(x + 12, x - 12 + j * 7 + (i % 2) * 3.5 + 6.4) - X; if (W > 0) LISO.caixa(g, (i + j) % 2 ? '#cc6146' : '#bb523c', X, y - 13.6 + i * 3.5, W, 3, .6); }
-      LISO.caixa(g, '#2a2340', x - 12, y - 20, 24, 6, .8); for (let i = 0; i < 7; i++) LISO.bola(g, (i + Math.floor(clock * 6)) % 3 ? '#ff6a2e' : '#ffd23f', x - 9 + i * 3, y - 15.4, 1.6, 1.2); LISO.caixa(g, '#c9d0de', x - 13, y - 21.4, 26, 1.2, .5);
-      for (let i = 0; i < 4; i++) { LISO.caixa(g, '#e8d5a8', x - 9 + i * 6, y - 26, .8, 8, .3); LISO.caixa(g, '#7e3018', x - 10.4 + i * 6, y - 23.6, 3.6, 4.4, 1.2); LISO.caixa(g, i % 2 ? '#a8482a' : '#c9622f', x - 10 + i * 6, y - 23.4, 2.6, 3, 1); }
-      for (let i = 0; i < 5; i++) { const t = (clock * .45 + i / 5) % 1; g.globalAlpha = .4 * (1 - t); LISO.bola(g, '#efe4ee', x - 2 + Math.sin(t * 6 + i) * 5 + t * 8, y - 27 - t * 34, 2 + t * 4); } g.globalAlpha = 1;
-    },
-    cadeira(x, y, esq) { const d = esq ? 1 : -1; LISO.caixa(g, '#1d1430', x - 9, y - 9, 18, 4.6, 2); LISO.caixa(g, '#f7f9fd', x - 8.4, y - 8.4, 16.8, 3.4, 1.6); for (const a of [-7.6, 5.8]) { LISO.caixa(g, '#1d1430', x + a - .4, y - 5, 2.6, 6.4, .8); LISO.caixa(g, '#cdd6e6', x + a, y - 5, 1.8, 6, .6); } LISO.caixa(g, '#1d1430', x + d * 9 - 2, y - 21, 4.4, 16, 2); LISO.caixa(g, '#f7f9fd', x + d * 9 - 1.4, y - 20.4, 3.2, 14.6, 1.5); },
-    mesa(x, y) { LISO.caixa(g, '#1d1430', x - 9, y - 12.4, 18, 3.4, 1.6); LISO.caixa(g, '#ffd23f', x - 8.4, y - 12, 16.8, 2.2, 1); LISO.caixa(g, '#c98716', x - .8, y - 9.4, 1.6, 9.4, .6); LISO.caixa(g, '#e63b5a', x - 5, y - 17.4, 2.8, 5.4, .8); LISO.caixa(g, '#8fd0ff', x + 2, y - 16, 3, 4, .6); },
-    piscina(frente) {
-      const { x, y, rx, ry } = this.PISCINA; if (!frente) { LISO.bola(g, '#1d1430', x, y + 4, rx + 5, ry + 5); LISO.bola(g, '#3f8fe0', x, y + 3, rx + 4, ry + 4); LISO.bola(g, '#ffe27a', x, y, rx + 4, ry + 4); LISO.bola(g, '#fff8e0', x, y, rx + 2, ry + 2); LISO.bola(g, '#3fb4e8', x, y, rx, ry); LISO.bola(g, '#6fd2f6', x, y + 1.6, rx - 3, ry - 2.4); g.strokeStyle = '#d2f3ff'; g.lineWidth = .7; for (let i = 0; i < 7; i++) { const X = x - 22 + i * 7 + Math.sin(clock * 2 + i) * 2, Yy = y - 5 + (i * 5) % 11; g.beginPath(); g.moveTo(X, Yy); g.quadraticCurveTo(X + 2.5, Yy - 1.4, X + 5, Yy); g.stroke(); }
-        const px = x + 3 + Math.sin(clock * .5) * 12, py = y - 5 + Math.sin(clock * 2) * .6; LISO.bola(g, '#e8b21e', px, py + 1, 4.4, 2.6); LISO.bola(g, '#ffd23f', px, py, 4, 2.4); LISO.bola(g, '#ffd23f', px + 3, py - 3, 2.2); LISO.bola(g, '#ff8a2b', px + 5.4, py - 2.6, 1.2, .7); LISO.bola(g, '#1d1430', px + 3.6, py - 3.6, .5); return; }
-      g.fillStyle = '#ffe27a'; g.beginPath(); g.ellipse(x, y, rx + 4, ry + 4, 0, .3, Math.PI - .3); g.ellipse(x, y, rx, ry, 0, Math.PI - .3, .3, true); g.fill(); for (let i = -2; i < 3; i++) LISO.bola(g, i % 2 ? '#ff5a4e' : '#ffffff', x + i * 11, y + ry + 2 - Math.abs(i) * 1.6, 1.8, 1);
-    },
     nome(p) { const a = this.gente.get(p); return a && [a.x * 4, a.y * 4 - (a.lugar.faz === 'nada' && !a.anda ? 84 : 132)]; },
   }); LAJE.fundo = null; REI.ceus = {}; setCanvas(false);
 }

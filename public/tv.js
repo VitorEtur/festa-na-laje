@@ -66,17 +66,16 @@ function onMessage(m) {
     if (l > 1) { x /= l; y /= l; }
     p.ix = phase === 'play' && MALUCA.vale('trocado', p) ? -x : x; p.iy = y;
     // jn conta os toques no pulo; j diz se o dedo ainda está no botão (segurar pula mais alto).
-    if (m.jn && m.jn !== p.jn && !pausado && phase === 'play' && (p.alive || FANTASMA.e(p))) game.press(p);
+    if (m.jn && m.jn !== p.jn && !pausado && phase === 'play' && p.alive) game.press(p);
     p.jn = m.jn; p.hold = !!m.j;
     if (game.mode && game.mode.seta && !pausado && phase === 'play' && p.alive) game.mode.seta(p); // toque curto também conta
   }
-  else if (m.t === 'btn') { if (phase === 'play' && !pausado && (p.alive || FANTASMA.e(p))) p.wantDash = 0.12; }
+  else if (m.t === 'btn') { if (phase === 'play' && !pausado && p.alive) p.wantDash = 0.12; }
   else if (m.t === 'ping') { toPhone(p, { t: 'pong', ts: m.ts }); if (m.r >= 0) p.lag = (p.lag || 0) * .6 + Math.min(300, m.r) / 2000 * .4; } // lag: demora do celular até aqui, em segundos
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('visual:')) dressUp(p, m.c);
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('novo:')) novidade(p, m.c.slice(5));
   else if (m.t === 'cmd' && m.c === 'pronto') { if (phase === 'ready') { p.pronto = true; sfx('join'); refresh(); } }
   else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('carta:')) { if (p === MALUCA.quem) MALUCA.escolhe(Number(m.c.slice(6))); }
-  else if (m.t === 'cmd' && typeof m.c === 'string' && m.c.startsWith('aposta:')) APOSTA.faz(p, Number(m.c.slice(7)));
   else if (m.t === 'cmd' && m.c === 'sai') tira(p);
   else if (m.t === 'cmd' && p === leader()) { if (typeof m.c === 'string' && m.c.startsWith('expulsa:')) expulsa(p, Number(m.c.slice(8))); else command(m.c); }
 }
@@ -196,7 +195,7 @@ function command(c) {
   } else if (typeof c === 'string' && c.startsWith('prova:')) {
     const m = PROVAS.find((q) => c === 'prova:' + q.id); REI.only = m ? m.id : null;
   } else if (c === 'start' && players.length >= 2) {
-    for (const p of players) { p.score = 0; p.est = {}; p.par = null; p.premio = false; }
+    for (const p of players) { p.score = 0; p.est = {}; p.par = null; }
     leu = '';
     startRound();
     return;
@@ -227,7 +226,7 @@ function refresh() {
     p.nota = d.lastChild.lastChild; if (p.nota.textContent !== (p.note || '')) p.nota.textContent = p.note || '';
     const fica = p.alive || phase !== 'play' ? '' : 'out'; if (d.className !== fica) d.className = fica;
     if (p.bot) continue;
-    contaPara(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive || FANTASMA.e(p), aposta: APOSTA.ui(p), score: p.score,
+    contaPara(p, { t: 'state', phase, skin: p.skin, fant: p.fant, cores: phase === 'lobby' ? players.filter((q) => q !== p).map((q) => q.skin) : undefined, name: p.name, alive: p.alive, score: p.score,
       turma: p === boss ? players.filter((q) => q !== p && (q.bot ? phase === 'lobby' : q.online && q.id !== 'pc')).map((q) => [q.num, q.name, q.fant, q.skin]) : undefined,
       leader: p === boss, bossName: boss ? boss.name : '', count: players.length, bots: players.filter((q) => q.bot).length,
       musica: p === boss ? MUSICA.escolha : undefined, musicas: p === boss && (phase === 'lobby' || pausado) ? MUSICA.lista() : undefined, game: game.id, ammo: p.ammo, pausado: pausado ? (volta ? 2 : 1) : 0, modo: REI.only ? 'uma' : REI.modo,

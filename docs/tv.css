@@ -37,11 +37,11 @@ html, body { height: 100%; overflow: hidden; background: #1d1430; }
 }
 #big small { display: block; font-size: calc(8 * var(--u)); }
 
-#lobby h1 { position: absolute; left: calc(18 * var(--u)); top: calc(10 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.25; font-weight: 400; color: #ffd23f; text-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #b52b3a; }
+#lobby h1 { position: absolute; left: calc(18 * var(--u)); top: calc(10 * var(--u)); font-size: calc(33 * var(--u)); line-height: 1.25; font-weight: 400; color: #ffd23f; --o: calc(1.4 * var(--u)); text-shadow: calc(2.5 * var(--u)) calc(2.5 * var(--u)) 0 #b52b3a, var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 var(--o) #1d1430, 0 calc(-1 * var(--o)) #1d1430, calc(-1 * var(--o)) calc(-1 * var(--o)) #1d1430, calc(3.9 * var(--u)) calc(3.9 * var(--u)) 0 #1d1430, calc(3.9 * var(--u)) calc(1.5 * var(--u)) 0 #1d1430, calc(1.5 * var(--u)) calc(3.9 * var(--u)) 0 #1d1430, 0 calc(5 * var(--u)) calc(7 * var(--u)) rgba(29,20,48,.7); }
 #lobby h1 span { color: #fff3df; }
 #join { position: absolute; right: calc(14 * var(--u)); top: calc(10 * var(--u)); width: calc(96 * var(--u)); text-align: center; font-size: calc(6 * var(--u)); }
 #qr { display: block; width: 100%; image-rendering: pixelated; background: #fff; margin-bottom: calc(3 * var(--u)); }
-#join p, #how { --o: calc(.9 * var(--u)); text-shadow: var(--o) var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 calc(-1 * var(--o)) #1d1430; line-height: 1.4; }
+#join p, #how { --o: calc(1 * var(--u)); text-shadow: var(--o) 0 #1d1430, calc(-1 * var(--o)) 0 #1d1430, 0 var(--o) #1d1430, 0 calc(-1 * var(--o)) #1d1430, var(--o) var(--o) #1d1430, calc(-1 * var(--o)) calc(-1 * var(--o)) #1d1430, var(--o) calc(-1 * var(--o)) #1d1430, calc(-1 * var(--o)) var(--o) #1d1430, 0 calc(1.6 * var(--u)) calc(3 * var(--u)) #1d1430; line-height: 1.4; }
 #how { position: absolute; left: calc(20 * var(--u)); top: calc(97 * var(--u)); font-size: calc(7 * var(--u)); }
 #how b, #join b { font-weight: 400; color: #ffd23f; }
 #versao { font-size: calc(6 * var(--u)); color: #cfc4e2; }

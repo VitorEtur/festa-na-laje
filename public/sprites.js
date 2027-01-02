@@ -1,6 +1,6 @@
 'use strict';
 // Bonecos em pixel art, usados na TV e no celular.
-const VERSAO = '0.33'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
+const VERSAO = '0.34'; // aparece na tela inicial da TV e no celular; aumente a cada publicação. Fica em 0.x até a versão definitiva, que será a 1.0 (a antiga 2.3 equivale à 0.23)
 // Cada jogador tem uma fantasia (FANTASIAS) e uma cor (COLORS). A cor entra num detalhe da roupa.
 // c = cor, d = sombra
 const COLORS = [
@@ -644,6 +644,9 @@ const laco = ({ R, c, d }, x, y) => { R(c, x, y, 3, 3); R(c, x + 4, y, 3, 3); R(
 const cilios = ({ R }) => { R(INK, 13, 11, 3, 1); R(INK, 19, 11, 3, 1); R(INK, 13, 12, 1, 1); R(INK, 21, 12, 1, 1); };
 const boca = ({ R }) => R('#d8324f', 16, 16, 3, 1), brinco = ({ R }) => { for (const x of [9, 24]) R('#ffd23f', x, 15, 1, 3); };
 const flor = ({ R }, x, y, q = '#e63b5a') => { R(q, x, y - 1, 2, 4); R(q, x - 1, y, 4, 2); R('#ffd23f', x, y, 2, 2); };
+// Pode ser outra pessoa, e não só a versão feminina (ex.: o par do Curinga é a Arlequina). Isso é caso a caso. Para desenhar do zero,
+// a entrada aceita tudo que uma fantasia tem e vale por cima do original: pele, roupa, perna, pe, tras(kit), frente(kit), nuca e costas(kit).
+// Com frente própria, tire cabelo, sem e rosto. O desbloqueio continua junto: liberou um, liberou o par.
 const ELAS = [
   { nome: 'Morcega', cabelo: ['longo', '#b5432a'], rosto({ R }) {
     R(INK, 13, 11, 1, 1); R(INK, 22, 11, 1, 1);
@@ -671,7 +674,7 @@ const ELAS = [
     nuca: ['#7a4522', 8] },
   { nome: 'Aranha da Laje', cabelo: ['rabo', '#c4552a'], rosto: ({ R }) => { R(INK, 11, 10, 1, 1); R(INK, 23, 10, 1, 1); } },
   { nome: 'Dona Lata', cabelo: ['longo', '#e0702a'], rosto: ({ R }) => { R('#c22f35', 16, 15, 4, 1); R('#c9fbff', 13, 11, 1, 1); R('#c9fbff', 21, 11, 1, 1); } },
-  { nome: 'Dama Curinga', cabelo: ['trancas', '#4fae3f'], sem: ['13,14,1,2', '22,14,1,2'], rosto: ({ R }) => { R(INK, 12, 10, 4, 1); R(INK, 19, 10, 4, 1); R('#d8324f', 15, 16, 6, 1); } },
+  { nome: 'Arlequina', cabelo: ['trancas', '#4fae3f'], sem: ['13,14,1,2', '22,14,1,2'], rosto: ({ R }) => { R(INK, 12, 10, 4, 1); R(INK, 19, 10, 4, 1); R('#d8324f', 15, 16, 6, 1); } },
   { nome: 'Pomba', rosto: (k) => { cilios(k); laco(k, 10, 4); for (let x = 11; x < 24; x += 2) k.R('#ffffff', x, 17, 1, 1); } },
   { nome: 'Boneca de Neve', cabelo: ['trancas', '#e0a24a'], rosto: ({ R }) => { R(INK, 13, 10, 1, 1); R(INK, 21, 10, 1, 1); R('#ff9ab8', 12, 14, 2, 1); R('#ff9ab8', 21, 13, 2, 1); } },
   { nome: 'Porquinha', rosto: (k) => { cilios(k); laco(k, 8, 5); } },

@@ -174,9 +174,11 @@ PROVAS.push({
     if (M.faz === 'espera' && M.t > M.dura) this.sorteia(J);
     for (const p of players) {
       if (p.bot && M.faz === 'item' && p.stun <= 0 && p.toque === null && M.t > p.reage) p.wantDash = .1; if (p.bot && M.faz === 'espera' && Math.random() < dt * .025) p.wantDash = .1;
+      if (p.bot && M.faz === 'fim' && M.quem && p.toque === null && p.stun <= 0 && M.levou + M.t > p.reage) p.wantDash = .1;
       const bateu = p.wantDash > 0 || p.jBuf > 0; p.wantDash = p.jBuf = 0; if (!bateu || !p.online || p.stun > 0) continue;
       if (M.faz === 'item' && p.toque === null) { p.toque = M.t - Math.min(.12, p.lag || 0); if (!M.quem) { M.quem = p; M.fecha = M.t + this.JANELA; } }
-      else if (M.faz === 'espera' && M.t > .15) { p.stun = .8; p.mao = .25; sfx('tick'); p.note = `${p.pts}`; toPhone(p, { t: 'buzz', ms: 60 }); say(`${p.name} foi com muita sede ao pote`); }
+      else if (M.faz === 'fim' && M.quem && M.t < .35 && p.toque === null) { p.toque = 99; p.mao = .5; sfx('tick'); } // chegou tarde: o braço vai igual, para todo mundo ver quem tentou
+      else if (M.faz === 'espera' && M.t > .15) { p.stun = .8; p.mao = .4; sfx('tick'); p.note = `${p.pts}`; toPhone(p, { t: 'buzz', ms: 60 }); say(`${p.name} foi com muita sede ao pote`); }
     }
     if (M.faz === 'item' && M.quem && M.t >= M.fecha) this.pega(J, players.filter((p) => p.toque !== null).sort((a, b) => a.toque - b.toque)[0]);
     else if (M.faz === 'item' && !M.quem && M.t > M.dura) this.passa(J, M.item.ruim ? .5 : .4);
@@ -185,22 +187,22 @@ PROVAS.push({
   },
   passa(J, d) { const M = J.monte; M.faz = 'fim'; M.t = 0; M.dura = d; },
   pega(J, p) {
-    const M = J.monte, I = M.item; M.quem = p; p.mao = .55; this.passa(J, .75);
+    const M = J.monte, I = M.item; M.quem = p; M.levou = M.t; for (const q of players) if (q.toque !== null) q.mao = .55; this.passa(J, .75);
     if (I.ruim) { p.stun = this.GESSO; shake = 7; sfx('boom'); puff(this.MX, this.MY, 26, '#ffb02e'); puff(p.x, p.y - 10, 12, '#fff3df'); say(`${p.name} pegou a bomba e quebrou o braço!`); marca(p, 'quedas'); toPhone(p, { t: 'buzz', ms: [120, 40, 300] }); return; }
     p.pts += I.vale; p.note = String(p.pts); sfx(I.vale > 1 ? 'crown' : 'coin'); puff(p.x, p.y - 20, 10, '#ffd23f'); toPhone(p, { t: 'buzz', ms: 50 }); if (p.pts >= this.META) J.finish(p);
   },
   pinta(J) {
     const M = J.monte, I = M.item, X = this.MX, Y = this.MY, R = (q, a, b, w, h) => { g.fillStyle = q; g.fillRect(X + a, Y + b, w, h); }, fim = M.faz === 'fim'; g.save(); if (shake > 0) g.translate(Math.round((Math.random() - .5) * shake), 0); palco(J, this.PE);
     bolota(g, 'rgba(255,243,223,.12)', X, Y, 78, 62); R('#1d1430', -57, 33, 114, 16); R('#a4623a', -55, 35, 110, 12); R('#c98352', -55, 35, 110, 3); for (const a of [-44, 36]) { R('#1d1430', a, 48, 9, 86); R('#7a4a28', a + 2, 48, 5, 84); }
-    if (I && (!fim || M.t < .4)) {
-      const nasce = Math.min(1, M.t / .09), pego = fim && M.quem, k = pego ? M.t / .4 : 0, x = pego && !I.ruim ? X + (M.quem.x - X) * k : X, y = pego && !I.ruim ? Y + (M.quem.y - 20 - Y) * k : Y;
+    if (I && (!fim || M.t < .55)) {
+      const nasce = Math.min(1, M.t / .09), pego = fim && M.quem, k = pego ? Math.max(0, M.t - .15) / .4 : 0, x = pego && !I.ruim ? X + (M.quem.x - X) * k : X, y = pego && !I.ruim ? Y + (M.quem.y - 20 - Y) * k : Y;
       if (!fim) { bolota(g, I.ruim ? 'rgba(255,90,78,.35)' : 'rgba(125,255,138,.3)', X, Y, 46); letreiro(I.ruim ? 'NÃO ENCOSTA!' : `VALE ${I.vale}`, X, Y - 47, I.ruim ? '#ff5a4e' : '#7dff8a', 8); }
       if (!fim || (pego && !I.ruim)) MONTE.poe(g, I.k, x, y + (I.ruim ? Math.sin(clock * 40) : 0), 4 * (fim ? 1 - k * .6 : .4 + nasce * .6)); if (pego && I.ruim) { D.g = g; for (const q of [0, .15]) { g.save(); g.translate(X, Y); g.scale(3, 3); D.bum(0, 0, (M.t - q) / .4); g.restore(); } }
     } else if (M.faz === 'espera' && phase === 'play') letreiro('.'.repeat(1 + Math.floor(M.t * 4) % 3), X, Y + 6, '#cfc4e2');
     if (phase === 'play' && J.t > this.TEMPO - 15) letreiro('VALE DOBRADO!', X, 52, Math.floor(clock * 4) % 2 ? '#ffd23f' : '#ffffff', 8);
     for (const p of players) {
       const quebrou = p.stun > .8 || (p.stun > 0 && p.gesso), c = COLORS[p.skin].c, y = this.PE; p.gesso = quebrou; g.globalAlpha = p.online ? 1 : .35;
-      if (p.mao > 0) { const foi = M.quem === p && fim, k = foi ? Math.max(0, 1 - Math.max(0, M.t - (I && I.ruim ? .15 : 0)) / .4) : .25; if (!foi || k > .05) MONTE.braco(g, p.x, y - 24, p.x + (X - p.x) * k, y - 24 + (Y + 14 - y + 24) * k, c); }
+      if (p.mao > 0) { const k = Math.min(1, p.mao / .4); if (k > .05) MONTE.braco(g, p.x, y - 24, p.x + (X - p.x) * k, y - 24 + (Y + 14 - y + 24) * k, c); }
       g.drawImage(makeSprite(p.fant, p.skin, p.x > X, 0), p.x - 34, y - 58 + (p.stun > 0 ? 2 : Math.round(Math.sin(clock * 5 + p.skin)) ), 68, 62);
       if (quebrou) { MONTE.gesso(g, p.x - 9, y - 21, 2); for (let i = 0; i < 3; i++) { const a = clock * 5 + i * 2.1; g.fillStyle = '#1d1430'; g.fillRect(p.x + Math.cos(a) * 22 - 3 | 0, y - 62 + Math.sin(a) * 5 - 3 | 0, 6, 6); g.fillStyle = '#ffd23f'; g.fillRect(p.x + Math.cos(a) * 22 - 2 | 0, y - 62 + Math.sin(a) * 5 - 2 | 0, 4, 4); } } else if (p.stun > 0) letreiro('CALMA!', p.x, y - 62, '#ff9d94', 8);
       g.globalAlpha = 1;

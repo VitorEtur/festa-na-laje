@@ -105,7 +105,7 @@ function render() {
   if (lobby) { const n = PROGRESSO.tudo ? 0 : PROGRESSO.s.novos.length; $('quantos').className = n ? 'novo' : ''; $('quantos').textContent = n ? `${n} NOVO${n > 1 ? 'S' : ''}! toque para ver` : PROGRESSO.tudo ? 'trocar personagem' : `trocar (${PROGRESSO.total()} de ${FANTASIAS.length})`; }
   if (!lobby) vestiario(false); else if (!$('vest').hidden) pintaVest();
   $('visual').hidden = false;
-  const regra = state.phase === 'ready' && state.regra, carta = state.carta || (state.aposta && { aposta: state.aposta });
+  const regra = state.phase === 'ready' && state.regra, carta = state.carta;
   $('lobby').hidden = !lobby; $('play').hidden = lobby || !!regra || !!carta; pintaCarta(carta); $('ready').hidden = !regra;
   if (regra) {
     $('g-nome').textContent = regra.nome; $('g-tip').textContent = regra.tip; $('g-dicas').textContent = '';
@@ -165,7 +165,7 @@ function render() {
   }
   document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === state.modo));
 }
-// Extras que quem manda pode desligar: fantasma, aposta, roleta, replay e prêmios.
+// Extras que quem manda pode desligar: roleta, replay e prêmios.
 $('b-extras').onclick = () => { $('x-lista').hidden = !$('x-lista').hidden; render(); };
 function pintaExtras() {
   const v = state.extras || [], box = $('x-lista'); $('extras').hidden = !v.length; const aberto = !box.hidden; $('b-extras').setAttribute('aria-expanded', aberto);
@@ -177,8 +177,7 @@ function pintaExtras() {
 let cartaVista = '';
 function pintaCarta(c) {
   $('carta').hidden = !c; const k = c ? JSON.stringify(c) : ''; if (k === cartaVista) return; cartaVista = k; if (!c) return;
-  $('ca-txt').textContent = c.aposta ? 'Quem vai ganhar? Aposte!' : c.opcoes ? 'Escolha uma carta!' : c.txt; $('ca-lista').textContent = '';
-  (c.aposta || []).forEach(([num, nome, fant, cor]) => { const b = document.createElement('button'), n = document.createElement('b'); n.textContent = nome; b.append(rosto(fant, cor), n); b.onclick = () => tell({ t: 'cmd', c: 'aposta:' + num }); $('ca-lista').append(b); });
+  $('ca-txt').textContent = c.opcoes ? 'Escolha uma carta!' : c.txt; $('ca-lista').textContent = '';
   (c.opcoes || []).forEach(([tipo, nome, txt, cor], i) => { const b = document.createElement('button'), s = document.createElement('small'), n = document.createElement('b'); s.textContent = tipo; s.style.background = cor; n.textContent = nome; b.append(s, n, txt); b.onclick = () => tell({ t: 'cmd', c: 'carta:' + i }); $('ca-lista').append(b); });
 }
 document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => tell({ t: 'cmd', c: 'modo:' + b.dataset.m }); });

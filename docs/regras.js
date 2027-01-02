@@ -58,14 +58,14 @@ const REGRAS = {
     for (const [a, x, z] of [[.5, 36, 122], [2, 122, -8], [3, 36, 122]]) if (durante(t, a, a + (z < 0 ? .75 : .6))) D.img(REI.shoe, vai(t, a, a + (z < 0 ? .75 : .6), x, z), CHAO - 10);
     D.texto(t < 1.1 ? 'x2' : 'x1', 128, 38); if (t > 3.6) D.bum(128, CHAO - 10, (t - 3.6) / .4); D.bum(124, CHAO - 10, (t - 1.1) / .3); if (t > 3.9) D.coroa(30, CHAO);
   } },
-  base: { dura: 6, dicas: ['Leve 2 vezes para a sua cor e ganhe', 'Olho no machado e nos espinhos perto da base', 'Morreu? Volta em qualquer lugar do mapa'], cena(t) {
-    const g = D.g; for (let c = 0; c < 10; c++) g.drawImage(c === 3 || c === 4 ? REI.tile['^'] : REI.tile.top[c % 3], c * 16, CHAO);
-    const x = t < 2.4 ? vai(t, .4, 1.5, 24, 84) + vai(t, 1.9, 2.4, 0, 28) : 112 - vai(t, 2.8, 4.5, 0, 88), y = CHAO - pulo(t, .75, 1.35, 26) - pulo(t, 3.3, 3.95, 26), pegou = t > 2.4, chegou = t > 4.5, a = 3.4 + t * 2.6;
-    BASE.casa(g, 24, CHAO, 1, chegou ? 1 : 0, 2, 1, pegou && !chegou);
-    if (t > 1.2) BASE.caveira(g, 136, CHAO, 1); else D.boneco('rival', 136, CHAO, { esq: true });
-    D.boneco('eu', x, y, { corre: durante(t, .4, 1.5) || durante(t, 1.9, 2.4) || durante(t, 2.8, 4.5), esq: pegou });
-    if (!pegou) D.img(REI.gold, 116, CHAO - 5); else if (!chegou) D.coroa(x, y); BASE.machado(g, 116, 34, a, 34, true);
-    if (chegou) D.texto('1/2', 62, 34, '#ffd23f'); D.aperta('setas', durante(t, .4, 1.5) || durante(t, 1.9, 2.4) || durante(t, 2.8, 4.5)); D.aperta('pulo', durante(t, .75, 1.05) || durante(t, 3.3, 3.6));
+  base: { dura: 6, golpe: 'ATIRA', acao: 'um tiro derruba', dicas: ['Leve 2 vezes para a sua cor e ganhe', 'A coroa só cai se o dono morrer: atire nele!', 'Aponte para cima ou para o lado: a mira ajuda', 'Machado, grelha, serra, espinho e buraco também matam'], cena(t) {
+    const g = D.g; for (let c = 0; c < 10; c++) g.drawImage(c === 3 ? REI.tile['^'] : REI.tile.top[c % 3], c * 16, CHAO);
+    const foi = t > 1.5, x = t < 2.6 ? vai(t, .2, .8, 74, 84) + vai(t, 1.7, 2.6, 0, 40) : 124 - vai(t, 2.9, 4.7, 0, 100), y = CHAO - pulo(t, 3.75, 4.4, 26), pegou = t > 2.5, chegou = t > 4.7;
+    BASE.casa(g, 24, CHAO, 1, chegou ? 1 : 0, 2, 1, pegou && !chegou); if (foi) BASE.caveira(g, 142, CHAO, 1); else { D.boneco('rival', 134, CHAO, { esq: true }); D.coroa(134, CHAO); }
+    D.boneco('eu', x, y, { corre: durante(t, .2, .8) || durante(t, 1.7, 2.6) || durante(t, 2.9, 4.7), esq: pegou });
+    if (durante(t, 1.1, 1.5)) { const q = vai(t, 1.1, 1.5, 96, 130); g.fillStyle = '#1d1430'; g.fillRect(q - 4, CHAO - 15, 8, 8); g.fillStyle = '#ffffff'; g.fillRect(q - 3, CHAO - 14, 6, 6); } D.bum(132, CHAO - 10, (t - 1.5) / .35);
+    if (foi && !pegou) D.img(REI.gold, 128, CHAO - 5 - pulo(t, 1.5, 2, 24)); else if (pegou && !chegou) D.coroa(x, y);
+    if (chegou) D.texto('1/2', 62, 34, '#ffd23f'); D.aperta('setas', durante(t, .2, .8) || durante(t, 1.7, 2.6) || durante(t, 2.9, 4.7)); D.aperta('acao', durante(t, 1.05, 1.4)); D.aperta('pulo', durante(t, 3.75, 4.1));
   } },
   corrida: { dura: 4.8, dicas: ['É um circuito só de ida, com chegada', 'Ficou para trás ou se machucou? Volta e perde tempo'], cena(t) {
     const cam = vai(t, 1, 3.6, 0, 150), g = D.g, x = vai(t, .3, 4, 24, 268), h = pulo(t, 1.05, 1.75, 26) + pulo(t, 2.35, 3.05, 24); g.save(); g.translate(-Math.round(cam), 0);
@@ -155,11 +155,6 @@ const REGRAS = {
     D.chao(); const g = D.g, par = durante(t, 1.7, 3.2), av = durante(t, 1.4, 1.7), x = vai(t, .3, 1.55, 128, 92) - vai(t, 3.3, 5, 0, 44), pego = t > 2.3, r = pego ? 146 : vai(t, .3, 2.3, 146, 70);
     PROVAS.find((q) => q.id === 'baile').dj(g, 28, CHAO, par, .9); D.boneco('rival', r, CHAO, { esq: true, corre: durante(t, .3, 2.3) }); D.boneco('eu', x, CHAO, { esq: true, corre: durante(t, .3, 1.5) || durante(t, 3.3, 5) }); D.bum(74, CHAO - 10, (t - 2.3) / .35);
     const q = par ? '#ff5a4e' : av ? '#ffd23f' : '#58d05a'; g.fillStyle = q; for (const z of [[0, 0, 160, 3], [0, 85, 160, 3], [0, 0, 3, 88], [157, 0, 3, 88]]) g.fillRect(...z); D.texto(par ? 'PAROU!' : av ? 'FREIA!' : 'ANDA!', 90, 22, q); D.aperta('setas', durante(t, .3, 1.5) || durante(t, 3.3, 5)); if (t > 5) D.coroa(x, CHAO);
-  } },
-  pipa: { dura: 4.6, topo: true, golpe: 'CORTA', acao: 'corta a linha', seta: 'move a pipa', dicas: ['Apareceu o X na linha? Aperte CORTA que a pipa vai sozinha', 'Pipa avoada dá linha dupla: aguenta um corte', 'Lá embaixo não tem vento: não fique parado'], cena(t) {
-    const g = D.g; D.chao(); const x = vai(t, .3, 1.2, 40, 74) + vai(t, 1.5, 1.75, 0, 66), y = vai(t, .3, 1.2, 22, 44), c = t > 1.62, s = t - 1.62; D.boneco('eu', 34, CHAO); D.boneco('rival', 112, CHAO);
-    PIPA.linha(g, 41, CHAO - 17, x, y); if (!c) PIPA.linha(g, 119, CHAO - 17, 112, 20); else { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(119, CHAO - 27, 1, 10); }
-    PIPA.pipa(g, c ? 112 + s * 10 : 112, c ? 20 + s * 9 : 20 + Math.sin(t * 3) * 2, 0, c ? Math.sin(t * 4) * .6 : 0, 1); PIPA.pipa(g, x, y, 1, durante(t, 1.5, 1.75) ? .6 : 0, 1); D.bum(114, 44, (t - 1.6) / .3); D.texto(c ? 'x2' : 'x3', 142, 62); D.aperta('setas', durante(t, .3, 1.75)); D.aperta('acao', durante(t, 1.5, 1.9));
   } },
   gol: { dura: 4.4, golpe: 'CHUTA', acao: 'perto da bola', dicas: ['Os dois gols valem para todo mundo', 'Segure para cima e chute: bola alta', 'Depois de um tempo entra outra bola. 3 gols ganham'], cena(t) {
     const g = D.g; D.chao(); GOL.trave(g, 160, CHAO, 1); const x = vai(t, .3, 1.2, 20, 62), foi = t > 1.3, b = foi ? vai(t, 1.3, 2, 76, 148) : 76, y = CHAO - 7 - (foi ? pulo(t, 1.3, 2, 30) : 0); D.boneco('rival', 104, CHAO - pulo(t, 1.5, 2.1, 10), { esq: true });

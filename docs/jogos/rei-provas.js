@@ -5,6 +5,24 @@ const vivos = () => players.filter((p) => p.alive);
 const perto = (p, list) => list.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
 const relogio = (s) => { const t = String(Math.max(0, Math.ceil(s))); if ($('clock').textContent !== t) $('clock').textContent = t; };
 
+// Churrasqueira no piso, que acende e apaga: armadilha das provas da coroa. Mapas: fogos [coluna, linha do piso, largura].
+const GRELHA = {
+  // Churrasqueira: 0 apagada, 1 soltando fumaça (aviso), 2 pegando fogo.
+  fogo(J, i) { const t = (J.t + i * 2) % 4.4; return J.t < 2 ? 0 : t < 2.2 ? 0 : t < 3 ? 1 : 2; },
+  mata(J, p) {
+    if (p.safe <= 0 && J.fogos.some(([c, r, n], i) => this.fogo(J, i) === 2 && p.x > c * 16 - 2 && p.x < (c + n) * 16 + 2 && p.y + 6 > r * 16 - 20 && p.y + 6 < r * 16 + 4)) J.kill(p, 'passou do ponto na grelha');
+  },
+  pinta(J) {
+    J.fogos.forEach(([c, r, n], i) => {
+      const x = c * 16, y = r * 16, w = n * 16, q = this.fogo(J, i);
+      g.fillStyle = '#1d1430'; g.fillRect(x, y - 2, w, 6); g.fillStyle = q === 2 ? '#ff5a2e' : q ? '#c9452e' : '#4a3348'; g.fillRect(x + 1, y, w - 2, 3);
+      g.fillStyle = '#aab2c5'; g.fillRect(x, y - 2, w, 1); for (let k = 2; k < w; k += 5) g.fillRect(x + k, y - 2, 2, 3);
+      if (q === 1) { g.fillStyle = 'rgba(240,235,245,.7)'; for (let k = 4; k < w; k += 9) { const h = (clock * 26 + k * 7) % 20; g.fillRect(x + k + Math.round(Math.sin(clock * 6 + k) * 2), y - 5 - h | 0, 4, 4); } }
+      if (q === 2) for (let k = 0; k < w; k += 6) { const h = 13 + Math.round(Math.sin(clock * 17 + k) * 4) + (k % 4); g.fillStyle = '#ff5a2e'; g.fillRect(x + k, y - h, 6, h - 2); g.fillStyle = '#ffb02e'; g.fillRect(x + k + 1, y - h + 5, 4, h - 7); g.fillStyle = '#fff3a0'; g.fillRect(x + k + 2, y - 7, 2, 5); }
+    });
+  },
+};
+
 const PROVAS = [
   {
     id: 'chuva', name: 'CHUVA DE BOTIJÃO', tip: 'Desvie! O botijão arrebenta a laje', last: true, floodAt: 45, maps: arena,
@@ -87,13 +105,11 @@ const PROVAS = [
     id: 'segura', long: true, name: 'SEGURA A COROA', tip: 'Fique 15 segundos com ela. Cuidado com as armadilhas!', respawn: 1.2, maps: salao,
     META: 15, TEMPO: 75, // segundos com a coroa para ganhar / duração máxima clock: true,
     init(J) { J.prize = { x: 192, y: 40, vx: 0, vy: 0, by: null, lock: 0 }; },
-    // Churrasqueira: 0 apagada, 1 soltando fumaça (aviso), 2 pegando fogo.
-    fogo(J, i) { const t = (J.t + i * 2) % 4.4; return J.t < 2 ? 0 : t < 2.2 ? 0 : t < 3 ? 1 : 2; },
     armadilhas(J) {
       for (const p of vivos()) {
         if (Math.abs(p.x - (p.antes ?? p.x)) > 200) { puff(p.antes, p.y, 6, '#4fe3dc'); puff(p.x, p.y, 8, '#4fe3dc'); sfx('dash'); } // atravessou o túnel
         p.antes = p.x;
-        if (p.safe <= 0 && J.fogos.some(([c, r, n], i) => this.fogo(J, i) === 2 && p.x > c * 16 - 2 && p.x < (c + n) * 16 + 2 && p.y + 6 > r * 16 - 20 && p.y + 6 < r * 16 + 4)) J.kill(p, 'passou do ponto na grelha');
+        GRELHA.mata(J, p);
       }
     },
     // Volta longe da coroa e das armadilhas.
@@ -129,20 +145,14 @@ const PROVAS = [
         for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(29,20,48,${.7 - i * .16})`; g.fillRect(d < 0 ? i * 5 : 379 - i * 5, y, 5, 32); }
         for (let k = 0; k < 2; k++) { g.fillStyle = (Math.floor(clock * 5) + k) % 2 ? '#4fe3dc' : '#1f8d95'; for (let i = 0; i < 5; i++) g.fillRect(d < 0 ? 4 + k * 8 + i : 379 - k * 8 - i, y + 15 - i, 1, 2 + i * 2); }
       }
-      J.fogos.forEach(([c, r, n], i) => {
-        const x = c * 16, y = r * 16, w = n * 16, q = this.fogo(J, i);
-        g.fillStyle = '#1d1430'; g.fillRect(x, y - 2, w, 6); g.fillStyle = q === 2 ? '#ff5a2e' : q ? '#c9452e' : '#4a3348'; g.fillRect(x + 1, y, w - 2, 3);
-        g.fillStyle = '#aab2c5'; g.fillRect(x, y - 2, w, 1); for (let k = 2; k < w; k += 5) g.fillRect(x + k, y - 2, 2, 3);
-        if (q === 1) { g.fillStyle = 'rgba(240,235,245,.7)'; for (let k = 4; k < w; k += 9) { const h = (clock * 26 + k * 7) % 20; g.fillRect(x + k + Math.round(Math.sin(clock * 6 + k) * 2), y - 5 - h | 0, 4, 4); } }
-        if (q === 2) for (let k = 0; k < w; k += 6) { const h = 13 + Math.round(Math.sin(clock * 17 + k) * 4) + (k % 4); g.fillStyle = '#ff5a2e'; g.fillRect(x + k, y - h, 6, h - 2); g.fillStyle = '#ffb02e'; g.fillRect(x + k + 1, y - h + 5, 4, h - 7); g.fillStyle = '#fff3a0'; g.fillRect(x + k + 2, y - 7, 2, 5); }
-      });
+      GRELHA.pinta(J);
     },
     over(J) { J.img(J.gold, J.prize.x, J.prize.y); },
     bot(J, p) {
       const c = J.prize;
       if (c.by === p) J.flee(p, vivos().filter((q) => q !== p)); else { J.goTo(p, c.x, c.by ? c.by.y : c.y); if (c.by) J.botPush(p, c.by, .25); }
       // Grelha quente no caminho: pula; se já está em cima, corre.
-      J.fogos.forEach(([a, r, n], i) => { if (this.fogo(J, i) && Math.abs(p.y + 6 - r * 16) < 8 && p.x > a * 16 - 22 && p.x < (a + n) * 16 + 22 && Math.random() < .7) { p.ix = p.ix || (p.x < (a + n / 2) * 16 ? -1 : 1); J.press(p); } });
+      J.fogos.forEach(([a, r, n], i) => { if (GRELHA.fogo(J, i) && Math.abs(p.y + 6 - r * 16) < 8 && p.x > a * 16 - 22 && p.x < (a + n) * 16 + 22 && Math.random() < .7) { p.ix = p.ix || (p.x < (a + n / 2) * 16 ? -1 : 1); J.press(p); } });
     },
   },
   {

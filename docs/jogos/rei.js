@@ -55,7 +55,7 @@ const REI = {
     if (players.every((p) => !p.score)) { if (!this.playing) { this.bag = []; this.series = null; this.vez = 0; this.extra = false; } this.playing = true; }
     if (this.series && this.only && this.series.mode.id !== this.only) this.series = null;
     const fresh = this.nova = !this.series;
-    MALUCA.limpa(); FANTASMA.limpa(); REPLAY.limpa(); this.reis = null;
+    MALUCA.limpa(); REPLAY.limpa(); this.reis = null;
     if (fresh && !this.only && !this.bag.length) {
       this.bag = this.embaralha();
       if (this.bag[this.bag.length - 1] === this.last && !this.duplas()) this.bag.reverse();
@@ -88,7 +88,6 @@ const REI = {
     const lugar = from ? null : this.largada(players.length).sort(() => Math.random() - .5);
     for (const p of players) { this.body(p); const s = from || lugar.pop(); p.x = s.x; p.y = s.y; p.fx = p.x < this.W / 2 ? 1 : -1; p.pts = 0; p.lives = m.lives || 1; p.salva = false; p.note = m.lives ? 'x' + p.lives : ''; }
     if (m.init) m.init(this);
-    for (const p of players) { p.palpite = null; if (p.premio && vidaExtra(p)) p.premio = false; }
   },
   // Largada justa: todo mundo na mesma altura (o andar mais baixo em que cabe a turma) e bem espalhado.
   largada(n) {
@@ -130,7 +129,7 @@ const REI = {
   // ---------- cada passo ----------
   step(dt) {
     const play = phase === 'play', m = this.mode;
-    if (play) { MALUCA.passo(dt); FANTASMA.passo(this, dt); }
+    if (play) { MALUCA.passo(dt); }
     if (m.passo) { if (play) this.t += dt; return m.passo(this, dt); } // prova com motor próprio (a fuga em 3D)
     this.moveSaws(dt);
     if (play) {
@@ -173,7 +172,6 @@ const REI = {
         this.recado = MALUCA.conta(p); this.piece = true; this.series = null;
       }
     } else if (this.todas() && this.series.round > 1) this.series = null; // ninguém ganhou duas vezes: segue o baile
-    if (p) APOSTA.confere([p, par]);
     for (const q of players) { feito(q, { k: 'rodada', prova: this.mode.id, venceu: !!p && (q === p || q === par), pedaco: !!p && (q === p || q === par) && this.piece, abates: q.abates || 0 }); q.abates = 0; }
     if (p && p.score >= this.pieces && !this.todas()) { this.playing = false; this.reis = par && par.score >= this.pieces ? [p, par] : null; return champion(p); }
     this.endTime = this.piece ? 4.2 : 2.6;
@@ -347,8 +345,8 @@ const REI = {
   // ---------- robôs ----------
   // Procura o caminho pelas casas livres e devolve um ponto alguns passos à frente.
   path(p, tx, ty) {
-    const r0 = Math.max(0, Math.floor(this.cam / 16) - 3), rows = Math.min(this.grid.length, r0 + 18) - r0;
-    const c0 = Math.max(0, Math.min(this.cols - 24, Math.floor(this.camX / 16) - 2)), n = Math.min(30, this.cols - c0), cN = c0 + n - 1; // só as colunas da tela
+    const r0 = Math.max(0, Math.floor(this.cam / 16) - 3), rows = Math.min(this.grid.length, r0 + Math.max(18, Math.ceil(this.H / 16))) - r0;
+    const tela = this.cols <= 40 && this.W === this.cols * 16, c0 = tela ? 0 : Math.max(0, Math.min(this.cols - 24, Math.floor(this.camX / 16) - 2)), n = tela ? this.cols : Math.min(30, this.cols - c0), cN = c0 + n - 1; // só as colunas da tela
     const B = this.busca = this.busca || { dist: new Int16Array(0), cost: null, livre: null, fila: [] };
     if (B.dist.length !== rows * n) { B.dist = new Int16Array(rows * n); B.cost = new Uint8Array(rows * n); B.livre = new Uint8Array(rows * n); }
     const { dist, cost, livre, fila } = B, id = (c, r) => (r - r0) * n + c - c0; dist.fill(-1);
@@ -427,8 +425,8 @@ const REI = {
 
   // ---------- celular e placar ----------
   ui(p) {
-    const m = this.mode, voa = FANTASMA.e(p), par = this.duplas() && p.par ? ` | dupla com ${p.par.name}` : '', info = voa ? 'virou fantasma!' : p.palpite && phase === 'play' ? `você apostou em ${p.palpite.name}` : phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}${par}`;
-    const act = voa ? 'BANANA' : m && m.rotulo ? m.rotulo(p) : p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'EMPURRÃO', pulo = voa ? act : m && m.topo ? m.golpe || 'EMPURRÃO' : m && m.botao || 'PULO';
+    const m = this.mode, par = this.duplas() && p.par ? ` | dupla com ${p.par.name}` : '', info = phase === 'play' && !p.alive ? (p.back > 0 ? 'já volta!' : 'fora! espera a próxima') : this.todas() ? `coroas: ${p.score} | ${this.andamento().toLowerCase()}` : `coroa: ${p.score} de ${this.pieces}${par}`;
+    const act = m && m.rotulo ? m.rotulo(p) : p.vo ? 'CHINELÃO' : p.ammo ? `CHINELO x${p.ammo}` : m && m.golpe || 'EMPURRÃO', pulo = m && m.topo ? m.golpe || 'EMPURRÃO' : m && m.botao || 'PULO';
     return { side: true, info, act, pulo, um: act === pulo, so: m && m.so || '', cruz: !!(m && m.cruz) }; // um: os dois botões fariam a mesma coisa, então aparece um só
   },
   hud(p) {
@@ -478,7 +476,7 @@ const REI = {
 
   // ---------- desenho ----------
   art() {
-    this.ceus = this.ceus || {}; if ((this.sky = this.ceus[this.W]) || this.W > 480 && this.tile) return; // um fundo para cada largura de tela
+    this.ceus = this.ceus || {}; if ((this.sky = this.ceus[this.W]) || this.W > 480 && this.tile && (!this.mode || this.mode.pinta)) return; // um fundo para cada largura de tela
     const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
     const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     // Entardecer, noite, manhã e chuva: morro com casas ao fundo.
@@ -576,7 +574,7 @@ const REI = {
     const cx = Math.round(this.camX), m = cx * .25 % (this.W * 2);
     if (cx) for (let i = 0; i < 3; i++) { const x = Math.round(i * this.W - m); if (x > this.W || x < -this.W) continue; if (i % 2) { g.save(); g.translate(x + this.W, 0); g.scale(-1, 1); g.drawImage(this.sky[this.theme], 0, 0); g.restore(); } else g.drawImage(this.sky[this.theme], x, 0); }
     else g.drawImage(this.sky[this.theme], 0, 0);
-    if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect((i * 53 + clock * -60) % 384 + (i % 2 ? 0 : 384) & 511, (i * 37 + clock * 330) % this.H | 0, 1, 6); }
+    if (this.theme === 3) { g.fillStyle = 'rgba(200,220,255,.35)'; for (let i = 0; i < 36; i++) g.fillRect(((i * 53 * 2.4 + clock * -60) % this.W + this.W) % this.W | 0, (i * 37 + clock * 330) % this.H | 0, 1, 6); }
     if (this.mode.atras) this.mode.atras(this); // atrás do mapa
     g.save();
     const sx = shake > 0 ? Math.round((Math.random() - .5) * shake) : 0, cam = Math.round(this.cam);
@@ -599,7 +597,6 @@ const REI = {
     for (const s of this.shoes) s.stuck ? this.img(this.shoe, s.x, s.y) : this.spin(this.shoe, s.x, s.y, Math.floor(clock * 24) * Math.PI / 4);
     for (const p of players) if (p.alive && !p.longe) this.drawBody(p);
     if (this.mode.over) this.mode.over(this);
-    FANTASMA.pinta(this);
     for (const b of this.booms) { const k = b.t / .35, r = b.r * (.5 + k * .6); g.globalAlpha = 1 - k; for (const [c, z] of [['#ff5a2e', 1], ['#ffb02e', .7], ['#fff3df', .4]]) { g.fillStyle = c; g.beginPath(); g.arc(b.x, b.y, r * z, 0, 7); g.fill(); } g.globalAlpha = 1; }
     for (const q of parts) { g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
     if (this.flood !== null) {
